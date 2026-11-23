@@ -167,6 +167,18 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     frame(pos,aim,aspect()<1?47:37);
     sceneProps.forEach((o,i)=>o.visible=visibility[i]);
   };
+  // The response camera looks down across the lawn. Both rows in the tablet
+  // portrait arrangement stand on grass in front of the play equipment.
+  window.drawRecessGround=()=>{
+    const visibility=sceneProps.map(o=>o.visible);
+    for(const o of sceneProps)o.visible=false;
+    const tall=aspect()<1;
+    keyLight(16.5);
+    const eye=tall?V(16.85,7.9,16.9):V(17.75,4.50,13.4);
+    const aim=tall?V(16.25,.20,5.55):V(16.15,1.00,.95);
+    frame(eye,aim,tall?43:35);
+    sceneProps.forEach((o,i)=>o.visible=visibility[i]);
+  };
   size();addEventListener('resize',size);
   const params=new URLSearchParams(location.search),select=document.querySelector('select'),range=document.querySelector('input'),button=document.querySelector('button');
   select.selectedIndex=Math.max(0,conditions.indexOf(params.get('condition')));

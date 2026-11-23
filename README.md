@@ -4,7 +4,7 @@
 
 Experiment 1, Pilot 1 opens in Recess Square in the town of Maplewood. Participants travel to Orchard Hill, Maplewood School and Maplewood Library. At each stop they meet three children, advance through the captioned story at their own pace and return to the playground to decide what happens to recess.
 
-![Recess Square in Maplewood](code/experiment1/pilot1/media/visits/wide/town.jpg)
+![Moving play turns between the children and the time-out box on the lawn in Recess Square](code/experiment1/pilot1/media/playground/recess-square-preview.jpg)
 
 ## Review the materials
 
@@ -16,13 +16,15 @@ Open the researcher view from the local clone in Chrome or Safari. Choose **Show
 | Maplewood School · the block tower | Nora, Eli, June | [Classroom](code/experiment1/pilot1/author/blocks.blend) |
 | Maplewood Library · the box on the shelf | Ravi, Tess, Ben | [Library](code/experiment1/pilot1/author/shelf.blend) |
 
-The page fills the viewport on entry. **Start exploring** requests native browser full screen. The **Full screen** button also works after exiting or resuming. The caption stays visible when the movie ends, and the outlined advance button appears. The story uses separate landscape, tablet and portrait camera framings. Both browser entries and all participant media work directly from the local folder.
+The page fills the viewport on entry. **Start exploring** requests native browser full screen. The **Full screen** button also works after exiting or resuming. The caption stays visible when the movie ends, and the outlined advance button appears. The story uses separate 16:9 desktop, 4:3 landscape tablet and 3:4 portrait tablet camera framings. Both browser entries and all participant media work directly from the local folder on desktop. For a tablet visit, serve the pilot directory over HTTP or HTTPS and open its index page in the tablet browser.
 
 ## Assignment and responses
 
 The three-context draft assigns each participant one careless, one accidental and one intentional story. Context-to-condition mapping and visit order are randomized separately. Only one version of each event appears per session. The planned six-context design uses two of each condition.
 
-Each child begins each recess decision with four turns. The participant can take turns from either of the two actors, give them to the injured child, put them aside for no one, or leave all balances unchanged. Each confirmed allocation includes before/after balances, donor identity and role, transfers to the victim, unused turns, edits, response times and option positions. Each story row includes the context, assigned condition, visit position, caption, slide number when applicable, and local media file.
+In Recess Square the three Blender characters stand on the lawn with their play turns above their heads. Everybody starts with four. Drag a turn from either child's bar onto the injured child or the open time-out box, or tap a source and then a destination. Both children can give up turns in the same decision. **Undo** reverses the last move, **Done** shows the final balances on the playground, and **Finish choice** records the decision. Choosing **Done** immediately leaves everyone’s turns in place.
+
+The response records both donors' identities and roles, how much each gave to each destination, the ordered moves, undo history, balances, response times and randomized positions. Each story row includes the context, assigned condition, visit position, caption, slide number when applicable and local media file.
 
 In the participant entry, refreshing the same browser tab restores the itinerary, current screen and unfinished recess choice when session storage is available. **Save answers** downloads the local session as JSON. Researcher navigation runs separately from participant data. Consent, central response collection and recruitment remain to be configured before collecting research data.
 
@@ -46,6 +48,10 @@ With Node.js, Playwright, Chromium and FFmpeg installed and the local server run
 node author/render.cjs http://127.0.0.1:8000/author/studio.html
 node author/render.cjs http://127.0.0.1:8000/author/studio.html --set=blocks
 node author/render.cjs http://127.0.0.1:8000/author/studio.html --set=shelf
+python3 author/pack_playground.py
+node author/render_playground.cjs
 ```
+
+The playground packer extracts the character rigs from the three GLBs. The interactive layer loads just the current cast. The playground photographer captures all randomized arrangements for use on devices with 3D acceleration unavailable.
 
 Use `--samples` for temporary frame sheets' source images or `--layout=wide`, `--layout=tablet` or `--layout=portrait` for a single framing. Set `CHROMIUM_PATH` or `FFMPEG_PATH` to select local executables. The participant screen layout, button treatment, Nunito typeface, daylight and meadow finish follow the Willow Valley adult pilot. Kids Law informed the town visits and read-aloud staging. Bundled library and font licenses are in [vendor](code/experiment1/pilot1/vendor).

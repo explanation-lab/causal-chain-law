@@ -34,12 +34,12 @@ For the first animation pass, keep the camera on the source of contact long enou
 
 ## Recess allocation
 
-Recess Square is both the town hub and the response location. The introduction shows a portrait and four equal blocks for each child. Each block stands for one turn to play. The adult draft uses equal starting balances so the outcome wording alone does not establish that the victim has already lost recess. An alternative for a later pilot is to depict missed recess and give the victim fewer starting turns.
+The three children stand in Recess Square. Each child has four turns in a bar over their head. Equal starting balances keep the outcome caption from establishing that the injured child has already lost recess. A time-out box on the lawn holds unused turns. No child goes in the box.
 
-1. Ask “Who, if anyone, should give up recess?” Show the hazard creator and the triggering actor. A separate button leaves all three balances unchanged.
-2. When a donor is selected, each tap transfers one block to the injured child or puts one block in a tray labelled “Unused turns.” Both destinations are available on every turn. The donor can keep any remaining blocks.
-3. Show all balances together before confirmation. Participants can undo a move, change the donor, or leave all recess unchanged. Confirming saves one allocation for this visit. The next visit starts with a fresh cast and restored balances.
+1. Explain that each block is a turn to play and that nobody gets a turn in the time-out box. Keep the three children and the box in view throughout the decision.
+2. The participant can take turns from the hazard creator, the triggering actor, both children, or neither. Each mouse or touch drag moves one turn to the injured child or the box. Participants can also tap or keyboard-select a source and then a destination. Each child keeps any turns left in their bar.
+3. Participants can undo a move, check the final bars, revise and confirm. Each new visit starts with four turns for each new child.
 
-The choice follows the Cookie Task distinction between giving a resource to the victim and removing a resource that nobody receives. Record who lost turns, how many they lost, how many the injured child received and how many went unused. A transfer to the victim also reduces the donor’s recess. The unused count isolates removal without a beneficiary. Donor and destination positions are shuffled independently for each visit and recorded. The optional event description follows the allocation.
+The two source positions and the two destination positions are randomized independently on every visit. The log records the resulting positions and every confirmed source-to-destination move. For each child, the export separates turns given to the injured child from turns removed and left unused. The optional event description follows the allocation.
 
-For the child pilot, first demonstrate a turn using the playground itself and check two things with a separate practice cast: which bar gives longer play, and who gets to play when a turn goes into the unused tray. Decide from those checks whether the child version needs spoken instructions or an animated demonstration before the first judgment.
+For the child pilot, first demonstrate a turn using the playground itself and check two things with a separate practice cast: which bar gives longer play, and who gets to play when a turn goes into the time-out box. Decide from those checks whether the child version needs spoken instructions or an animated demonstration before the first judgment.

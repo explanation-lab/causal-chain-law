@@ -10,7 +10,7 @@ const set=process.argv.find(s=>s.startsWith('--set='))?.slice(6)||'wagon';
 if(!contexts[set])throw Error('Unknown set '+set);
 const {beats,cast}=contexts[set];
 const fps=24,media=path.resolve(__dirname,'../media');
-const sizes={wide:[1600,900],tablet:[1200,900],portrait:[810,1440]};
+const sizes={wide:[1600,900],tablet:[1200,900],portrait:[900,1200]};
 const samples=process.argv.includes('--samples');
 const only=process.argv.find(s=>s.startsWith('--layout='))?.slice(9);
 const binary=process.env.FFMPEG_PATH||'ffmpeg';

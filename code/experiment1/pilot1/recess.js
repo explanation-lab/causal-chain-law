@@ -1,75 +1,191 @@
-/* Each square is a turn on the playground. Only a confirmed choice becomes a response. */
+// One turn is one movable block. The two source bars are independent.
 const RecessSquare=(()=>{
   const initial=4;
-  const names={unused:'Unused turns'};
-  function bar(name,count){
-    const label=name==='unused'?names.unused:name;
-    return `<div class="bar" role="img" aria-label="${label}, ${count} turns">${'<i></i>'.repeat(count)}${count===0?'<span class="empty">Empty</span>':''}</div>`;
-  }
-  function face(name){
-    return name==='unused'?'<span class="tray-icon" aria-hidden="true"></span>':`<img class="face" src="media/${name.toLowerCase()}.jpg" alt="">`;
-  }
-  function card(name,count){
-    return `<div class="bank">${face(name)}<div><strong>${names[name]||name}</strong>${bar(name,count)}</div></div>`;
-  }
-  function intro(panel,next,order,victim){
-    panel.innerHTML=`<section class="square-panel"><h1>Each block is a turn to play. More blocks mean more recess.</h1><div class="banks">${[...order,victim].map(n=>card(n,initial)).join('')}</div><div class="actions"><button class="pill next">Make a choice</button></div></section>`;
-    panel.querySelector('button').onclick=next;
-  }
-  function choice(panel,orders,cast,finish,saved,onEdit){
+  const title=name=>name==='unused'?'Time-out box':name;
+  const modes={bars:'intro',decision:'move'};
+
+  function open(host,step,orders,cast,finish,saved,onEdit) {
     const [builder,trigger,victim]=cast;
-    const started=performance.now();
-    let donor=saved?.donor||null, moves=[...(saved?.moves||[])], phase=saved?.phase||'source';
-    const events=[...(saved?.events||[])];
-    function counts(){
-      const result={[builder]:initial,[trigger]:initial,[victim]:initial,unused:0};
-      for(const target of moves){result[donor]--;result[target]++;}
-      return result;
+    const sources=cast.slice(0,2),destinations=[victim,'unused'];
+    const started=performance.now(),entered=new Date().toISOString();
+    let phase=modes[step.id],selected=null,drag=null;
+    let moves=[],events=[];
+    if(phase==='move'&&saved){
+      selected=saved.selected||saved.donor||null;
+      moves=(saved.moves||[]).map(m=>typeof m==='string'?{from:saved.donor,to:m}:m);
+      events=[...(saved.events||[])];
+      if(saved.phase==='confirm')phase='confirm';
     }
-    function change(action,target){
-      events.push({action,target,ms_since_entry:Math.round(performance.now()-started)});
-      onEdit({donor,moves:[...moves],phase,events:[...events]});
-      draw();
+    const positions=[...orders.donors,...orders.destinations];
+    host.className='screen recess-world';
+    host.innerHTML='<img class="world-photo" alt=""><img class="world-plate" alt=""><div class="world-objects"></div><footer class="world-footer"><h1 tabindex="-1"></h1><div class="world-actions"></div></footer><span class="sr" role="status" aria-live="polite"></span>';
+    const objects=host.querySelector('.world-objects'),heading=host.querySelector('h1');
+    const controls=host.querySelector('.world-actions'),status=host.querySelector('[role=status]');
+    const buttons=new Map();
+    for(const name of positions){
+      const b=document.createElement('button');b.type='button';b.className='world-spot';
+      b.dataset.person=name;b.dataset.kind=sources.includes(name)?'source':'destination';
+      if(sources.includes(name))b.dataset.source=name;else b.dataset.to=name;
+      b.innerHTML='<span class="ground-ring"></span><span class="turn-label"><strong></strong><span class="turn-bar"></span></span>';
+      b.querySelector('strong').textContent=title(name);
+      objects.append(b);buttons.set(name,b);
+    }
+    const world=Playground3D.mount(host,step.context,cast,orders);
+    function totals(){
+      const counts={[builder]:initial,[trigger]:initial,[victim]:initial,unused:0};
+      for(const {from,to} of moves){counts[from]--;counts[to]++;}
+      return counts;
+    }
+    function record(action,from=null,to=null,method=null){
+      events.push({action,from,to,method,entry:entered,ms_since_entry:Math.round(performance.now()-started)});
+      onEdit({phase,selected,moves:[...moves],events:[...events]});
+    }
+    function point(name){
+      const b=buttons.get(name),label=b.querySelector('.turn-bar').getBoundingClientRect();
+      if(name==='unused'){const r=b.getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.38};}
+      return {x:label.x+label.width*.55,y:label.y+label.height*.5};
+    }
+    function token(){
+      const tile=document.createElement('i');tile.className='moving-turn';tile.setAttribute('aria-hidden','true');
+      host.append(tile);return tile;
+    }
+    function flight(a,b,tile=token()){
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches||!tile.animate){tile.remove();return;}
+      const style=(x,y)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%)';
+      const anim=tile.animate([{transform:style(a.x,a.y)},{transform:style((a.x+b.x)/2,(a.y+b.y)/2-32),offset:.44},
+        {transform:style(b.x,b.y)}],{duration:330,easing:'ease-in-out',fill:'forwards'});
+      anim.onfinish=anim.oncancel=()=>tile.remove();
+    }
+    function actions(items){
+      controls.replaceChildren();
+      for(const [text,attr,action,disabled,quiet] of items){
+        const button=document.createElement('button');button.type='button';button.className='pill'+(quiet?' quiet':'');
+        button.textContent=text;button.dataset[attr]='';button.disabled=!!disabled;button.onclick=action;controls.append(button);
+      }
     }
     function draw(){
-      const totals=counts(),donors=orders.donors,destinations=orders.destinations;
-      let prompt,content,buttons;
-      if(phase==='source'){
-        prompt='Who, if anyone, should give up recess?';
-        content='<div class="options">'+donors.map(n=>`<button class="option" data-source="${n}">${card(n,initial)}</button>`).join('')+'</div>';
-        buttons='<button class="pill" data-none>Leave everyone’s recess as it is</button>';
-      }else if(phase==='move'){
-        prompt='Where should '+donor+'’s turns go?';
-        content=`<div class="from-bank">${card(donor,totals[donor])}</div><div class="options">${destinations.map(dest=>`<button class="option" data-to="${dest}" ${totals[donor]===0?'disabled':''}>${card(dest,totals[dest])}<span class="option-text">${dest===victim?'Give a turn to '+victim:'Set a turn aside for no one'}</span></button>`).join('')}</div><p class="instruction">Each tap moves one block. You can leave some turns with ${donor}.</p>`;
-        buttons='<button class="pill quiet" data-back>Choose again</button><button class="pill quiet" data-undo '+(!moves.length?'disabled':'')+'>Undo</button><button class="pill" data-check '+(!moves.length?'disabled':'')+'>Done</button>';
-      }else{
-        prompt='Is this how you want the recess bars to look?';
-        content='<div class="banks confirm">'+[...donors,victim,'unused'].map(n=>card(n,totals[n])).join('')+'</div>';
-        buttons='<button class="pill quiet" data-revise>Change my choice</button><button class="pill" data-finish>Finish choice</button>';
+      const counts=totals();host.dataset.phase=phase;
+      for(const [name,b] of buttons){
+        const source=sources.includes(name),count=counts[name];
+        b.disabled=phase!=='move'||(source?count===0:!selected);
+        b.classList.toggle('picked',name===selected&&phase==='move');
+        b.classList.toggle('available',!b.disabled);
+        if(source)b.setAttribute('aria-pressed',String(name===selected));else b.removeAttribute('aria-pressed');
+        const units=count===1?'turn':'turns';
+        const action=source?'Take a turn from '+name:name===victim?'Give a turn to '+name:'Put a turn in the time-out box. No one gets it';
+        b.setAttribute('aria-label',title(name)+', '+count+' '+units+'. '+action+'.');
+        const bar=b.querySelector('.turn-bar');
+        bar.setAttribute('aria-hidden','true');
+        bar.dataset.count=count;
+        bar.replaceChildren();
+        // Empty positions show how many turns a child has given up.
+        const slots=source?initial:Math.max(1,count);
+        for(let i=0;i<slots;i++){
+          const tile=document.createElement('i');if(i>=count)tile.className='empty-turn';
+          bar.append(tile);
+        }
       }
-      panel.innerHTML=`<section class="square-panel" data-choice-phase="${phase}"><h1 tabindex="-1">${prompt}</h1>${content}<div class="actions">${buttons}</div><span class="sr" role="status"></span></section>`;
-      const el=s=>panel.querySelector(s);
-      panel.querySelectorAll('[data-source]').forEach(b=>b.onclick=()=>{donor=b.dataset.source;moves=[];phase='move';change('select_source',donor);});
-      panel.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{
-        if(moves.length>=initial)return;
-        const dest=b.dataset.to;moves.push(dest);change('move',dest);
-        const nextButton=el('[data-to="'+dest+'"]');
-        if(!nextButton.disabled)nextButton.focus({preventScroll:true});else el('[data-check]').focus({preventScroll:true});
-        el('[role=status]').textContent=donor+' has '+counts()[donor]+' turns left.';
-      });
-      if(el('[data-none]'))el('[data-none]').onclick=()=>{donor=null;moves=[];phase='confirm';change('keep_all',null);};
-      if(el('[data-back]'))el('[data-back]').onclick=()=>{donor=null;moves=[];phase='source';change('choose_again',null);};
-      if(el('[data-undo]'))el('[data-undo]').onclick=()=>{const last=moves.pop();change('undo',last);};
-      if(el('[data-check]'))el('[data-check]').onclick=()=>{phase='confirm';change('review',null);};
-      if(el('[data-revise]'))el('[data-revise]').onclick=()=>{phase=donor?'move':'source';change('revise',null);};
-      if(el('[data-finish]'))el('[data-finish]').onclick=e=>{
-        e.currentTarget.disabled=true;
-        finish({donor:donor||'neither',source_role:donor===builder?'hazard_creator':donor===trigger?'triggering_actor':'neither',victim,initial:{[builder]:initial,[trigger]:initial,[victim]:initial,unused:0},
-          final:totals,turns_removed:moves.length,turns_to_victim:totals[victim]-initial,turns_unused:totals.unused,
-          transfers:[...moves],edits:events,donor_order:donors,destination_order:destinations});
-      };
+      if(phase==='intro'){
+        heading.textContent='Each block is one turn to play. In the time-out box, no one gets the turn.';
+        actions([['Make a choice','next',()=>finish({prompt:heading.textContent})]]);
+      }else if(phase==='move'){
+        heading.textContent=moves.length===2*initial?'You’ve moved all eight turns. You can undo a move or finish.':selected?'Tap '+victim+' or the time-out box. You can also choose the other child.':
+          'Drag a turn to '+victim+' or the time-out box. Or tap a child’s bar, then a place.';
+        actions([['Undo','undo',undo,!moves.length,true],['Done','check',()=>{
+          phase='confirm';record('review');draw();heading.focus({preventScroll:true});
+        }]]);
+      }else{
+        heading.textContent=moves.length?'Keep the turns this way?':'Everyone keeps their turns. Finish this choice?';
+        actions([['Change','revise',()=>{phase='move';record('revise');draw();},false,true],['Finish choice','finish',submit]]);
+      }
+      world.update(selected,counts.unused);
     }
-    draw();
+    function select(name){
+      if(phase!=='move'||!sources.includes(name)||totals()[name]<=0)return;
+      selected=name;record('select_source',name);draw();
+      status.textContent='A turn from '+name+' is ready to move.';
+    }
+    function transfer(from,to,method,startPoint,tile){
+      if(phase!=='move'||!sources.includes(from)||!destinations.includes(to)||totals()[from]===0)return false;
+      const start=startPoint||point(from);
+      moves.push({from,to});
+      selected=totals()[from]>0?from:null;
+      record('move',from,to,method);draw();flight(start,point(to),tile);
+      status.textContent=from+' has '+totals()[from]+' turns. '+title(to)+' has '+totals()[to]+'.';
+      return true;
+    }
+    function undo(){
+      const move=moves.pop();if(!move)return;
+      const start=point(move.to);selected=move.from;
+      record('undo',move.from,move.to);draw();flight(start,point(move.from));
+      status.textContent='One turn returned to '+move.from+'.';
+    }
+    function submit(){
+      const final=totals();
+      const given=Object.fromEntries(sources.map(name=>[name,{
+        removed:initial-final[name],to_victim:moves.filter(m=>m.from===name&&m.to===victim).length,
+        unused:moves.filter(m=>m.from===name&&m.to==='unused').length
+      }]));
+      const donors=sources.filter(name=>given[name].removed);
+      finish({prompt:'Move recess turns to the injured child or the time-out box.',allocation_ui:'playground-v1',
+        donor:donors.length===2?'both':donors[0]||'neither',donors,
+        source_role:donors.length===2?'both':donors[0]===builder?'hazard_creator':donors[0]===trigger?'triggering_actor':'neither',
+        hazard_creator:builder,triggering_actor:trigger,victim,by_donor:given,
+        initial:{[builder]:initial,[trigger]:initial,[victim]:initial,unused:0},final,
+        turns_removed:moves.length,turns_to_victim:final[victim]-initial,turns_unused:final.unused,
+        transfers:moves.map(m=>m.to),turn_moves:[...moves],edits:events,donor_order:orders.donors,destination_order:orders.destinations});
+    }
+    function endDrag(){
+      if(!drag)return;
+      if(drag.tile)drag.tile.remove();
+      host.classList.remove('dragging');
+      for(const b of buttons.values())b.classList.remove('drop-here');
+      drag=null;
+    }
+    function under(x,y){
+      // Disabled native buttons do not receive clicks before a source is picked.
+      // Geometry hit-testing also accepts those targets on the very first drag.
+      for(const name of destinations){
+        const b=buttons.get(name),r=b.getBoundingClientRect(),l=b.querySelector('.turn-label').getBoundingClientRect();
+        if((x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)||
+          (x>=l.left&&x<=l.right&&y>=l.top&&y<=l.bottom))return name;
+      }
+      return null;
+    }
+    let swallow=null;
+    for(const [name,b] of buttons){
+      b.onclick=e=>{
+        if(swallow===name&&e.detail!==0){swallow=null;return;}
+        if(sources.includes(name))select(name);else if(selected)transfer(selected,name,'tap');
+      };
+      if(!sources.includes(name))continue;
+      b.onpointerdown=e=>{
+        if(b.disabled||drag||e.button!==0)return;
+        swallow=null;
+        drag={name,id:e.pointerId,x:e.clientX,y:e.clientY,tile:null};b.setPointerCapture(e.pointerId);
+      };
+      b.onpointermove=e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        if(!drag.tile&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+        if(!drag.tile){drag.tile=token();host.classList.add('dragging');}
+        drag.tile.style.transform='translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,-50%)';
+        const target=under(e.clientX,e.clientY);
+        for(const dest of destinations)buttons.get(dest).classList.toggle('drop-here',dest===target);
+      };
+      b.onpointerup=e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        const tile=drag.tile;
+        if(tile){
+          swallow=name;
+          const to=under(e.clientX,e.clientY);
+          if(to&&transfer(name,to,'drag',{x:e.clientX,y:e.clientY},tile))drag.tile=null;
+        }
+        endDrag();
+      };
+      b.onpointercancel=endDrag;b.onlostpointercapture=endDrag;
+    }
+    draw();heading.focus({preventScroll:true});
+    return {stop(){endDrag();world.stop();},world};
   }
-  return {intro,choice};
+  return {open};
 })();

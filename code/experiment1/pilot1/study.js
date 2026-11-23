@@ -42,7 +42,7 @@
     return ratio<1.55?'tablet':'wide';
   }
   function updateFit(){
-    const ratio=innerWidth/innerHeight, native={wide:16/9,tablet:4/3,portrait:9/16}[layout()];
+    const ratio=innerWidth/innerHeight, native={wide:16/9,tablet:4/3,portrait:3/4}[layout()];
     $('#landscape').classList.toggle('fit',ratio/native>1.22||ratio/native<.76);
   }
   function stop(){
@@ -127,13 +127,15 @@
     }else{
       display.innerHTML='<section class="screen square-screen"></section>';
       const panel=display.querySelector('.square-screen');
+      if(step.id==='bars'||step.id==='decision'){
+        const session=RecessSquare.open(panel,step,run.orders[step.context],contexts[step.context].cast,
+          result=>{if(step.id==='decision')run.draft=null;complete(result);},run.draft,state=>{run.draft=state;save();});
+        activeMedia='media/playground/'+step.context+'.js';
+        cleanup=()=>session.stop();ready();return;
+      }
       present({id:'town'},display,ready);
-      const location=contexts[step.context],orders=run.orders[step.context];
-      if(step.id==='bars'){
-        RecessSquare.intro(panel,()=>complete({prompt:'Each block is a turn to play. More blocks mean more recess.'}),orders.donors,location.cast[2]);
-      }else if(step.id==='decision'){
-        RecessSquare.choice(panel,orders,location.cast,result=>{run.draft=null;complete({prompt:'Who, if anyone, should give up recess?',...result});},run.draft,state=>{run.draft=state;save();});
-      }else if(step.id==='recall'){
+      const location=contexts[step.context];
+      if(step.id==='recall'){
         const question='What happened '+(step.context==='wagon'?'on Orchard Hill':'at '+location.name)+'?';
         panel.innerHTML='<form class="square-panel"><h1>'+question+'</h1><label for="description">Your description (optional)</label><textarea id="description"></textarea><div class="actions"><button class="pill">'+(step.position===run.plan.length?'Finish visit':'Visit the next place')+'</button></div></form>';
         panel.querySelector('form').onsubmit=e=>{e.preventDefault();complete({prompt:question,response:panel.querySelector('textarea').value.trim()||null});};
