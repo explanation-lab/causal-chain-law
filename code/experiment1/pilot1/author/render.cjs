@@ -5,7 +5,7 @@ const path=require('node:path');
 const os=require('node:os');
 const {spawn}=require('node:child_process');
 const {once}=require('node:events');
-const {contexts,conditions,lengths,storyFile,greetingFile}=require('../story.js');
+const {contexts,conditions,lengths,storyFile,greetingFile,journeyFile}=require('../story.js');
 const set=process.argv.find(s=>s.startsWith('--set='))?.slice(6)||'wagon';
 if(!contexts[set])throw Error('Unknown set '+set);
 const {cast}=contexts[set];
@@ -13,12 +13,14 @@ const fps=24,media=path.resolve(__dirname,'../media');
 const sizes={wide:[1600,900],tablet:[1200,900],portrait:[900,1200]};
 const samples=process.argv.includes('--samples');
 const greetingsOnly=process.argv.includes('--greetings-only');
+const storyOnly=process.argv.includes('--story-only');
+const doorsOnly=process.argv.includes('--doors-only');
 const only=process.argv.find(s=>s.startsWith('--layout='))?.slice(9);
 const binary=process.env.FFMPEG_PATH||'ffmpeg';
 async function capture(page,task){
   const jpg=await page.evaluate(task=>{
     if(task.kind==='greeting')return drawGreeting(task.name,task.frame/24,task.condition).toDataURL('image/jpeg',.92);
-    if(task.kind==='town')drawTown(task.id,task.frame/24);
+    if(task.kind==='town')drawTown(task.id,task.frame/24,task.condition);
     else drawPose(task.condition,task.frame/24);
     return document.querySelector('canvas').toDataURL('image/jpeg',.92);
   },task);
@@ -65,15 +67,24 @@ async function main(){
         }catch(err){if(attempt===3)throw err;}
       }
       const dir=path.join(output,layout);await fs.mkdir(dir,{recursive:true});
-      if(process.argv.includes('--town')&&set==='wagon'){
-        await fs.writeFile(path.join(dir,'town.jpg'),await capture(page,{kind:'town',id:'town',frame:0}));
-        for(const id of ['to-hill','to-square','to-blocks','from-blocks','to-shelf','from-shelf'])await movie(page,dir,id,{kind:'town',id},0,fps*4);
+      if((doorsOnly||process.argv.includes('--town'))&&set==='wagon'){
+        if(!doorsOnly)await movie(page,dir,'town',{kind:'town',id:'town'},0,fps*5);
+        for(const id of ['to-hill','to-square','to-blocks','from-blocks','to-shelf','from-shelf']){
+          if(doorsOnly&&!/blocks|shelf/.test(id))continue;
+          await page.evaluate(id=>prepareTown(id),id);
+          const indoor=/blocks|shelf/.test(id);
+          for(const condition of indoor?conditions:['intentional']){
+            const file=journeyFile(id,condition);
+            await movie(page,dir,file,{kind:'town',id,condition},0,fps*(indoor?6.5:4));
+          }
+        }
       }
+      if(doorsOnly){console.log('Finished doors',layout);continue;}
       for(const condition of conditions){
         const filename=storyFile(set,condition);
         if(!greetingsOnly)await movie(page,dir,filename,{kind:'story',condition},0,lengths[set]*fps);
         if(!greetingsOnly&&layout==='wide'&&!samples&&set==='wagon')await fs.copyFile(path.join(dir,filename+'.mp4'),path.join(media,condition+'.mp4'));
-        for(const name of cast)await movie(page,dir,greetingFile(set,name,condition),{kind:'greeting',name,condition},0,84);
+        if(!storyOnly)for(const name of cast)await movie(page,dir,greetingFile(set,name,condition),{kind:'greeting',name,condition},0,84);
       }
       console.log('Finished',layout);
     }

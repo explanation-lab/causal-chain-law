@@ -109,21 +109,23 @@ def make_person(name,skin,hair,shirt,pants,shoes):
     ell("Neck",(0,0,.51),(.092,.086,.12),skin,body)
     head=pivot(name+" head",(0,0,.56),body)
     form("Face",(0,0,0),[(-.035,.08,.10,-.035),(.005,.14,.14,-.032),(.08,.196,.18,-.019),(.16,.22,.192,0),(.24,.224,.19,.01),(.32,.206,.18,.02),(.38,.17,.15,.02),(.415,.08,.09,.015)],skin,head)
+    eyes=[]
     # Sculpt the cheeks, eyelids and a tapered smile into the rounded face.
     for side in (-1,1):
         ell("Ear",(side*.218,.002,.16),(.045,.045,.064),skin,head)
         x=side*.087
         socket=pivot("Eye socket",(x,-.174,.181),head)
         socket.rotation_euler.z=side*.32
-        ell("Eye white",(0,0,0),(.048,.024,.049),"FFF7E5",socket)
-        ell("Iris",(0,-.022,.001),(.029,.012,.034),"645043" if name!="Sam" else "4A6964",socket)
-        ell("Pupil",(0,-.032,.001),(.019,.007,.025),"282B32",socket)
-        ell("Catchlight",(-.008,-.039,.014),(.008,.004,.009),"FFFCF0",socket)
-        ell("Reflected light",(.009,-.038,-.010),(.003,.003,.004),"D5DAD0",socket)
+        lids=pivot(name+" eyelids "+str(side),(0,0,0),socket);eyes.append(lids)
+        ell("Eye white",(0,0,0),(.048,.024,.049),"FFF7E5",lids)
+        ell("Iris",(0,-.022,.001),(.029,.012,.034),"645043" if name!="Sam" else "4A6964",lids)
+        ell("Pupil",(0,-.032,.001),(.019,.007,.025),"282B32",lids)
+        ell("Catchlight",(-.008,-.039,.014),(.008,.004,.009),"FFFCF0",lids)
+        ell("Reflected light",(.009,-.038,-.010),(.003,.003,.004),"D5DAD0",lids)
         for j in range(6):
             u=j/6;v=(j+1)/6
             def lid(t):return ((t-.5)*.088,-.008-.007*sin(pi*t),.011+.032*sin(pi*t))
-            tube("Upper eyelid",lid(u),lid(v),.0026,hair,socket)
+            tube("Upper eyelid",lid(u),lid(v),.0026,hair,lids)
             def arch(t):return ((t-.5)*.092,-.001,.068+.012*sin(pi*t)-side*.007*(t-.5))
             tube("Tapered brow",arch(u),arch(v),.004+.005*sin(pi*u),hair,socket,.004+.005*sin(pi*v))
         blush={"Leo":"D59A77","Maya":"A26754","Sam":"EEAE94"}.get(name,skin)
@@ -142,7 +144,15 @@ def make_person(name,skin,hair,shirt,pants,shoes):
     for j in range(16):
         for k in range(8):
             a=j*8+k;b=j*8+(k+1)%8;faces.append((a,b,b+8,a+8))
-    finish(objmesh("Smile",verts,faces),"Smile",(0,0,0),"79483E",head)
+    mouth=pivot(name+" resting mouth",(0,-.194,.068),head)
+    finish(objmesh("Smile",[(x,y+.194,z-.068) for x,y,z in verts],faces),"Smile",(0,0,0),"79483E",mouth)
+    gasp=pivot(name+" reacting mouth",(0,-.196,.065),head)
+    ell("Open lips",(0,0,0),(.043,.009,.029),"6B393B",gasp)
+    ell("Lower lip",(0,-.004,-.013),(.027,.007,.008),"C07471",gasp)
+    gasp.scale=(.001,)*3
+    # Vary the brow, jaw and crown silhouettes at study distance.
+    head.scale={"Nora":(.98,1,1.04),"June":(1.04,1,.96),"Eli":(.94,1,1.04),
+                "Ravi":(.97,1,1.02),"Ben":(1.06,1,.96),"Maya":(1.03,1,.97)}.get(name,(1,1,1))
     ell("Hair",(0,.065,.28),(.221,.169,.171),hair,head)
     if name!="Leo":
         ell("Crown",(0,-.008,.331),(.211,.188,.120),hair,head)
@@ -240,6 +250,14 @@ def make_person(name,skin,hair,shirt,pants,shoes):
             ell("Hair gathered at nape",(side*.10,.13,.20),(.111,.095,.11),hair,h)
             ell("Ponytail",(side*.14,.17,.09),(.105,.085,.16),hair,h)
             ell("Ribbon",(side*.14,.15,.219),(.104,.062,.037),"5E949F",h)
+        if name=="Nora":
+            for side in (-1,1):
+                bow=ell("Hair bow loop",(side*.065+.13,.18,.224),(.074,.042,.045),"FFC54D",h)
+                bow.rotation_euler.y=side*.36
+            for side in (-1,1):
+                tab=ell("Dungaree fastening",(side*.115,-.134,.33),(.020,.012,.020),"FFC54D",body)
+                tube("Pinafore strap",(side*.11,-.118,.46),(side*.114,-.151,.25),.022,"4A49AA",body)
+            box("Pinafore front pocket",(0,-.160,.112),(.151,.025,.092),"A78CF2",body,.018)
         if name in ("Eli","Ben"):
             for j in range(24):
                 a=j*pi*2/12;row=j//12
@@ -267,10 +285,16 @@ def make_person(name,skin,hair,shirt,pants,shoes):
     for s in (-1,1):
         arm=pivot(name+" shoulder "+str(s),(s*.212,0,.405),body)
         form("Sleeve",(s*.015,0,0),[(-.211,.067,.069,0),(-.202,.075,.076,0),(-.13,.081,.083,0),(-.056,.084,.086,0),(.013,.069,.074,0),(.038,.043,.052,0)],shirt,arm)
-        form("Sleeve hem",(s*.015,0,-.205),[(0,.074,.075,0),(.017,.077,.077,0)],shirt,arm)
+        cuff={"Nora":"FFC44F","Maya":"FFC554","Leo":"0D7775","Eli":"185D81","June":"D93C6D",
+              "Sam":"FFF0B7","Tess":"F1D5A5","Ravi":"FFA552","Ben":"E68123"}[name]
+        form("Turned sleeve cuff",(s*.015,0,-.207),[(0,.074,.076,0),(.027,.078,.078,0)],cuff,arm)
         elbow=pivot(name+" elbow "+str(s),(s*.021,0,-.215),arm)
-        ell("Forearm",(0,0,-.083),(.055,.057,.113),skin,elbow)
-        ell("Hand",(0,-.006,-.185),(.065,.056,.077),skin,elbow)
+        form("Tapered forearm",(0,0,0),[(-.167,.044,.041,-.005),(-.143,.050,.046,0),
+             (-.070,.061,.059,.004),(-.012,.056,.056,.004),(.027,.043,.045,0)],skin,elbow)
+        ell("Palm",(0,-.006,-.175),(.061,.043,.060),skin,elbow)
+        for finger in range(4):
+            f=ell("Fingertip",(s*(-.038+.025*finger),-.012,-.211+.005*abs(1.3-finger)),(.018,.031,.037-.003*abs(finger-1)),skin,elbow)
+            f.rotation_euler.y=s*(finger-1.4)*.045
         ell("Thumb",(-s*.047,-.031,-.169),(.025,.031,.044),skin,elbow)
         arms.append((arm,elbow))
         hip=pivot(name+" hip "+str(s),(s*.107,0,.715),root)
@@ -285,7 +309,17 @@ def make_person(name,skin,hair,shirt,pants,shoes):
         for k in range(2):box("Lace",(0,-.114-k*.02,.041-k*.01),(.080,.014,.009),"F9F0D6",ankle,.003)
         ankles.append(ankle)
         legs.append((hip,knee))
-    return dict(root=root,body=body,head=head,arms=arms,legs=legs,ankles=ankles)
+    return dict(root=root,body=body,head=head,arms=arms,legs=legs,ankles=ankles,eyes=eyes,mouth=mouth,gasp=gasp)
+
+def expression(person,t,beat,offset,linger=False):
+    age=t-beat
+    startle=ease(0,.15,age)*(1-.55*ease(.56,1.65,age))
+    if not linger:startle*=1-ease(1.2,2.15,age)
+    blink=max(0,1-abs(((t+offset)%3.53)-1.70)/.105)
+    wince=ease(0,.09,age)*(1-ease(.11,.32,age))
+    for eye in person['eyes']:eye.scale.z=1-.94*max(blink,wince)
+    person['mouth'].scale=(max(.001,1-2*startle),)*3
+    person['gasp'].scale=(max(.001,startle),)*3
 
 def pose(person,loc,yaw,pitch=0,gaze=0,turn=0,stride=0,arms=None,legs=None,roll=0):
     for ankle in person['ankles']:ankle.rotation_euler.x=0
@@ -295,7 +329,7 @@ def pose(person,loc,yaw,pitch=0,gaze=0,turn=0,stride=0,arms=None,legs=None,roll=
     for i,(shoulder,elbow) in enumerate(person['arms']):
         swing,flex,spread=(arms[i] if arms else (stride*(1 if i==0 else -1)*.67,-15,5))
         shoulder.rotation_euler=(rad(swing),rad(spread*(1 if i==0 else -1)),0)
-        elbow.rotation_euler.x=rad(flex)
+        elbow.rotation_euler=(rad(flex),0,0)
     for i,(hip,knee) in enumerate(person['legs']):
         a,b=legs[i] if legs else (stride*(-1 if i==0 else 1),max(0,(-1 if i==0 else 1)*stride*.65))
         hip.rotation_euler.x=rad(a);knee.rotation_euler.x=rad(b)
@@ -304,14 +338,14 @@ def transform(ob):
     return transform(ob.parent) @ m if ob.parent else m
 def hand_point(person,i):
     return transform(person['arms'][i][1]) @ Vector((0,-.006,-.185))
-def reach(person,i,world,amount):
+def reach(person,i,world,amount,elbow_pole=None):
     if amount<=0:return
     arm,elbow=person['arms'][i]
     target=transform(arm.parent).inverted() @ Vector(world) - arm.location
     a=elbow.location.copy();b=Vector((0,-.006,-.185))
     axis=target.normalized();dist=lim(target.length,abs(a.length-b.length)+.001,a.length+b.length-.001)
     along=(a.length_squared-b.length_squared+dist*dist)/(2*dist)
-    pole=Vector((-.65 if i==0 else .65,.60,-1))
+    pole=Vector(elbow_pole or (-.65 if i==0 else .65,.60,-1))
     ortho=(pole-axis*axis.dot(pole)).normalized()
     upper=axis*along+ortho*math.sqrt(max(0,a.length_squared-along*along))
     u=a.rotation_difference(upper)
@@ -361,4 +395,4 @@ def gait(distance,weight=1,grade=0,phase_offset=0):
         hip,knee=foot_angles(fore,hip_height-.073-fore*grade-lift)
         legs.append((hip*weight,knee*weight))
         ankles.append((-hip-knee+9*sin(2*pi*swing))*weight)
-    return (hip_height-.715)*weight,legs,ankles,27*sin(2*pi*phase)*weight
+    return (hip_height-.715)*weight-.032*(1-weight),legs,ankles,27*sin(2*pi*phase)*weight

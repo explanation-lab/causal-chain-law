@@ -26,11 +26,11 @@ scene.world.color = (.50, .76, .95)
 import sys
 sys.path.insert(0,str(OUT))
 from models import (mat,objmesh,finish,pivot,ell,box,tube,form,lim,smooth,ease,mix,height,
-                    make_person,pose,transform,hand_point,reach,blend_angles,curve,gait,travel,foot_angles)
+                    make_person,pose,transform,hand_point,reach,blend_angles,curve,gait,travel,foot_angles,expression)
 
-leo=make_person("Leo","DBA578","302927","147F78","293E53","A95631")
-maya=make_person("Maya","935D47","38282D","F0AE70","743E44","533855")
-sam=make_person("Sam","F1CBAF","8F442D","DFAD48","3B6C75","456678")
+leo=make_person("Leo","DBA578","302927","008D82","293E53","A95631")
+maya=make_person("Maya","935D47","38282D","FFAA3E","644063","533855")
+sam=make_person("Sam","F1CBAF","8F442D","F2AD19","3B6C75","456678")
 knee_mark=pivot("Sam's scraped knee",(0,-.075,-.005),sam['legs'][0][1])
 ell("Scuff",(0,0,0),(.032,.013,.020),"C58371",knee_mark)
 # A real, open book with a spine, cream page blocks, and printed lines.
@@ -43,18 +43,18 @@ for side in (-1,1):
     for j in range(4):
         box("Lines of type",(side*.110,-.065+j*.039,.037),(.135 if j!=3 else .092,.007,.0018),"758D93",page,.001)
 tube("Bound spine",(0,-.12,0),(0,.12,0),.013,"D9A84D",book)
-rock=ell("Loose stone",(0,0,0),(.21,.16,.115),"858787",facets=True)
+rock=ell("Loose stone",(0,0,0),(.21,.16,.115),"697887",facets=True)
 # A hollow enameled wagon. The two brass bolts on each wheel expose rotation.
 wagon=pivot("Red wagon")
 box("Chassis",(0,0,.48),(1.56,.71,.12),"483E3C",wagon)
 box("Bed",(0,0,.59),(1.64,.85,.10),"C74B36",wagon)
 for s in (-1,1):
-    box("Side panel",(0,s*.409,.735),(1.69,.077,.32),"CF493B",wagon,.04)
-    box("Rolled lip",(0,s*.421,.90),(1.75,.092,.072),"E66446",wagon,.033)
+    box("Side panel",(0,s*.409,.735),(1.69,.077,.32),"E63C2D",wagon,.04)
+    box("Rolled lip",(0,s*.421,.90),(1.75,.092,.072),"F45A35",wagon,.033)
     box("Side molding",(0,s*.451,.65),(1.59,.025,.028),"A63636",wagon,.01)
     for x in (-.69,.69):ell("Side rivet",(x,s*.453,.79),(.021,.009,.021),"F3C28B",wagon)
-    box("End panel",(s*.80,0,.74),(.09,.82,.32),"C64633",wagon)
-    box("End lip",(s*.837,0,.90),(.081,.88,.072),"E66446",wagon,.035)
+    box("End panel",(s*.80,0,.74),(.09,.82,.32),"D63227",wagon)
+    box("End lip",(s*.837,0,.90),(.081,.88,.072),"F45A35",wagon,.035)
 wheels=[]
 for x in (-.56,.56):
     tube("Axle",(x,-.51,.275),(x,.51,.275),.045,"3B4142",wagon)
@@ -87,8 +87,8 @@ def ribbon(name,grid,color):
     for loop in ob.data.loops:
         x,y,_=vertices[loop.vertex_index];uv.data[loop.index].uv=(x*.72,y*.72)
     return ob
-ribbon("Meadow", [[(x,y,ground(x,y)-.012) for y in ys] for x in xs],"78AE58")
-for name,width,lift,clr in [("Soft trail edges",1.34,.01,"94BC63"),("Mown grass trail",1.18,.019,"ACCC75")]:
+ribbon("Meadow", [[(x,y,ground(x,y)-.012) for y in ys] for x in xs],"60AB40")
+for name,width,lift,clr in [("Soft trail edges",1.34,.01,"7FBD3C"),("Mown grass trail",1.18,.019,"AAD858")]:
     rows=[]
     for x in xs:
         edge=width+.06*sin(x*1.3)+.04*cos(2.1*x)
@@ -101,7 +101,7 @@ def tree(x,y,sz,kind):
     if kind=="poplar":
         tube("Trunk",(x,y,z),(x+.04*sz,y,z+1.9*sz),.096*sz,"827258",land,.043*sz)
         for k in range(3):
-            ell("Poplar leaves",(x+(k-1)*.13*sz,y+.06*k*sz,z+(1.35+.43*k)*sz),((.46-.06*k)*sz,.43*sz,(.91-.09*k)*sz),["719675","608C73","84A77A"][k],land)
+            ell("Poplar leaves",(x+(k-1)*.13*sz,y+.06*k*sz,z+(1.35+.43*k)*sz),((.46-.06*k)*sz,.43*sz,(.91-.09*k)*sz),["459061","357E60","79AC63"][k],land)
     else:
         tube("Trunk",(x,y,z),(x,y,z+1.45*sz),.105*sz,"836D54",land,.06*sz)
         for k in range(3):
@@ -110,8 +110,8 @@ def tree(x,y,sz,kind):
             tube("Branch",(x,y,z+.75*sz),(x+dx,y+dy,z+1.36*sz),.063*sz,"836D54",land,.03*sz)
             for j in range(4):
                 angle=a+j*1.55
-                ell("Leaf cluster",(x+dx+.43*sz*cos(angle),y+dy+.28*sz*sin(angle),z+(1.68+.16*k+.12*sin(j*2))*sz),(.44*sz,.41*sz,.46*sz),["659953","76AA5A","84AC5D","689C58"][j],land)
-            ell("Orchard canopy",(x+dx,y+dy,z+(1.63+.16*k)*sz),(.80*sz,.63*sz,.72*sz),["528856","73A65D","83AF63"][k],land)
+                ell("Leaf cluster",(x+dx+.43*sz*cos(angle),y+dy+.28*sz*sin(angle),z+(1.68+.16*k+.12*sin(j*2))*sz),(.44*sz,.41*sz,.46*sz),["4C9D3D","66AA3C","8BBA40","689C58"][j],land)
+            ell("Orchard canopy",(x+dx,y+dy,z+(1.63+.16*k)*sz),(.80*sz,.63*sz,.72*sz),["308B47","4AAB42","77BA41"][k],land)
 for x,y,s,k in [(-10,4,1.12,"apple"),(-8,6,.87,"poplar"),(-5,8,1.3,"apple"),(-.4,7,.92,"poplar"),(.4,7.8,.78,"poplar"),(3,9,1.12,"apple"),(8.7,5.3,1.08,"apple"),(10.4,6.2,1.20,"poplar"),(12,7,.96,"poplar"),(-14,9,1.4,"apple")]:tree(x,y,s,k)
 for i in range(19):
     x=-23+i*2.6
@@ -166,11 +166,39 @@ def roof(x,y,w,d,eave,rise,colour,gable="F1DCB7"):
             xx=x+side*w/2*(1-f);zz=z+rise*f+.015
             tube("Standing roof seam",(xx,y-d/2,zz),(xx,y+d/2,zz),.015,colour,town)
 def building(x,y,w,d,h,wall,top,door,school=False):
-    town_box("Timber building",x,y,h/2,(w,d,h),wall,.075)
+    room="school" if school else "library" if x==17.45 else None
+    fy=y-d/2-.035
+    base=ground(x,fy)
+    if room:
+        # Build a real opening and reveals. The room camera can cross the
+        # threshold without passing through a solid building or a painted door.
+        gap=1.13;top_z=1.91;wing=(w-gap)/2
+        for side in (-1,1):
+            box("Facade wing",(x+side*(gap+wing)/2,fy,base+h/2),(wing,.16,h),wall,town,.018)
+            box("Side wall",(x+side*(w/2-.08),y,base+h/2),(.16,d,h),wall,town,.023)
+        box("Door lintel",(x,fy,base+(h+top_z)/2),(gap+.02,.16,h-top_z),wall,town,.012)
+        box("Back of building",(x,y+d/2-.08,base+h/2),(w,.16,h),wall,town)
+        for side in (-1,1):
+            box("Painted jamb",(x+side*.585,fy-.10,base+.99),(.093,.20,1.91),"FFF4D9",town,.013)
+        box("Painted header",(x,fy-.10,base+1.94),(1.26,.20,.10),"FFF4D9",town,.012)
+        pivot(room+" threshold",(x,fy-.09,base+.13),town)
+        leaf=pivot(room+" door hinge",(x-.554,fy-.108,base+.135),town)
+        box("Door leaf",(.550,0,.887),(1.095,.075,1.77),door,leaf,.022)
+        box("Glazed panel",(.55,-.045,1.25),(.70,.021,.64),"6ABDD5",leaf,.022)
+        for dx in (.22,.88):box("Door glazing bead",(dx,-.059,1.25),(.032,.024,.67),"FFE7AD",leaf,.004)
+        for z in (.92,1.58):box("Door glazing bead",(.55,-.059,z),(.68,.024,.033),"FFE7AD",leaf,.004)
+        ell("Lever rose",(.94,-.07,.76),(.040,.037,.044),"F5BB54",leaf)
+        tube("Lever handle",(.95,-.105,.76),(.85,-.105,.76),.021,"F5BB54",leaf)
+    else:
+        town_box("Timber building",x,y,h/2,(w,d,h),wall,.075)
     roof(x,y,w+.42,d+.42,h-.025,.31*w,top)
     fy=y-d/2-.035
     for i in range(6):
-        town_box("Painted siding",x,fy+.018,.27+i*.345,(w-.15,.033,.018),wall,.005)
+        if not room:town_box("Painted siding",x,fy+.018,.27+i*.345,(w-.15,.033,.018),wall,.005)
+        else:
+            for side in (-1,1):
+                width=(w-1.30)/2
+                town_box("Painted siding",x+side*(.65+width/2),fy-.085,.27+i*.345,(width,.025,.017),wall,.003)
     town_box("Entrance step",x,fy-.32,.105,(1.30,.49,.15),"B5B9AC")
     town_box("Doorstep",x,fy-.49,.051,(1.47,.43,.08),"D4CFB8")
     for xx in (x-w*.32,x+w*.32):
@@ -178,14 +206,15 @@ def building(x,y,w,d,h,wall,top,door,school=False):
         for j in range(8):
             px=xx+(j-3.5)*w*.025;py=fy-.19+.041*sin(j*3)
             ell("Window herbs",(px,py,ground(x,y)+h*.59-.40+.032*sin(j)),(.086,.075,.095),"599563",town)
-            ell("Geranium",(px,py-.032,ground(x,y)+h*.59-.326+.032*sin(j)),(.039,.040,.043),"E8A38B" if j%3 else "F2C16E",town)
+            ell("Geranium",(px,py-.032,ground(x,y)+h*.59-.326+.032*sin(j)),(.039,.040,.043),"FB6C72" if j%3 else "F2C16E",town)
     for s in (-1,1):
         town_box("Corner trim",x+s*(w/2-.075),fy,h/2,(.135,.10,h),"F3E3BA")
-    town_box("Base course",x,fy,.13,(w,.14,.24),"ADB3A3")
-    town_box("Door surround",x,fy-.04,.75,(.96,.15,1.5),"F6E9CA")
-    town_box("Painted door",x,fy-.13,.70,(.78,.09,1.38),door)
-    town_box("Door window",x,fy-.19,1.06,(.52,.028,.40),"81BEC9")
-    ell("Handle",(x+.24,fy-.225,ground(x,y)+.61),(.047,.038,.047),"DBAC64",town)
+    if not room:
+        town_box("Base course",x,fy,.13,(w,.14,.24),"ADB3A3")
+        town_box("Door surround",x,fy-.04,.75,(.96,.15,1.5),"F6E9CA")
+        town_box("Painted door",x,fy-.13,.70,(.78,.09,1.38),door)
+        town_box("Door window",x,fy-.19,1.06,(.52,.028,.40),"81BEC9")
+        ell("Handle",(x+.24,fy-.225,ground(x,y)+.61),(.047,.038,.047),"DBAC64",town)
     for side in (-1,1):
         xx=x+side*w*.32
         town_box("Window frame",xx,fy-.05,h*.59,(w*.203,.14,.93),"F5E9CD")
@@ -199,7 +228,7 @@ def building(x,y,w,d,h,wall,top,door,school=False):
         face=ell("School clock",(x,y-.89,ground(x,y)+h+1.81),(.32,.042,.32),"FFEDD0",town)
         for end in [(.00,.18),(.13,-.03)]:
             tube("Clock hand",(x,y-.94,ground(x,y)+h+1.81),(x+end[0],y-.94,ground(x,y)+h+1.81+end[1]),.018,"3F5961",town)
-    else:
+    elif not room:
         town_box("Shop canopy",x,fy-.24,1.72,(1.42,.65,.12),door)
 def bench(x,y):
     z=ground(x,y)
@@ -208,9 +237,9 @@ def bench(x,y):
         box("Bench support",(x+dx,y+.17,z+.47),(.10,.10,.84),"487477",town)
     for k in range(3):box("Bench slat",(x,y-.17+.17*k,z+.46),(1.74,.144,.10),"C99152",town)
     for k in range(2):box("Seat back",(x,y+.22,z+.68+.15*k),(1.74,.075,.11),"CC9A61",town)
-building(11.5,6.7,4.35,3.05,2.45,"D68B67","426F85","3F777D",True)
-building(17.45,8.4,3.70,2.9,2.35,"F0CC85","B76755","4F8580")
-building(21.45,6.9,3.15,2.85,2.16,"88B8AC","4C768A","406F88")
+building(11.5,6.7,4.35,3.05,2.45,"EB7952","275A87","008C8D",True)
+building(17.45,8.4,3.70,2.9,2.35,"FFC44E","CA483C","007D89")
+building(21.45,6.9,3.15,2.85,2.16,"47B9A3","4C768A","406F88")
 building(25.8,6.1,2.92,2.6,2.04,"E6B98A","BC7058","638B80")
 building(7.4,8.6,2.7,2.15,1.64,"E0BF8A","69878E","628E92")
 # Recess Square has a blue slide, two swings, benches, and a painted hopscotch.
@@ -225,16 +254,16 @@ for x,y in [(10.35,1.55),(22.20,1.60)]:
     tube("Linden trunk",(x,y,z+.32),(x+.07,y,z+1.80),.11,"836D54",town,.073)
     for j in range(5):
         a=j*2*pi/5
-        ell("Linden crown",(x+.44*cos(a),y+.35*sin(a),z+2.09+.23*sin(j*2)),(.68,.62,.69),"76AA5A" if j%2 else "659953",town)
-    ell("Linden top",(x,y,z+2.65),(.65,.59,.58),"84AC5D",town)
-town_box("Rubber play surface",17.20,1.40,.063,(5.30,2.92,.048),"91C4BC",.022)
+        ell("Linden crown",(x+.44*cos(a),y+.35*sin(a),z+2.09+.23*sin(j*2)),(.68,.62,.69),"66AA3C" if j%2 else "4C9D3D",town)
+    ell("Linden top",(x,y,z+2.65),(.65,.59,.58),"8BBA40",town)
+town_box("Rubber play surface",17.20,1.40,.063,(5.30,2.92,.048),"59C6BA",.022)
 for dx in (-1.18,1.18):
     for dy in (-.58,.58):
-        tube("Swing frame",(16.85+dx,1.98+dy,.24),(16.85+dx,1.98,2.55),.066,"408F90",town)
+        tube("Swing frame",(16.85+dx,1.98+dy,.24),(16.85+dx,1.98,2.55),.066,"008D97",town)
 tube("Swing crossbar",(15.55,1.98,2.55),(18.15,1.98,2.55),.08,"E4AE51",town)
 for x in (16.31,17.39):
     for off in (-.215,.215):tube("Swing rope",(x+off,1.98,2.48),(x+off,1.88,.79),.016,"566D6A",town)
-    box("Swing seat",(x,1.88,.79),(.53,.26,.079),"E8AA45",town,.028)
+    box("Swing seat",(x,1.88,.79),(.53,.26,.079),"F8AD19",town,.028)
 sx,sy=19.62,.68
 for yy in (-.28,.28):
     tube("Slide ladder",(sx+1.0,sy+yy,.26),(sx+.59,sy+yy,1.66),.049,"DA9A42",town)
@@ -274,9 +303,24 @@ def place_sign(label,x,y,width,ink,board):
     ob.parent=town;ob.location=(x,y-.114,z+1.055);ob.rotation_euler.x=pi/2
     ob.data.materials.append(mat(ink));bpy.ops.object.select_all(action='DESELECT')
     ob.select_set(True);bpy.context.view_layer.objects.active=ob;bpy.ops.object.convert(target='MESH')
-place_sign("Recess Square",12.83,-1.26,1.92,"FFF4D6","3F777D")
+place_sign("Recess Square",12.83,-1.26,1.92,"FFF4D6","008C8D")
 place_sign("Orchard Hill",7.75,.95,1.72,"F8F3D8","567D6A")
 
+# A painted sign above each working doorway and a breeze in the square.
+for label,x,y,colour in [("SCHOOL",11.5,5.135,"225A85"),("LIBRARY",17.45,6.905,"007987")]:
+    z=ground(x,y)+2.14
+    box("Enamel sign",(x,y-.16,z),(1.50,.065,.26),colour,town,.052)
+    font=bpy.data.curves.new(label,'FONT');font.body=label;font.size=.177;font.align_x='CENTER';font.align_y='CENTER';font.extrude=.002
+    ob=bpy.data.objects.new(label,font);scene.collection.objects.link(ob);ob.parent=town;ob.location=(x,y-.2,z);ob.rotation_euler.x=pi/2
+    ob.data.materials.append(mat("FFF1CC"));bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);bpy.context.view_layer.objects.active=ob;bpy.ops.object.convert(target='MESH')
+for i,(x,y) in enumerate([(12.7,3.88),(20.5,3.88)]):
+    z=ground(x,y);tube("Pinwheel stake",(x,y,z),(x,y,z+1.80),.034,"EFA849",town)
+    hub=pivot("Wind spinner "+str(i),(x,y-.065,z+1.73),town)
+    for j,c in enumerate(["F35350","FFB82F","16A7AC","4F7DC5","F07C42","49AA69"]):
+        blade=pivot("Folded paper blade",(0,0,0),hub);blade.rotation_euler.y=j*pi/3
+        ob=objmesh("Pinwheel sail",[(.026,-.01,.015),(.12,-.067,.41),(-.143,.025,.345),(-.107,.016,.131)],[(0,1,2),(0,2,3)])
+        finish(ob,"Pinwheel sail",(0,0,0),c,blade,False)
+    ell("Pin", (0,-.06,0),(.052,.036,.052),"FFD576",hub)
 # Join meshes that never move relative to one another. Joint pivots stay editable.
 bpy.context.view_layer.update()
 groups={}
@@ -303,8 +347,10 @@ def act(t,condition):
     release= ease(4.1,4.62,t)
     pull=travel(t,[(0,.48),(.75,.08),(3.48,-2.43),(4.23,-2.89)])
     drift=.12*ease(4.42,5.18,t)-.018*ease(5.18,5.49,t)
-    impulse=travel(t,[(15.77,0),(16.04,.25),(16.55,.81),(17.25,2.30),(18.17,5.69)])
-    wx=pull+drift+impulse+.22*ease(18.17,18.42,t)
+    # Accelerate down the grade, brake at the glancing impact, then settle.
+    impulse=travel(t,[(15.77,0),(16.10,.25),(16.58,.84),(17.25,2.22),(17.80,4.06),
+                      (18.12,5.42),(18.21,5.65),(18.32,5.72),(18.48,5.70)])
+    wx=pull+drift+impulse
     wagon.location=(wx,0,(height(wx-.56)+height(wx+.56))/2+.027)
     wagon.rotation_euler.y=math.atan2(height(wx-.56)-height(wx+.56),1.12)
     for wheel in wheels:wheel.rotation_euler.y=(wx-.48)/.272
@@ -337,13 +383,23 @@ def act(t,condition):
                          mix(math.atan2(-v.y,-v.x),rad(-49),release))
 
     # Sam tracks a cloud, then loses balance exactly as the front lip meets his legs.
-    hit=ease(18.16,18.45,t);fall=ease(18.23,18.91,t);settle=ease(18.90,19.92,t)
-    sx=3.94+.34*fall
-    raised=blend_angles(((-2,-17,5),(3,-15,7)),((-55,-36,27),(-70,-22,28)),hit)
+    hit=ease(18.12,18.34,t);fall=ease(18.20,18.93,t);settle=ease(18.91,19.78,t)
+    # The near front corner grazes Sam's outside leg. His balancing step and
+    # seated pose carry him out of the wagon's path, with his shoes downhill.
+    sx=3.71+.23*hit+.50*fall
+    sy=-.685-.24*hit-.35*fall
+    raised=blend_angles(((-4,-19,8),(3,-17,8)),((-48,-32,39),(-53,-25,37)),hit)
     resting=blend_angles(raised,((-24,-70,4),(-16,-45,6)),settle)
-    pose(sam,translate(sx,-.10,-.52*fall),-38+12*settle,
-         -18*hit+7*fall+31*settle,-27+4*sin(.68*t)*(1-hit)+20*hit+26*settle,
-         7*sin(.44*t)-40*hit,0,resting,blend_angles(((0,0),(0,0)),((-123,93),(-97,33)),fall))
+    knees=blend_angles(((0,0),(0,0)),((-40,70),(9,27)),hit)
+    knees=blend_angles(knees,((-86,105),(-85,75)),fall)
+    # His uphill foot is slightly behind him. The wheel brushes that leg
+    # while the near wagon rim stays clear of his sweater and face.
+    stagger=15*lim((18.80-t)/.55)
+    knees=((knees[0][0]+stagger,knees[0][1]),knees[1])
+    pose(sam,translate(sx,sy,-.032-.096*hit-.414*fall),14+22*fall-10*settle,
+         -11*hit-11*fall+43*settle,-24+3*sin(.68*t)*(1-hit)+13*hit+29*settle,
+         -14-24*hit+19*settle,0,resting,knees,6*hit-5*settle)
+    for ankle,leg in zip(sam['ankles'],knees):ankle.rotation_euler.x=rad(-sum(leg))
     mark=ease(18.54,18.83,t);knee_mark.scale=(mark,)*3
     knee=transform(sam['legs'][0][1])@Vector((0,-.035,.04))
     for i,side in enumerate((-1,1)):reach(sam,i,knee+Vector((side*.03,-.028,.09)),settle)
@@ -356,6 +412,7 @@ def act(t,condition):
     else:
         mx=travel(t,[(8.90,-6.85),(9.7,-6.68),(13.47,-5.36),(15.12,-4.57),
                      (15.43,-4.35),(15.82,-3.94),(16.09,-3.71),(16.48,-3.61),(17.28,-3.51)])
+    if accident:mx-=.12*ease(15.35,15.76,t)*(1-ease(15.99,16.58,t))
     progress=lim((mx+6.85)/2.65)
     my=mix(-2.42,-.44,progress)
     if condition=="Intentional":my=mix(my,-.07,ease(13.0,14.5,t))
@@ -370,22 +427,25 @@ def act(t,condition):
         catch=15.25 if accident else 15.51
         u=t-catch
         # Reaction order is toe, pelvis, shoulders, then hands.
-        pitch+=curve(u,[(-.04,0),(.16,14),(.39,48),(.57,69),(.83,50),(1.30,29),(2.16,5)])*(1 if accident else .76)
-        pelvis+=curve(u,[(0,0),(.21,-.045),(.55,-.245),(.78,-.354),(1.24,-.21),(2.16,-.028)])
-        roll=curve(u,[(0,0),(.46,-10),(.84,7),(1.48,-2),(2.16,0)])
-        gaze+=curve(u,[(0,0),(.25,-18),(.60,-27),(1.2,-10),(2.16,0)])
-        # On the obstacle, keep the forward shoe near its contact point while
-        # the hips travel past it. Let the trailing shoe lift behind the body.
-        trapped=lim((t-catch)/.41); release_toe=ease(.31,.70,u)
-        foot_x=-4.36 if accident else -3.95
-        hip_down=.715+pelvis-.09
-        caught=foot_angles(foot_x-mx,hip_down)
-        brace=blend_angles((caught,(34,69)),((-49,82),(52,51)),release_toe)
-        brace=blend_angles(brace,((-47,68),(-7,35)),ease(.70,1.28,u))
-        brace=blend_angles(brace,((-12,17),(7,10)),ease(1.28,2.16,u))
-        legs=blend_angles(legs,brace,ease(-.065,.12,u))
-        for i in range(2):ankles[i]=mix(ankles[i],-sum(legs[i])+(18 if i==1 else -8)*sin(pi*trapped),ease(-.06,.15,u))
-        catch_arms=((-80,-12,23),(-64,-26,18)) if accident else ((-52,-34,4),(-58,-31,14))
+        pitch+=curve(u,[(0,0),(.13,7),(.34,24),(.54,40),(.71,36),(1.0,21),(1.52,7),(1.94,1)])*(1 if accident else .75)
+        pelvis+=curve(u,[(0,0),(.14,-.024),(.39,-.086),(.64,-.158),(.85,-.119),(1.28,-.050),(1.86,0)])
+        roll=curve(u,[(0,0),(.36,-5),(.69,-3),(.91,4),(1.55,0)])
+        gaze+=curve(u,[(0,0),(.29,-10),(.53,-25),(.83,-12),(1.73,0)])
+        # Trip choreography in world space. The caught foot lags behind the
+        # pelvis. The other foot steps past it and accepts weight under the rim.
+        fx=-4.61 if accident else -4.13
+        toe_step=ease(.35,1.04,u)
+        second=ease(.01,.58,u)
+        first_x=mix(fx,-3.71,toe_step)+.15*ease(1.26,1.86,u)
+        second_x=mix(fx-.18,-3.78,second)+.34*ease(.99,1.59,u)
+        pins=[(first_x,(.22 if accident else .075)*math.sin(pi*toe_step)),(second_x,.148*math.sin(pi*second)+.082*math.sin(pi*ease(.99,1.59,u)))]
+        blend=ease(-.075,.10,u)*(1-ease(1.65,2.12,u))
+        for i,(pin,lift) in enumerate(pins):
+            # Heel has its own contact plane as the hill starts to descend.
+            h,k=foot_angles(pin-mx,.715+pelvis-.074-(height(pin)-height(mx))-lift)
+            legs[i]=(mix(legs[i][0],h,blend),mix(legs[i][1],k,blend))
+            ankles[i]=mix(ankles[i],-h-k+9*math.sin(pi*second)*(i==1),blend)
+        catch_arms=((17,-31,66),(-64,-26,18)) if accident else ((-52,-34,4),(-58,-31,14))
         arms=blend_angles(arms,catch_arms,ease(.095,.44,u))
         arms=blend_angles(arms,((-8,-18,8),(-13,-20,6)),ease(.85,2.18,u))
     else:
@@ -398,16 +458,24 @@ def act(t,condition):
         arms=blend_angles(arms,((-8,-18,5),(-8,-18,5)),letgo)
     pose(maya,translate(mx,my,pelvis),yaw,pitch,gaze,turn,0,arms,legs,roll)
     plant_ankles(maya,ankles)
-    if condition!="Intentional" and 15.38<t<17.65:
-        # The planted shoe cannot descend through the grass as her hips drop.
-        # Flex the supporting knee while leaving the trailing shoe free to lift.
+    if condition!="Intentional" and 15.06<t<17.65:
+        # Keep the soles above the slope and the actual stone. Sample across
+        # the shoe so a free heel cannot pass through while the toe clears it.
         for i,(hip,knee) in enumerate(maya['legs']):
-            sole=transform(maya['ankles'][i])@Vector((0,-.06,-.073))
-            floor=ground(sole.x,sole.y)+.009
-            if sole.z<floor:
+            shoe=transform(maya['ankles'][i])
+            correction=0
+            for across in (-.047,0,.047):
+                for along in (-.175,-.105,-.035,.044):
+                    sole=shoe @ Vector((across,along,-.065))
+                    floor=ground(sole.x,sole.y)+.003
+                    if accident:
+                        r=((sole.x+4.32)/.226)**2+((sole.y+.64)/.163)**2
+                        if r<1:floor=max(floor,ground(-4.32,-.64)+.052+.146*math.sqrt(1-r))
+                    correction=max(correction,floor-sole.z)
+            if correction>.001:
                 a,b=hip.rotation_euler.x,knee.rotation_euler.x
                 forward=-.29*sin(a)-.32*sin(a+b)
-                down=(transform(hip).translation.z-floor)-.073
+                down=.29*cos(a)+.32*cos(a+b)-correction
                 h,k=foot_angles(forward,down)
                 hip.rotation_euler.x=rad(h);knee.rotation_euler.x=rad(k)
                 maya['ankles'][i].rotation_euler.x=rad(-h-k)
@@ -437,7 +505,7 @@ light("Sky fill",(4,4,12),1800,11)
 bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
 animated=[wagon,tow,book,rock,knee_mark,*wheels]
 for p in (leo,maya,sam):
-    animated.extend([p['root'],p['body'],p['head'],*p['ankles']])
+    animated.extend([p['root'],p['body'],p['head'],*p['ankles'],*p['eyes'],p['mouth'],p['gasp']])
     for pair in p['arms']+p['legs']:animated.extend(pair)
 # Store sparse linear transform curves. All three takes occupy the same set.
 # Key both sides of every cut, and both ends of every constant interval.
@@ -450,6 +518,9 @@ for ci,condition in enumerate(CONDITIONS):
     for f in range(FPS*SECONDS):
         t=f/FPS;frame=start+f
         act(t,condition)
+        expression(leo,t,16.15,.13)
+        expression(maya,t,15.28 if condition=="Accidental" else 15.76 if condition=="Careless" else 18.14,1.1)
+        expression(sam,t,18.13,2.19,True)
         for ob in animated:
             for channel in ('location','rotation_euler','scale'):
                 value=tuple(round(v,6) for v in getattr(ob,channel));key=(ob,channel)

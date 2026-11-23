@@ -81,7 +81,7 @@ const Playground3D = (() => {
     }
     for (const s of [-1,1]) {
       for (let i=0;i<3;i++) {
-        const color = [0x4c8792,0x5b9aa1,0x68a5a9][i];
+        const color = [0x007c94,0x098fa6,0x20a5ad][i];
         plank(0,.285+i*.147,s*.398,1.20,.141,.064,color);
         plank(s*.577,.285+i*.147,0,.066,.141,.75,color);
       }
@@ -94,7 +94,7 @@ const Playground3D = (() => {
     plank(0,.438,.475,.19,.034,.012,0x966e46);
     pieces = [];
     for (let i=0;i<8;i++) {
-      const tile = plank(-.31 + (i%4)*.202,.53+Math.floor(i/4)*.16,.016 + .14*(i%2),.14,.21,.15,0xeab64f);
+      const tile = plank(-.31 + (i%4)*.202,.53+Math.floor(i/4)*.16,.016 + .14*(i%2),.14,.21,.15,0xf9ad24);
       tile.rotation.z = (i%3-1)*.13;
       tile.visible=false;
       pieces.push(tile);
@@ -106,7 +106,7 @@ const Playground3D = (() => {
   // spacing when the viewport changes. The two recipients stay on the lawn.
   function slideDeck(){
     const T=THREE,group=new T.Group(),fixed=new T.Group(),middle=new T.Group(),left=new T.Group();
-    const teal=0x408e93,honey=0xe2b260,wood=0xc18e55;
+    const teal=0x078e97,honey=0xf4ae38,wood=0xc18e55;
     function timber(parent,x,y,z,w,h,d,color){
       const part=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,roughness:.70}));
       part.position.set(x,y,z);part.castShadow=part.receiveShadow=true;parent.add(part);
@@ -126,7 +126,7 @@ const Playground3D = (() => {
       if(i){const n=i*2;indices.push(n-2,n-1,n,n,n-1,n+1);}
     }
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
-    const chute=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x58aab1,side:T.DoubleSide}));fixed.add(chute);
+    const chute=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x0fa7b5,side:T.DoubleSide}));fixed.add(chute);
     for(const dz of [-.32,.32]){
       const edge=new T.CatmullRomCurve3(points.map(p=>p.clone().add(new T.Vector3(0,.045,dz))));
       fixed.add(new T.Mesh(new T.TubeGeometry(edge,18,.037,7,false),new T.MeshStandardMaterial({color:0x9ed7d2})));
@@ -152,15 +152,15 @@ const Playground3D = (() => {
     camera=new T.OrthographicCamera(-4,4,2,-2,.05,130);
     camera.position.set(0,5.5,15);
     camera.lookAt(0,1,0);
-    scene.add(new T.HemisphereLight(0xfff7e8,0xc5cba9,1.12));
-    sun=new T.DirectionalLight(0xffefd8,2.08);
-    sun.position.set(-5,12,7);
+    scene.add(new T.HemisphereLight(0xedf7ff,0xa8aa79,.76));
+    sun=new T.DirectionalLight(0xffedce,2.4);
+    sun.position.set(-5.9,9.3,6.8);
     sun.castShadow=true;
     Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});
     sun.shadow.mapSize.set(2048,2048);
     sun.shadow.normalBias=.014;
     sun.shadow.bias=-.00016;
-    const rim=new T.DirectionalLight(0xe1f2ff,.64);
+    const rim=new T.DirectionalLight(0xb4deff,.9);
     rim.position.set(3,4,-4);
     ground=new T.Mesh(new T.PlaneGeometry(160,160), new T.ShadowMaterial({opacity:.20,depthWrite:false}));
     ground.rotation.x=-Math.PI/2;
@@ -171,16 +171,16 @@ const Playground3D = (() => {
 
   function layout(width,height) {
     const ratio=width/height;
-    if(ratio<.97)return {name:'portrait',height:7.8,feet:[[.38,.477],[.62,.477],[.385,.783],[.615,.783]]};
+    if(ratio<.97)return {name:'portrait',height:7.8,feet:[[.375,.49],[.625,.49],[.39,.751],[.61,.751]]};
     return {name:ratio<1.55?'tablet':'wide',height:5.95,
-      feet:[[.394,.508],[.606,.508],[.425,.815],[.575,.815]]};
+      feet:[[.408,.503],[.592,.503],[.429,.785],[.571,.785]]};
   }
 
   function mount(host, context, cast, orders) {
     const slots=[...orders.donors,...orders.destinations];
     const variant=(slots[0]===cast[0]?'0':'1')+(slots[2]===cast[2]?'0':'1');
     let active=true, models=null, raf=0, last=0, lastSize='', layoutName='';
-    let highlighted=null, unused=0;
+    let unused=0;
     const bg=host.querySelector('.world-photo');
     const fallback=host.querySelector('.world-plate');
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -245,8 +245,8 @@ const Playground3D = (() => {
       });
       renderer.render(scene,camera);
     }
-    function update(selected, count) {
-      highlighted=selected;unused=count;
+    function update(count) {
+      unused=count;
       if(!models)return;
       pieces.forEach((p,i)=>p.visible=i<unused);
       renderer.render(scene,camera);
@@ -270,7 +270,7 @@ const Playground3D = (() => {
         models=people;
         for(const {group} of people.values()) scene.add(group);
         host.prepend(renderer.domElement);
-        update(highlighted,unused);resize();
+        update(unused);resize();
         host.dataset.live='true';raf=requestAnimationFrame(idle);
       }catch(err){if(active)console.info('Using the photographed playground.',err.message);}
     })();

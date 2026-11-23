@@ -34,6 +34,11 @@ const OrchardStory = (() => {
   const lengths={wagon:24,blocks:16,shelf:16};
   const storyFile=(id,c)=>id+'-story-'+c;
   const greetingFile=(id,name,c)=>id+'-hello-'+name.toLowerCase()+'-'+c;
+  function journeyFile(id,condition){
+    // The original indoor journey filenames now hold the intentional take.
+    // The other visits show their own cast, props and final poses in the doorway.
+    return /blocks|shelf/.test(id)&&condition!=='intentional'?id+'-'+condition:id;
+  }
   function captions(id,condition){
     const i=conditions.indexOf(condition);
     return contexts[id].beats.map(b=>({at:b.at,text:b.text||b.texts[i],slide:b.slides[i]}));
@@ -48,19 +53,19 @@ const OrchardStory = (() => {
     if(!ctx||i<0)throw Error('Unknown visit');
     const names=ctx.cast,cues=captions(id,condition);
     const seq=[
-      {id:'travel',file:ctx.out,text:'Let’s visit '+ctx.name+(id==='wagon'?' in Orchard Park':'')+'.',button:'Meet '+names[0],movie:true},
+      {id:'travel',file:journeyFile(ctx.out,condition),text:'Let’s visit '+ctx.name+(id==='wagon'?' in Orchard Park':'')+'.',button:'Meet '+names[0],movie:true},
       ...names.map((name,j)=>({id:'meet-'+name.toLowerCase(),file:greetingFile(id,name,condition),
         text:'“Hi, I’m '+name+'!” Say hi to '+name+'!',button:j===2?'Watch the story':'Meet '+names[j+1],movie:true})),
       {id:'story',file:storyFile(id,condition),text:cues[0].text,cues,movie:true,button:'Back to Recess Square'},
-      {id:'return',file:ctx.back,text:'Let’s go back to Recess Square.',button:'See the recess bars',movie:true},
+      {id:'return',file:journeyFile(ctx.back,condition),text:'Let’s go back to Recess Square.',button:'See the recess bars',movie:true},
       {id:'bars'},{id:'decision'},{id:'recall'}
     ];
     return seq.map(s=>({...s,context:id,condition,key:id+'-'+s.id}));
   }
   function itinerary(plan){
-    return [{id:'town',key:'town',text:'Welcome to Maplewood! This is Recess Square, where everyone comes to play.',button:'Start exploring'},
+    return [{id:'town',key:'town',ambient:true,text:'Welcome to Maplewood! This is Recess Square, where everyone comes to play.',button:'Start exploring'},
       ...plan.flatMap((p,i)=>visit(p.context,p.condition).map(s=>({...s,position:i+1}))),{id:'end',key:'end'}];
   }
-  return {conditions,beats,cast,contexts,lengths,storyFile,greetingFile,captions,makePlan,visit,itinerary};
+  return {conditions,beats,cast,contexts,lengths,storyFile,greetingFile,journeyFile,captions,makePlan,visit,itinerary};
 })();
 if(typeof module!=='undefined')module.exports=OrchardStory;

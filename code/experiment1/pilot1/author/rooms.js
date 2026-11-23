@@ -1,14 +1,13 @@
-if(new URLSearchParams(location.search).has('room'))window.sceneReady=(async()=>{
-  const params=new URLSearchParams(location.search),room=params.get('room'),blocks=room==='blocks';
-  if(!['blocks','shelf'].includes(room))throw Error('Unknown room');
-  const cast=blocks?['Nora','Eli','June']:['Ravi','Tess','Ben'],conditions=['careless','accidental','intentional'];
-  const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z), renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true});
-  renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+// The entry films and indoor stories render the same room and the same cast.
+const RoomStage=(()=>{
+ async function load(room,renderer){
+  const T=THREE,conditions=['careless','accidental','intentional'];
   const scene=new T.Scene();OrchardFinish.daylight(renderer,scene);
-  scene.add(new T.HemisphereLight(0xfff6e5,0xd8cfb8,1.12));
-  const lamp=new T.DirectionalLight(0xfff4dd,1.84);lamp.position.set(-3.2,6.4,3);lamp.castShadow=true;
+  scene.add(new T.HemisphereLight(0xeff9ff,0xc2a184,.76));
+  const lamp=new T.DirectionalLight(0xffefd1,2.18);lamp.position.set(-4.2,6.2,3.6);lamp.castShadow=true;
   Object.assign(lamp.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.2,far:18});lamp.shadow.mapSize.set(2048,2048);lamp.shadow.bias=-.00015;lamp.shadow.normalBias=.007;
-  const fill=new T.DirectionalLight(0xe0efff,.55);fill.position.set(3.8,3,2);scene.add(lamp,lamp.target,fill);
+  const fill=new T.DirectionalLight(0xb5ddff,.43);fill.position.set(3.8,3,2);scene.add(lamp,lamp.target,fill);
+  const edge=new T.DirectionalLight(0xffdc91,1.1);edge.position.set(-2,4,-3.8);scene.add(edge);
   const glb=await new SchoolGLTFLoader().loadAsync(room+'.glb');scene.add(glb.scene);
   glb.scene.traverse(o=>{
     if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;
@@ -19,18 +18,29 @@ if(new URLSearchParams(location.search).has('room'))window.sceneReady=(async()=>
         sh.fragmentShader='varying vec3 vTimber;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat grain=sin((vTimber.z+vTimber.y)*119.+1.9*sin(vTimber.x*2.)+.72*sin(vTimber.x*6.));diffuseColor.rgb*=1.+.042*grain;');
       };
     }
-    if(/^(827AB0|3D8296|B86478|53887C|688FB1|C3A04F)$/.test(m.name)){
+    if(/^(7848BD|017EAA|DB3E72|008D73|286AC1|EEA329)$/.test(m.name)){
       const surface=OrchardFinish.surface('cloth',4);m.map=surface.map;m.normalMap=surface.normalMap;m.normalScale=surface.normalScale.clone().multiplyScalar(.22);
     }
-    m.roughness=/^(282B32|645043|FFF7E5)$/.test(m.name)?.23:.60;m.envMapIntensity=.70;
+    m.roughness=/^(282B32|645043|FFF7E5)$/.test(m.name)?.23:.60;m.envMapIntensity=.46;
   });
   const node=n=>glb.scene.getObjectByName(T.PropertyBinding.sanitizeNodeName(n));
   const mixer=new T.AnimationMixer(glb.scene),actions=glb.animations.map(c=>{const a=mixer.clipAction(c);a.clampWhenFinished=true;a.setLoop(T.LoopOnce,1);a.play();return a;});
   function at(c,t){for(const a of actions)a.paused=false;mixer.setTime(conditions.indexOf(c)*16+Math.min(16-1/24,Math.max(0,t)));glb.scene.updateMatrixWorld(true);}
-  function size(){renderer.setSize(innerWidth,innerHeight);}
   const ensemble=Ensemble.create(room,renderer,scene);
+  return {scene,ensemble,at,node};
+ }
+ return {load};
+})();
+if(new URLSearchParams(location.search).has('room')) window.sceneReady=(async()=>{
+  const params=new URLSearchParams(location.search),room=params.get('room');
+  if(!['blocks','shelf'].includes(room))throw Error('Unknown room');
+  const conditions=['careless','accidental','intentional'],T=THREE;
+  const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true});
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  const {at,node,ensemble}=await RoomStage.load(room,renderer);
   window.drawPose=(c,t)=>{at(c,t);ensemble.draw();};
   window.drawGreeting=(name,t,c)=>{at(c,0);return ensemble.greet(node(name),name,t);};
+  function size(){renderer.setSize(innerWidth,innerHeight);}
   size();addEventListener('resize',size);
   const select=document.querySelector('select'),range=document.querySelector('input'),button=document.querySelector('button'),output=document.querySelector('output');
   select.selectedIndex=Math.max(0,conditions.indexOf(params.get('condition')));range.max=16-1/24;

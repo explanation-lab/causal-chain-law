@@ -12,7 +12,7 @@ const OrchardFinish=(()=>{
     for(let y=0;y<n;y++)for(let x=0;x<n;x++){
       const phase=2*Math.PI/n, k=(x+y*n)*4;
       const broad=Math.sin(phase*(3*x+2*y)+.8*Math.sin(phase*y*4))*Math.cos(phase*(2*y-x));
-      const v=222+8*broad+(rand()-.5)*20;
+      const v=235+7*broad+(rand()-.5)*20;
       for(let j=0;j<3;j++)pixels.data[k+j]=v;
       pixels.data[k+3]=255;
     }
@@ -95,7 +95,7 @@ const OrchardFinish=(()=>{
     }
     scene.environment=probes.get(renderer).texture;
     const dome=new T.SphereGeometry(1,48,32),pos=dome.attributes.position,colors=[];
-    const horizon=new T.Color(0xbce7ef),zenith=new T.Color(0x2178ca);
+    const horizon=new T.Color(0x95dff2),zenith=new T.Color(0x096dc7);
     for(let i=0;i<pos.count;i++){
       const c=horizon.clone().lerp(zenith,Math.min(1,Math.max(0,(pos.getY(i)+.015)*2.55))**.65);colors.push(c.r,c.g,c.b);
     }

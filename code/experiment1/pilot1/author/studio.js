@@ -5,15 +5,15 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
   const scene=new T.Scene();
-  scene.fog=new T.Fog(0xb3d9da,19,58);
+  scene.fog=new T.Fog(0x8ac7de,33,88);
   const sky=OrchardFinish.daylight(renderer,scene);
-  scene.add(new T.HemisphereLight(0xe8f3ff,0xc6b798,.94));
-  const sun=new T.DirectionalLight(0xfff1db,2.20);
+  scene.add(new T.HemisphereLight(0xe2f5ff,0xa4ac74,.72));
+  const sun=new T.DirectionalLight(0xffedcf,2.35);
   sun.castShadow=true;
   Object.assign(sun.shadow.camera,{left:-10,right:10,top:9,bottom:-9,near:.3,far:38});
   sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.009;sun.shadow.bias=-.00012;
   scene.add(sun,sun.target);
-  const rim=new T.DirectionalLight(0xd8ecff,.72);rim.position.set(3,5,-4);scene.add(rim);
+  const rim=new T.DirectionalLight(0xb3e1ff,.86);rim.position.set(3,5,-4);scene.add(rim);
   const model=(await new SchoolGLTFLoader().loadAsync('orchard.glb'));
   scene.add(model.scene);
   const lookup=new Map();
@@ -24,8 +24,8 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     return found;
   }
   const materialGroups={
-    grass:'78AE58 94BC63 ACCC75 89BA64', leaves:'719675 608C73 84A77A 528856 73A65D 83AF63 659953 76AA5A 84AC5D 689C58',
-    cloth:'147F78 293E53 F0AE70 743E44 DFAD48 3B6C75 AD5B42 BF7352 BF3541 205F66',
+    grass:'60AB40 7FBD3C AAD858 64B948', leaves:'459061 357E60 79AC63 308B47 4AAB42 77BA41 4C9D3D 66AA3C 8BBA40 689C58',
+    cloth:'008D82 293E53 FFAA3E 644063 F2AD19 3B6C75 AD5B42 BF7352 BF3541 205F66',
     wood:'827258 836D54 C99152 CC9A61',stone:'858787'
   };
   const treated=new Set();
@@ -50,7 +50,7 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
       }else{
         m.roughness=/^(645043|282B32|4A6964|FFF7E5|FFFCF0)$/.test(m.name)?.22:/^(CF493B|E66446|C64633|E5D5B4|4F7477)$/.test(m.name)?.31:.57;
       }
-      m.envMapIntensity=.74;
+      m.envMapIntensity=.49;
     }
   });
   const mixer=new T.AnimationMixer(model.scene);
@@ -60,11 +60,10 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
   const sceneProps=[...cast,wagon,stone],conditions=['careless','accidental','intentional'];
   const aspect=()=>innerWidth/innerHeight;
   const ease=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
-  function keyLight(x){sun.target.position.set(x,1,0);sun.position.set(x-4.6,11.2,7.5);}
+  function keyLight(x){sun.target.position.set(x,1,0);sun.position.set(x-5.9,9.3,6.8);}
   function size(){renderer.setSize(innerWidth,innerHeight);cam.aspect=aspect();cam.updateProjectionMatrix();}
   function frame(pos,aim,fov){
     cam.position.copy(pos);cam.lookAt(aim);cam.aspect=aspect();cam.fov=fov;cam.updateProjectionMatrix();
-    renderer.render(scene,cam);
   }
   function timeAt(c,t){
     for(const a of actions)a.paused=false;
@@ -77,21 +76,103 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
   // A continuous camera path passes the school and follows the grass trail to the crest.
   const path=new T.CatmullRomCurve3([V(19.4,4.9,13.6),V(14.0,5.4,12.4),V(7.2,4.45,9.75),V(.7,5.35,9.15),V(-3.9,5.8,7.95)]);
   const sight=new T.CatmullRomCurve3([V(15.95,1.35,-1.85),V(11.3,1.30,-1.0),V(5.2,1.52,-.5),V(-1.0,3.45,-.25),V(-3.75,4.07,0)]);
-  window.drawTown=(phase,t=0)=>{
+  const entrances=new Map(),spin=[node('Wind spinner 0'),node('Wind spinner 1')];
+  // Swallows and the two paper pinwheels mark the breeze in the square.
+  // Keep background movement outside the three experimental events.
+  const birds=[0,1].map(()=>{
+    const group=new T.Group(),paint=new T.MeshStandardMaterial({color:0x254b65,roughness:.76,side:T.DoubleSide});
+    const body=new T.Mesh(new T.SphereGeometry(1,12,8),paint);body.scale.set(.036,.032,.12);group.add(body);
+    for(const side of [-1,1]){
+      const shape=new T.BufferGeometry();
+      shape.setAttribute('position',new T.Float32BufferAttribute([0,0,.052,side*.145,.051,.011,side*.27,.052,-.113,side*.110,-.006,-.047,0,0,-.063],3));
+      shape.setIndex([0,1,3,1,2,3,0,3,4]);shape.computeVertexNormals();
+      group.add(new T.Mesh(shape,paint));
+    }
+    group.visible=false;scene.add(group);return group;
+  });
+  function breeze(t){
+    const turn=2*Math.PI*t/5;
+    spin.forEach((o,i)=>o.rotation.z=.5*i+turn+.12*Math.sin(turn+i));
+    birds.forEach((bird,i)=>{
+      const a=turn+i*.32;
+      bird.visible=true;bird.position.set(12.3+3.5*Math.sin(a),5.4+.30*Math.cos(a*2)+i*.24,-10.1+1.15*Math.cos(a)+i*.27);
+      bird.rotation.y=Math.atan2(3.5*Math.cos(a),-1.15*Math.sin(a));
+      for(let n=1;n<=2;n++)bird.children[n].rotation.z=(n===1?-1:1)*(.12+.42*Math.sin(a*10+i));
+    });
+  }
+  window.prepareTown=async phase=>{
+    const id=phase.includes('blocks')?'blocks':phase.includes('shelf')?'shelf':null;
+    if(!id||entrances.has(id))return;
+    const name=id==='blocks'?'school':'library',threshold=node(name+' threshold').getWorldPosition(V(0,0,0));
+    const room=await RoomStage.load(id,renderer),target=new T.WebGLRenderTarget(1,1);
+    const material=new T.ShaderMaterial({
+      uniforms:{view:{value:target.texture},resolution:{value:new T.Vector2()}},
+      vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'uniform sampler2D view; uniform vec2 resolution; void main(){gl_FragColor=texture2D(view,gl_FragCoord.xy/resolution);\n#include <colorspace_fragment>\n}'
+    });
+    const opening=new T.Mesh(new T.PlaneGeometry(1.125,1.82),material);
+    opening.position.copy(threshold).add(V(0,.89,-.108));opening.visible=false;scene.add(opening);
+    entrances.set(id,{threshold,opening,target,material,room,hinge:node(name+' door hinge'),camera:new T.PerspectiveCamera()});
+  };
+  function journey(id,u,outbound,condition){
+    const {threshold:q,opening,target,material,room,hinge,camera}=entrances.get(id);
+    const start=path.getPoint(0),x=q.x,y=q.y,z=q.z;
+    const pos=new T.CatmullRomCurve3([start,V(15.1,4.0,8.7),V(13.9,2.44,3.3),
+      V(14.1,1.77,-2.48),V(x,1.32+y,z+1.98),V(x,1.18+y,z+.58),V(x,1.18+y,z-.40)]).getPoint(Math.min(u/.8,1));
+    const aim=sight.getPoint(0).lerp(V(x,1.13+y,z-4.0),ease(0,.57,u));
+    const wide=aspect()>=1,establishing=1-ease(.13,.64,u);
+    if(!wide){pos.y+=1.5*establishing;pos.z+=3.4*establishing;}
+    frame(pos,aim,wide?43:53);keyLight(x);
+    hinge.rotation.y=1.48*ease(.39,.65,u);
+    opening.visible=true;
+    // The room is rendered from the visitor's eye into the open doorway.
+    // Once the eye crosses the plane, draw that same view full frame.
+    room.at(condition,outbound?0:16-1/24);
+    const entry=V(id==='blocks'?-.66:.10,1.40,6.55);
+    const camPosition=entry.addScaledVector(pos.clone().sub(q).sub(V(0,1.18,0)),1.24);
+    const fixed=room.ensemble.camera(),reveal=ease(.80,1,u);
+    const direction=V(0,0,-1).applyQuaternion(cam.quaternion);
+    const masterAim=fixed.position.clone().addScaledVector(fixed.getWorldDirection(V(0,0,0)),22);
+    const entryDistance=Math.max(3,camPosition.distanceTo(masterAim));
+    const entryAim=camPosition.clone().addScaledVector(direction,entryDistance);
+    const centre=entryAim.lerp(masterAim,reveal);
+    camera.position.copy(camPosition).lerp(fixed.position,reveal);camera.lookAt(centre);
+    const distance=camera.position.distanceTo(centre);
+    const halfHeight=T.MathUtils.lerp(entryDistance*Math.tan(T.MathUtils.degToRad(cam.fov/2)),fixed.top,reveal)*(1+.09*Math.sin(Math.PI*reveal));
+    camera.aspect=aspect();camera.fov=T.MathUtils.radToDeg(2*Math.atan(halfHeight/distance));
+    camera.near=.045;camera.far=260;camera.updateProjectionMatrix();
+    // Keep the cast at the same apparent scale while changing from the
+    // visitor's perspective to the fixed full-cast story lens.
+    if(reveal>0){
+      const m=camera.projectionMatrix.elements,n=fixed.projectionMatrix.elements;
+      for(let k=0;k<16;k++)m[k]=T.MathUtils.lerp(m[k]/distance,n[k],reveal);
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
+    if(pos.z>opening.position.z+.075){
+      const w=renderer.domElement.width,h=renderer.domElement.height;
+      if(target.width!==w||target.height!==h)target.setSize(w,h);
+      material.uniforms.resolution.value.set(w,h);
+      renderer.setRenderTarget(target);renderer.render(room.scene,camera);
+      renderer.setRenderTarget(null);renderer.render(scene,cam);
+    }else renderer.render(room.scene,camera);
+    opening.visible=false;hinge.rotation.y=0;
+  }
+  window.drawTown=(phase,t=0,condition='intentional')=>{
     const visibility=sceneProps.map(o=>o.visible);
     for(const o of sceneProps)o.visible=false;
-    const u=phase==='town'?0:phase.startsWith('to-')&&phase!=='to-square'?ease(0,4,t):1-ease(0,4,t);
-    let pos=path.getPoint(u),aim=sight.getPoint(u);
-    if(/blocks|shelf/.test(phase)){
-      const x=phase.includes('blocks')?11.5:17.45;
-      const entryZ=phase.includes('blocks')?-4.0:-5.85;
-      pos=new T.CatmullRomCurve3([path.getPoint(0),V(16.0,3.05,8.25),V(x+.62,1.93,entryZ+4.7)]).getPoint(u);
-      aim=sight.getPoint(0).lerp(V(x,1.26,entryZ-.80),u);
+    breeze(t);
+    const indoor=/blocks|shelf/.test(phase),outbound=phase.startsWith('to-')&&phase!=='to-square';
+    if(indoor){
+      const u=T.MathUtils.clamp(t/(6.5-1/24),0,1);
+      journey(phase.includes('blocks')?'blocks':'shelf',outbound?u:1-u,outbound,condition);
+    }else{
+      const u=phase==='town'?0:outbound?ease(0,4,t):1-ease(0,4,t);
+      const pos=path.getPoint(u),aim=sight.getPoint(u);
+      keyLight(aim.x);
+      if(aspect()<1){pos.y+=1.5;pos.z+=3.4;}
+      frame(pos,aim,aspect()<1?53:43);renderer.render(scene,cam);
     }
-    keyLight(aim.x);
-    if(aspect()<1){pos.y+=2.0;pos.z+=4.2;}
-    frame(pos,aim,aspect()<1?47:37);
-    sceneProps.forEach((o,i)=>o.visible=visibility[i]);
+    birds.forEach(bird=>bird.visible=false);sceneProps.forEach((o,i)=>o.visible=visibility[i]);
   };
   // The response camera looks down across the lawn. Both rows in the tablet
   // portrait arrangement stand on grass in front of the play equipment.
@@ -102,7 +183,7 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     keyLight(16.5);
     const eye=tall?V(16.85,7.9,16.9):V(17.75,4.50,13.4);
     const aim=tall?V(16.25,.20,5.55):V(16.15,1.00,.95);
-    frame(eye,aim,tall?43:35);
+    frame(eye,aim,tall?43:35);renderer.render(scene,cam);
     sceneProps.forEach((o,i)=>o.visible=visibility[i]);
   };
   size();addEventListener('resize',size);

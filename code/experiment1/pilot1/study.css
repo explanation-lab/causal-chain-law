@@ -65,7 +65,4 @@ h1,p{margin:0}h1:focus{outline:0}
   .recess-world[data-layout=portrait] .world-actions .pill{font-size:21px;min-height:48px}
 }
 .world-spot[data-person=unused] .turn-label{max-width:none}
-.nearby-turns{position:fixed;z-index:3;transform:translateX(-50%);display:flex;gap:4px;border-radius:22px;padding:3px;background:#173d40ed;box-shadow:0 3px 9px #183b3d4d}
-.nearby-turns button{min-height:44px;padding:5px 11px;border:2px solid #f5e4a4;border-radius:20px;background:#fff9df;color:#193f43;font-size:clamp(15px,1.15vw,19px);font-weight:800;white-space:nowrap}
-.nearby-turns button:focus-visible{outline:3px solid #318ec5;outline-offset:1px}
 .recess-world[data-layout=portrait] .world-spot{width:18vw}

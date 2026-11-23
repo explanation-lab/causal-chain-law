@@ -12,8 +12,8 @@ room=sys.argv[sys.argv.index("--")+1]
 if room not in ("blocks","shelf"):raise ValueError("Choose blocks or shelf.")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sys.path.insert(0,str(OUT))
-from models import (box,ell,tube,pivot,make_person,pose,reach,transform,hand_point,
-                    blend_angles,ease,mix,lim,rad,curve,travel,gait,foot_angles)
+from models import (box,ell,tube,objmesh,finish,pivot,make_person,pose,reach,transform,hand_point,
+                    blend_angles,ease,mix,lim,rad,curve,travel,gait,foot_angles,expression)
 scene=bpy.context.scene; blocks=room=="blocks";fps=24;seconds=16
 scene.name="Maplewood School" if blocks else "Maplewood Library"
 scene.render.fps=fps;scene.frame_start=0;scene.frame_end=3*fps*seconds-1
@@ -29,17 +29,18 @@ def sign(text,loc,size,color,parent=interior):
     ob=bpy.data.objects.new(text,font);scene.collection.objects.link(ob);ob.parent=parent;ob.location=loc;ob.rotation_euler.x=math.pi/2
     ob.data.materials.append(mat(color));bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);bpy.context.view_layer.objects.active=ob;bpy.ops.object.convert(target='MESH')
 # A real mullioned window looks out on a strip of the town park.
-wall_color="EAD9AD" if blocks else "C4D9D3"
-wallbox("Long wall",(0,3.45,1.9),(17,.2,3.9),wall_color)
-wallbox("Side wall",(-7.65,0,1.91),(.20,7.1,3.9),wall_color)
-wallbox("Painted dado",(0,3.29,.55),(17,.12,1.1),"83A9A7" if blocks else "849E92")
+wall_color="FFF0BD" if blocks else "BDEDE7"
+wallbox("Long wall",(0,3.45,4.45),(27,.2,9.0),wall_color)
+wallbox("Side wall",(-8.7,0,4.45),(.20,15.0,9.0),wall_color)
+wallbox("Painted dado",(0,3.29,.55),(17,.12,1.1),"36A5A0" if blocks else "489D97")
 wallbox("Chair rail",(0,3.20,1.10),(17,.17,.085),"F2E6CA")
 wallbox("Skirting board",(0,3.18,.12),(17,.18,.19),"F0E4C9")
-for j in range(38):
-    wallbox("Maple floorboard",(0,-7+j*.295,-.037),(18,.291,.069),["DBC29F","D6BA96","E0C7A6","D9BF9C"][j%4],.006)
+wallbox("Floor beneath boards",(0,-13,-.115),(64,40,.13),"D9B88E")
+for j in range(-48,38):
+    wallbox("Maple floorboard",(0,-7+j*.295,-.037),(32,.291,.069),["DBC29F","D6BA96","E0C7A6","D9BF9C"][j%4],.006)
 wx=-2.18 if blocks else -2.44
 wallbox("Window casing",(wx,3.16,2.11),(2.90,.18,1.80),"FAEFCD")
-wallbox("Sky beyond glass",(wx,3.05,2.11),(2.71,.028,1.61),"9ACBD8")
+wallbox("Sky beyond glass",(wx,3.05,2.11),(2.71,.028,1.61),"69C8F0")
 for i in range(6):
     ell("Distant tree",(wx-1.06+i*.41,3.017,1.49+.09*math.sin(i)),(.31,.023,.32+.09*(i%3)),["86AB83","7FA093","98B588"][i%3],interior)
 for dx in (-1.32,0,1.32):wallbox("Window upright",(wx+dx,2.97,2.10),(.070,.082,1.68),"FAECCA")
@@ -47,12 +48,19 @@ wallbox("Window crossbar",(wx,2.97,2.12),(2.74,.082,.066),"FAECCA")
 wallbox("Window sill",(wx,2.95,1.247),(3.02,.35,.10),"E4CFAB")
 if blocks:
     wallbox("Chalkboard frame",(1.0,3.11,2.18),(2.52,.14,1.29),"E8D4AF")
-    wallbox("Chalkboard",(1.0,3.015,2.18),(2.37,.04,1.14),"40746D")
+    wallbox("Chalkboard",(1.0,3.015,2.18),(2.37,.04,1.14),"216961")
     sign("Maplewood School",(1,2.98,2.39),.172,"DFEADC")
     for j in range(4):
         tube("Chalk mark",(.33+j*.32,2.98,1.98),(.50+j*.32,2.98,2.08),.009,"B8D6C9",interior)
 else:
     sign("Maplewood Library",(1.84,3.28,2.79),.23,"446F6A")
+for j,(px,pz) in enumerate([(-4.35,2.36),(-3.93,2.30),(3.42,2.37),(3.89,2.32)]):
+    wallbox("Mounted artwork",(px,3.25,pz),(.37,.024,.47),"FFF2D9",.012)
+    wallbox("Art paper",(px,3.228,pz),(.315,.013,.412),["83DCC9","FFCC55","7ECDEC","FFA778"][j],.01)
+    ell("Paper sun",(px-.071,3.211,pz+.093),(.048,.008,.049),"FFF4A8",interior)
+    for k in range(2):
+        art=objmesh("Paper hill",[(px-.147,3.208-k*.002,pz-.18),(px-.07+k*.16,3.208-k*.002,pz+.025-.035*k),(px+.152,3.208-k*.002,pz-.18)],[(0,2,1)])
+        finish(art,"Paper hill",(0,0,0),["3BB08E","268E8A"][k],interior,False)
 def shelves(n,x,y,width,height,parent):
     wood="BD895D"; trim="D7AD79";back="AB805B"
     box(n+" back",(x,y+.19,height/2),(width,.085,height),back,parent)
@@ -63,7 +71,7 @@ def shelves(n,x,y,width,height,parent):
         left=x-width/2+.12
         for k in range(max(2,int(width*4))):
             thick=rng.uniform(.055,.121);h=rng.uniform(.18,.29) if height<1.6 else rng.uniform(.23,.40)
-            colour=rng.choice(["588A96","CA7C65","C5A35E","7D9E7F","8394B3","DEC79E"])
+            colour=rng.choice(["1B80AC","E76043","ECAF2E","40A474","596BB6","DEC79E"])
             box("Book spine",(left+thick/2,y-.082,z+.04+h/2),(thick,.219,h),colour,parent,.009)
             box("Book band",(left+thick/2,y-.194,z+.095),(thick*.83,.006,.016),"E4D5AA",parent,.002)
             left+=thick+.014
@@ -76,9 +84,9 @@ for i in range(2):
         a=j*math.pi/3;leaf=ell("Houseplant",(x+.078*math.cos(a),y+.073*math.sin(a),z+.28+.025*(j%3)),(.059,.064,.15),"69966D",interior)
         leaf.rotation_euler.y=.46*math.cos(a)
 cast_specs=([
- ("Nora","C79575","834834","827AB0","4D5770","BC8359"),("Eli","865541","3E302C","3D8296","4A596A","BA9055"),("June","D8AC8F","393539","B86478","586C7C","95664E")
+ ("Nora","C79575","834834","7848BD","4D5770","BC8359"),("Eli","865541","3E302C","017EAA","4A596A","BA9055"),("June","D8AC8F","393539","DB3E72","586C7C","95664E")
 ] if blocks else [
- ("Ravi","A87554","30292B","53887C","536076","9C6944"),("Tess","EDB99F","B47747","688FB1","814F5F","517D79"),("Ben","915E45","392B29","C3A04F","405B73","8B634C")
+ ("Ravi","A87554","30292B","008D73","536076","9C6944"),("Tess","EDB99F","B47747","286AC1","814F5F","517D79"),("Ben","915E45","392B29","EEA329","405B73","8B634C")
 ])
 builder,trigger,victim=people=[make_person(*spec) for spec in cast_specs]
 def open_book(person):
@@ -97,18 +105,18 @@ if blocks:
     tube("Cross-body strap",(-.222,-.096,.034),(.177,-.12,.444),.021,"AA744D",trigger['body'])
     box("Bag buckle",(-.101,0,.003),(.014,.044,.048),"E6C887",bag,.007)
 else:tube("Canvas strap",(.207,.034,.06),(.181,0,.43),.017,"956948",trigger['body'])
-dynamic=[];count=8;basez=.64;size=.132
+dynamic=[];count=8;basez=.64;size=.155
 if blocks:
     wallbox("Activity table",(.48,.25,.586),(1.05,.77,.11),"D9AA72",.044)
     for x in (.055,.91):
         for y in (-.035,.54):wallbox("Table leg",(x,y,.275),(.09,.09,.55),"6D9293")
-    wallbox("Classroom step",(-.40,.20,.187),(.73,.70,.374),"91ABA0",.038)
-    wallbox("Step tread",(-.40,.20,.382),(.75,.72,.043),"C6CDB2",.025)
+    wallbox("Classroom step",(-.48,.17,.209),(.97,.90,.418),"439F98",.038)
+    wallbox("Step tread",(-.48,.17,.426),(.99,.92,.043),"C6CDB2",.025)
     tower=[]
     for j in range(count):
         node=pivot("Tower block "+str(j+1));tower.append(node)
-        box("Painted block",(0,0,0),(.177,.163,size),["D26958","E7B85C","5C92A7","7CAB77"][j%4],node,.012)
-        for side in (-1,1):box("Inset grain",(0,side*.083,0),(.075,.002,.032),["DB7D6A","EEC677","7BA8B7","98BA85"][j%4],node,.003)
+        box("Painted block",(0,0,0),([.26,.23,.16,.27,.22,.28,.20,.29][j],.205,size),["EA5342","FFB522","288DC2","49A867"][j%4],node,.012)
+        for side in (-1,1):box("Inset grain",(0,side*.103,0),(.075,.002,.032),["DB7D6A","EEC677","7BA8B7","98BA85"][j%4],node,.003)
     dynamic+=tower
     for k in range(3):wallbox("Spare block",(.30+.20*k,.49,.709),(.153,.15,.127),["75A6B7","DCA165","AC7C98"][k],.012)
     storm=pivot("Distant storm", (wx,3.00,2.37))
@@ -120,8 +128,8 @@ if blocks:
 else:
     unit=pivot("Freestanding shelf",(0,.25,0));shelves("Oak shelf",0,0,1.84,1.75,unit)
     parcel=pivot("Overhanging box")
-    box("Storage box",(0,0,0),(.64,.41,.34),"E1A54D",parcel,.028)
-    box("Lid",(0,0,.168),(.676,.438,.051),"EDBB65",parcel,.018)
+    box("Storage box",(0,0,0),(.64,.41,.34),"ED8C26",parcel,.028)
+    box("Lid",(0,0,.168),(.676,.438,.051),"FFB748",parcel,.018)
     box("Handle",(0,-.209,.050),(.121,.012,.035),"916B43",parcel,.012)
     stool=pivot("Library step")
     for j in range(2):box("Step",(0,.085*j,.105+.15*j),(.60,.49-.105*j,.19),"699B9C",stool,.025)
@@ -137,43 +145,59 @@ for parent,items in groups.items():
     for ob in items:ob.select_set(True)
     bpy.context.view_layer.objects.active=items[0];bpy.ops.object.join()
     if parent:items[0].name=parent.name+" details"
-def place(p,x,y,z,yaw,**kwargs):pose(p,(x,y,z+.016),yaw,**kwargs)
+def place(p,x,y,z,yaw,**kwargs):pose(p,(x,y,z+.004),yaw,**kwargs)
 def ankle_pose(person, angles):
     for joint,angle in zip(person['ankles'],angles):joint.rotation_euler.x=rad(angle)
 
 def victim_pose(t,x,y,hit):
     recoil=ease(hit,hit+.32,t);rest=ease(hit+.34,hit+.95,t)
     arms=blend_angles(((-2,-16,4),(2,-15,4)),((-47,-72,9),(-56,-48,13)),recoil)
-    place(victim,x+.14*recoil,y,-.06*recoil,-43+17*rest,
+    place(victim,x+.14*recoil,y,-.032-.06*recoil,-43+17*rest,
           pitch=-16*recoil+23*rest,gaze=-8+22*rest,turn=-16+15*rest,arms=arms,
           legs=blend_angles(((0,0),(0,0)),((-21,34),(-12,23)),recoil))
     if rest:reach(victim,1,transform(victim['body'])@Vector((-.057,-.17,.31)),rest)
 def block_story(t,c):
     stack=ease(.65,2.85,t);leave=ease(3.23,5.1,t);fall=ease(9.66,10.79,t);scatter=ease(10.77,11.52,t)
-    tx,ty=.04,.330
-    x=mix(-.45,-.19,ease(.2,2.18,t))-1.45*leave
+    tx,ty=.048,.23
+    x=mix(-.72,-.34,ease(.2,2.18,t))-1.46*leave
     pelvis,legs,ankles,swing=gait(2.13*leave,math.sin(math.pi*leave)**.45)
     walking=ease(3.01,3.84,t)
     arms=blend_angles(((-15,-35,5),(-42,-44,9)),((swing*.64,-17,5),(-swing*.64,-16,5)),walking)
-    place(builder,x,.33+1.58*leave,.40*(1-ease(3.55,4.44,t))+pelvis,50-180*walking+174*ease(4.60,5.56,t),gaze=-9+13*walking,pitch=5-4*walking,arms=arms,legs=legs)
+    place(builder,x,.105+1.78*leave,.448*(1-ease(3.55,4.44,t))+pelvis,47-193*walking+168*ease(4.60,5.56,t),gaze=-6+10*walking,turn=18*(1-walking),pitch=4-3*walking,arms=arms,legs=legs)
     ankle_pose(builder,ankles)
+    # The upper courses overhang successively. Once the last block leaves
+    # Nora's hand, the load rocks around the narrow third course.
+    offsets=[0,-.022,.025,.052,.092,.114,.157,.193]
+    u=max(0,t-2.64)
+    rocking=math.radians(3.0)*ease(0,.18,u)+math.radians(9.4)*math.exp(-1.08*u)*math.sin(8.6*u) if t>2.64 else 0
     for j,n in enumerate(tower):
-        dx=.013*j + (-.018 if j%2 else .014)
-        zz=(j+.5)*size
-        a=rad(68*fall + (3.5*math.sin((t-3.0)*8)* (1-ease(3.0,4.4,t)) if 3<t<4.4 else 0))
-        if j==count-1 and t<2.85:
-            n.location=(mix(-.32,tx+dx,ease(1.14,2.43,t)),mix(.35,ty,stack),
-                        mix(1.46,basez+zz+.065,ease(.24,1.60,t))-.065*ease(2.26,2.85,t))
+        z=(j+.5)*size
+        upper=max(0,z-2.5*size)
+        tip=math.radians(68)*fall
+        lean=rocking if j>=3 else 0
+        ox=offsets[j]+upper*math.sin(lean)
+        px=tx+ox*math.cos(tip)+z*math.sin(tip)
+        pz=basez+z*math.cos(tip)-ox*math.sin(tip)-upper*(1-math.cos(lean))
+        twist=[-.12,.18,-.16,.13,-.12,.15,-.18,.20][j]
+        if j==count-1 and t<2.64:
+            xblock=mix(-.09,tx+offsets[j],ease(.56,2.37,t))
+            n.location=(xblock,mix(.135,ty,stack),mix(1.57,basez+z+.075,ease(.18,1.72,t))-.075*ease(2.06,2.64,t))
+            n.rotation_euler=(0,-.14*(1-stack),twist)
         else:
-            n.location=(tx+dx+zz*math.sin(a)+(.10+.017*j)*scatter,ty-.042*scatter*(j%3),basez+zz*math.cos(a))
-            if scatter:
-                settled=[(.075,.24,.71),(.31,.00,.71),(.29,.35,.71),(.56,.15,.71),
-                         (.75,.33,.71),(.84,-.015,.71),(1.17,.35,.084),(1.44,.14,.084)][j]
-                n.location=n.location.lerp(Vector(settled),scatter)
-        n.rotation_euler=(.025*(j%3)*fall*(1-scatter),mix(a,math.pi/2,scatter),.052*math.sin(j)+scatter*.39*math.cos(j))
-    # Nora's hands accompany the last block and break contact before it sways.
-    for i,s in enumerate((-1,1)):
-        reach(builder,i,tower[-1].location+Vector((-.034,s*.078,-.024)),1-ease(2.86,3.35,t))
+            end=[(.07,.24,.718),(.28,.17,.718),(.42,.38,.718),(.53,.10,.718),
+                 (.68,.35,.718),(.84,-.015,.718),(1.15,-.16,.082),(1.43,-.31,.082)][j]
+            dt=max(0,t-(10.67+.018*(7-j)))
+            flight=min(1,dt/(.54 if j>=6 else .40))
+            zfall=mix(pz,end[2],flight*flight)
+            bounce=.05*math.exp(-9*max(0,dt-.54))*abs(math.sin(17*max(0,dt-.54))) if j>=6 and flight==1 else 0
+            n.location=(mix(px,end[0],flight),mix(ty,end[1],flight),zfall+bounce)
+            n.rotation_euler=(.070*j/7*fall*(1-flight),mix(tip+lean,math.pi if j>=6 else 0,flight),twist+.39*flight*math.cos(j))
+    # The near hand places the top block. The other visibly steadies the
+    # preceding course, then opens away from the stack as she steps down.
+    left=transform(builder['body']) @ Vector((-.34,-.11,.19))
+    reach(builder,0,left,1-ease(2.65,3.35,t),elbow_pole=(-1,-.18,-.85))
+    grip=tower[-1].location+Vector((-.147,-.044,-.023))
+    reach(builder,1,grip,1-ease(2.66,3.04,t),elbow_pole=(.2,-1,-1.6))
     victim_pose(t,1.12,.197,10.67)
     approach=ease(4.55,8.62,t);contact=ease(9.04,9.73,t);recovery=ease(9.90,10.70,t)
     ex=mix(-3.10,-.47,approach);ey=.642
@@ -213,12 +237,26 @@ def block_story(t,c):
 def shelf_story(t,c):
     lift=ease(.42,2.65,t);depart=ease(3.16,4.80,t)
     # The parcel sits beyond the right-hand edge before Tess enters the room.
-    release=ease(9.43,10.15,t);drop=ease(10.04,10.83,t);land=ease(10.85,11.49,t)
+    release=ease(9.43,10.05,t);drop=ease(9.98,10.61,t);land=ease(10.61,11.34,t)
     wobble=math.sin((t-9.42)*12)*.036*(1-ease(9.42,10.43,t)) if t>=9.42 else 0
     unit.rotation_euler.y=wobble
-    parcel.location=(mix(1.30,.94,ease(1.14,2.63,t))+.21*release+.11*drop+.26*land,mix(.38,.16,lift)-.15*drop-.23*land,
-                     mix(1.52,2.013,ease(.36,1.62,t))-.050*ease(1.98,2.65,t)-.16*release-.25*drop-1.33*land)
-    parcel.rotation_euler=(.09*drop,.11*math.sin((t-2.65)*7)*(1-ease(2.65,3.50,t)) if 2.65<=t<3.50 else .53*release+.36*drop+.55*land,0)
+    lip=.918
+    tilt=.12*math.sin((t-2.64)*9)*math.exp(-3.4*(t-2.64)) if t>=2.64 else 0
+    tilt+=.74*release+.45*drop
+    # The package pivots about the shelf edge before it loses support.
+    dx,dz=.015,.171
+    px=lip+dx*math.cos(tilt)+dz*math.sin(tilt)
+    pz=1.791+dz*math.cos(tilt)-dx*math.sin(tilt)
+    airborne=lim((t-10.04)/.57)
+    px+=.17*airborne
+    pz-=.39*airborne**2
+    if t<2.64:
+        px=mix(1.30,lip+dx,ease(.85,2.4,t))
+        pz=mix(1.52,2.045,ease(.33,1.63,t))-.083*ease(1.98,2.64,t)
+    floorTime=lim((t-10.61)/.72)
+    parcel.location=(px-.26*land,mix(.38,.085,lift)-.28*airborne-.45*land,
+                     mix(pz,.19,floorTime**2)+.052*math.exp(-9*max(0,t-11.33))*abs(math.sin(18*max(0,t-11.33))))
+    parcel.rotation_euler=(.19*drop*(1-land),mix(tilt,math.pi,land),-.19*land)
     stool.location=(1.32,.61,0)
     stool.scale.z=1.46
     pelvis,legs,ankles,swing=gait(2.11*depart,math.sin(math.pi*depart)**.45)
@@ -228,11 +266,11 @@ def shelf_story(t,c):
     ankle_pose(builder,ankles)
     for i,s in enumerate((-1,1)):reach(builder,i,parcel.location+Vector((.096,s*.120,-.12)),1-ease(2.68,3.12,t))
     # Ben enters only after the box has been released.
-    enter=ease(4.74,7.20,t);hit=10.66
-    victim_pose(t,mix(3.38,1.27,enter),-.31,hit)
+    enter=ease(4.74,7.20,t);hit=10.60
+    victim_pose(t,mix(3.38,1.47,enter),-.10,hit)
     if t<hit:
-        pelvis,legs,ankles,swing=gait(2.15*enter,math.sin(math.pi*enter)**.45)
-        place(victim,mix(3.38,1.27,enter),-.72+.41*enter,pelvis,-78+37*enter,gaze=-15,turn=-4,stride=swing,legs=legs)
+        pelvis,legs,ankles,swing=gait(2.01*enter,math.sin(math.pi*enter)**.45)
+        place(victim,mix(3.38,1.47,enter),-.72+.62*enter,pelvis,-78+37*enter,gaze=-15,turn=-4,stride=swing,legs=legs)
         ankle_pose(victim,ankles)
     arrive=ease(4.62,8.16,t);hitwall=ease(8.78,9.52,t);after=ease(9.65,10.58,t)
     x=mix(-2.7,-1.26,arrive);y=-.082;z=0;pitch=2;gaze=-5;legs=None;arms=None
@@ -245,8 +283,8 @@ def shelf_story(t,c):
     elif c==1:
         x=travel(t,[(4.64,-2.86),(5.21,-2.72),(8.51,-1.69),(8.88,-1.47),(9.22,-1.25),(9.48,-1.12),(9.82,-1.08)])
         u=t-8.85;y=-.165;yaw=79
-        z=curve(u,[(0,0),(.20,-.04),(.49,-.20),(.78,-.42),(1.15,-.47),(2.1,-.28),(3.12,-.07)])
-        pitch=curve(u,[(0,3),(.15,14),(.45,59),(.69,71),(.94,54),(1.8,31),(3.12,7)])
+        z=curve(u,[(0,0),(.20,-.04),(.49,-.13),(.78,-.28),(1.15,-.29),(2.1,-.18),(3.12,-.07)])
+        pitch=curve(u,[(0,3),(.15,14),(.45,39),(.69,52),(.94,43),(1.8,31),(3.12,7)])
         gaze=-22*ease(.12,.49,u)+20*ease(1.3,2.9,u)
         arms=blend_angles(((-7,-20,8),(-13,-15,6)),((-76,-16,13),(-63,-13,8)),ease(.08,.48,u))
         arms=blend_angles(arms,((-20,-30,5),(-9,-26,6)),ease(.94,2.78,u))
@@ -280,7 +318,7 @@ for n,loc,power in [('Window softbox',(-3,-4,6),750),('Ceiling bounce',(3,1,5),4
     ob=bpy.data.objects.new(n,l);scene.collection.objects.link(ob);ob.location=loc;ob.rotation_euler=(Vector((0,0,1))-ob.location).to_track_quat('-Z','Y').to_euler()
 tracked=[*dynamic]
 for person in people:
-    tracked.extend([person['root'],person['body'],person['head'],*person['ankles']])
+    tracked.extend([person['root'],person['body'],person['head'],*person['ankles'],*person['eyes'],person['mouth'],person['gasp']])
     for pair in person['arms']+person['legs']:tracked.extend(pair)
 bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
 for c,label in enumerate(('Careless','Accidental','Intentional')):
@@ -289,6 +327,9 @@ for c,label in enumerate(('Careless','Accidental','Intentional')):
     for frame in range(0,seconds*fps):
         t=frame/fps
         (block_story if blocks else shelf_story)(t,c)
+        expression(builder,t,9.8,.27)
+        expression(trigger,t,(8.80 if c==1 else 9.64) if blocks else (8.87 if c==1 else 9.50),1.20)
+        expression(victim,t,10.67 if blocks else 10.60,2.17,True)
         for ob in tracked:
             for prop in ('location','rotation_euler','scale'):ob.keyframe_insert(data_path=prop,frame=start+frame)
 scene.frame_set(0);bpy.context.preferences.filepaths.save_version=0
