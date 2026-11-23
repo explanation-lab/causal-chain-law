@@ -286,7 +286,7 @@ def make_person(name,skin,hair,shirt,pants,shoes):
         arm=pivot(name+" shoulder "+str(s),(s*.212,0,.405),body)
         form("Sleeve",(s*.015,0,0),[(-.211,.067,.069,0),(-.202,.075,.076,0),(-.13,.081,.083,0),(-.056,.084,.086,0),(.013,.069,.074,0),(.038,.043,.052,0)],shirt,arm)
         cuff={"Nora":"FFC44F","Maya":"FFC554","Leo":"0D7775","Eli":"185D81","June":"D93C6D",
-              "Sam":"FFF0B7","Tess":"F1D5A5","Ravi":"FFA552","Ben":"E68123"}[name]
+              "Sam":"FFF0B7","Tess":"F1D5A5","Ravi":"FFA552","Ben":"E68123","Kit":"EDBD70","Jo":"FAC692","Pip":"9BDEB9"}[name]
         form("Turned sleeve cuff",(s*.015,0,-.207),[(0,.074,.076,0),(.027,.078,.078,0)],cuff,arm)
         elbow=pivot(name+" elbow "+str(s),(s*.021,0,-.215),arm)
         form("Tapered forearm",(0,0,0),[(-.167,.044,.041,-.005),(-.143,.050,.046,0),

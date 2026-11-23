@@ -1,11 +1,11 @@
 // The playground is the same photographed town set used by the visit films.
-// The transparent Three.js layer puts the actual Blender rigs and the open box
+// The transparent Three.js layer puts the actual Blender rigs and the slide sign
 // on its lawn. The photographed foreground is also playable without WebGL.
 const Playground3D = (() => {
   const casts = new Map();
   const loads = new Map();
   const packages = new Map();
-  let renderer, scene, camera, ground, box, pieces, sun, deck;
+  let renderer, scene, camera, ground, sign, sun, deck;
   let current = null;
 
   function register(context, data) { packages.set(context, data); }
@@ -64,44 +64,34 @@ const Playground3D = (() => {
     return loads.get(context);
   }
 
-  function makeBox() {
-    const T = THREE, chest = new T.Group();
-    const paint = new Map();
-    function plank(x, y, z, w, h, d, color) {
-      if (!paint.has(color)) paint.set(color, new T.MeshStandardMaterial({color, roughness:.68}));
-      const part = new T.Mesh(new T.BoxGeometry(w,h,d), paint.get(color));
-      part.position.set(x,y,z);
-      part.castShadow = part.receiveShadow = true;
-      chest.add(part);
-      return part;
-    }
-    plank(0,.18,0,1.19,.11,.83,0x77583e);
-    for (const x of [-.50,.50]) for (const z of [-.32,.32]) {
-      plank(x,.097,z,.15,.18,.14,0xa5754d);
-    }
-    for (const s of [-1,1]) {
-      for (let i=0;i<3;i++) {
-        const color = [0x007c94,0x098fa6,0x20a5ad][i];
-        plank(0,.285+i*.147,s*.398,1.20,.141,.064,color);
-        plank(s*.577,.285+i*.147,0,.066,.141,.75,color);
-      }
-      plank(0,.688,s*.402,1.29,.095,.102,0xe3bb79);
-      plank(s*.596,.688,0,.102,.095,.76,0xd4a463);
-      plank(s*.49,.434,.454,.057,.39,.038,0x385f65);
-      plank(s*.49,.56,.48,.020,.025,.012,0xe8cb93);
-    }
-    plank(0,.438,.455,.45,.16,.033,0xe6cda0);
-    plank(0,.438,.475,.19,.034,.012,0x966e46);
-    pieces = [];
-    for (let i=0;i<8;i++) {
-      const tile = plank(-.31 + (i%4)*.202,.53+Math.floor(i/4)*.16,.016 + .14*(i%2),.14,.21,.15,0xf9ad24);
-      tile.rotation.z = (i%3-1)*.13;
-      tile.visible=false;
-      pieces.push(tile);
-    }
-    return chest;
+  // One pictogram appears on the tickets, the empty-slide sign and its drop target.
+  function slideIcon(ctx,x,y,size,color){
+    ctx.save();ctx.translate(x,y);ctx.scale(size/48,size/48);
+    ctx.strokeStyle=color;ctx.lineWidth=3.6;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(6,38);ctx.lineTo(15,10);ctx.lineTo(24,10);
+    ctx.bezierCurveTo(29,10,28,34,39,34);ctx.lineTo(43,34);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(25,15);ctx.bezierCurveTo(29,23,30,39,39,39);ctx.lineTo(43,39);
+    ctx.moveTo(19,12);ctx.lineTo(11,38);ctx.moveTo(10,26);ctx.lineTo(14,26);
+    ctx.moveTo(12,20);ctx.lineTo(16,20);ctx.stroke();ctx.restore();
   }
-
+  function slideSign(){
+    const T=THREE,group=new T.Group(),canvas=document.createElement('canvas');
+    canvas.width=canvas.height=256;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#174654';ctx.beginPath();ctx.roundRect(4,4,248,248,48);ctx.fill();
+    ctx.strokeStyle='#f8e4a4';ctx.lineWidth=10;ctx.stroke();
+    slideIcon(ctx,16,11,222,'#ffe18a');
+    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+    const board=new T.Mesh(new T.BoxGeometry(.98,.87,.08),new T.MeshStandardMaterial({color:0x237477}));
+    board.position.y=.52;group.add(board);
+    const face=new T.Mesh(new T.PlaneGeometry(.96,.85),new T.MeshBasicMaterial({map,transparent:true}));
+    face.position.set(0,.52,.045);group.add(face);
+    for(const x of [-.31,.31]){
+      const post=new T.Mesh(new T.BoxGeometry(.08,.24,.09),new T.MeshStandardMaterial({color:0xb7824e}));
+      post.position.set(x,.12,0);group.add(post);
+    }
+    return group;
+  }
   // One low slide deck holds both source children. Its width follows their
   // spacing when the viewport changes. The two recipients stay on the lawn.
   function slideDeck(){
@@ -132,7 +122,7 @@ const Playground3D = (() => {
       fixed.add(new T.Mesh(new T.TubeGeometry(edge,18,.037,7,false),new T.MeshStandardMaterial({color:0x9ed7d2})));
     }
     group.add(middle,left,fixed);
-    return {group,place(a,b){const width=b.x-a.x+.78;group.position.set((a.x+b.x)/2,0,a.z);
+    return {group,track,fixed,place(a,b){const width=b.x-a.x+.78;group.position.set((a.x+b.x)/2,0,a.z);
       middle.scale.x=width;left.position.x=-width/2;fixed.position.x=width/2;}};
   }
 
@@ -165,8 +155,8 @@ const Playground3D = (() => {
     ground=new T.Mesh(new T.PlaneGeometry(160,160), new T.ShadowMaterial({opacity:.20,depthWrite:false}));
     ground.rotation.x=-Math.PI/2;
     ground.receiveShadow=true;
-    box=makeBox();deck=slideDeck();
-    scene.add(sun,sun.target,rim,ground,box,deck.group);
+    sign=slideSign();deck=slideDeck();
+    scene.add(sun,sun.target,rim,ground,sign,deck.group);
   }
 
   function layout(width,height) {
@@ -180,7 +170,7 @@ const Playground3D = (() => {
     const slots=[...orders.donors,...orders.destinations];
     const variant=(slots[0]===cast[0]?'0':'1')+(slots[2]===cast[2]?'0':'1');
     let active=true, models=null, raf=0, last=0, lastSize='', layoutName='';
-    let unused=0;
+    let rideTime=null;
     const bg=host.querySelector('.world-photo');
     const fallback=host.querySelector('.world-plate');
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -224,9 +214,9 @@ const Playground3D = (() => {
         ray.setFromCamera({x:x*2-1,y:1-y*2},camera);
         const position=new THREE.Vector3();
         ray.ray.intersectPlane(i<2?platformPlane:plane,position);
-        const object=boxSlot?box:models.get(name).group;
+        const object=boxSlot?sign:models.get(name).group;
         object.position.copy(position);
-        object.rotation.y=boxSlot?-.19:(.5-x)*.34;
+        object.rotation.y=boxSlot?-.03:(.5-x)*.34;
       });
       if(models){deck.place(models.get(slots[0]).group.position,models.get(slots[1]).group.position);renderer.render(scene,camera);}
     }
@@ -235,7 +225,7 @@ const Playground3D = (() => {
       raf=requestAnimationFrame(idle);
       if(document.hidden || time-last<80)return;
       last=time;
-      if(reduce.matches)return;
+      if(reduce.matches||rideTime!==null)return;
       const t=time/1000;
       cast.forEach((name,i)=>{
         const {joints}=models.get(name);
@@ -245,18 +235,31 @@ const Playground3D = (() => {
       });
       renderer.render(scene,camera);
     }
-    function update(count) {
-      unused=count;
-      if(!models)return;
-      pieces.forEach((p,i)=>p.visible=i<unused);
+    function ride(t){
+      if(!models)return null;
+      rideTime=t;
+      const {group,joints}=models.get('Jo');
+      const lip=deck.fixed.getWorldPosition(new THREE.Vector3());
+      const u=THREE.MathUtils.smoothstep(t,1.65,3.85);
+      const sit=THREE.MathUtils.smoothstep(t,.75,1.55)*(1-THREE.MathUtils.smoothstep(t,3.65,4.45));
+      const track=deck.track.getPointAt(u);
+      group.position.set(lip.x+track.x,track.y-.39*sit,lip.z);
+      group.rotation.y=1.12;
+      for(const side of [-1,1]){
+        joints['hip '+side].rotation.x=-1.16*sit;
+        joints['knee '+side].rotation.x=.47*sit;
+        joints['shoulder '+side].rotation.x=-.46*sit;
+      }
       renderer.render(scene,camera);
+      const p=group.position.clone();p.y+=1.78;p.project(camera);
+      return {x:(1+p.x)/2,y:(1-p.y)/2};
     }
     function stop(){
       active=false;cancelAnimationFrame(raf);observer.disconnect();
       if(models){for(const {group} of models.values())scene.remove(group);}
       if(current===api)current=null;
     }
-    const api={stop,update,resize,get layout(){return layoutName;},get variant(){return variant;},
+    const api={stop,ride,resize,get layout(){return layoutName;},get variant(){return variant;},
       snapshot(){if(!models)throw Error('Live playground is not ready');renderer.render(scene,camera);return renderer.domElement.toDataURL('image/webp',.94);}};
     if(current)current.stop();
     current=api;
@@ -270,12 +273,12 @@ const Playground3D = (() => {
         models=people;
         for(const {group} of people.values()) scene.add(group);
         host.prepend(renderer.domElement);
-        update(unused);resize();
+        resize();
         host.dataset.live='true';raf=requestAnimationFrame(idle);
       }catch(err){if(active)console.info('Using the photographed playground.',err.message);}
     })();
     return api;
   }
 
-  return {mount,register,get current(){return current;}};
+  return {mount,register,slideIcon,get current(){return current;}};
 })();

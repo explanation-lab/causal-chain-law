@@ -98,20 +98,43 @@ def open_book(person):
         for j in range(4):box("Print",(s*.11,.06-j*.033,.036),(.139,.005,.002),"77888A",page,.001)
     return book
 book=open_book(trigger) if blocks else None
-bag=pivot("Canvas bag",(-.237 if blocks else .216,.115 if blocks else .07,.035),trigger['body'])
-box("Bag body",(0,0,0),(.16,.32,.27),"B37849" if blocks else "8E5D58",bag,.046)
-box("Flap",(-.081 if blocks else .081,-.001,.057),(.033,.29,.143),"CC9B64" if blocks else "AA7769",bag,.022)
+dynamic=[];count=8;basez=.64;size=.155
 if blocks:
+    bag=pivot("Canvas bag",(-.237,.115,.035),trigger['body'])
+    box("Bag body",(0,0,0),(.16,.32,.27),"B37849",bag,.046)
+    box("Flap",(-.081,-.001,.057),(.033,.29,.143),"CC9B64",bag,.022)
     tube("Cross-body strap",(-.222,-.096,.034),(.177,-.12,.444),.021,"AA744D",trigger['body'])
     box("Bag buckle",(-.101,0,.003),(.014,.044,.048),"E6C887",bag,.007)
-else:tube("Canvas strap",(.207,.034,.06),(.181,0,.43),.017,"956948",trigger['body'])
-dynamic=[];count=8;basez=.64;size=.155
+else:
+    # Soft crescent-shaped canvas sling. The suspended pouch stays upright
+    # while its broad shoulder webbing follows Tess down to her shoe.
+    bag=pivot("Canvas bag")
+    ell("Plum cloth pouch",(0,0,-.015),(.105,.195,.146),"AD2869",bag)
+    for side in (-1,1):
+        cheek=ell("Gathered side",(0,side*.136,.047),(.087,.070,.105),"C83476",bag)
+        cheek.rotation_euler.x=side*.33
+    ell("Curved outside pocket",(.077,-.008,-.020),(.045,.137,.086),"ED6399",bag)
+    for k in range(11):
+        a=-1.12+2.24*k/11;b=-1.12+2.24*(k+1)/11
+        def seam(q):return (.10*math.cos(q),.184*math.sin(q),.055-.028*math.cos(q))
+        tube("Stitched piping",seam(a),seam(b),.009,"FFE39A",bag)
+    straps=[]
+    for side in (-1,1):
+        for j in range(2):
+            strap=pivot("Sling webbing");straps.append(strap)
+            box("Woven gold strap",(0,0,.5),(.047,.025,1),"FFC945",strap,.012)
+        ell("Strap tab",(0,side*.154,.105),(.035,.034,.057),"ECA335",bag)
+    dynamic.extend([bag,*straps])
 if blocks:
     wallbox("Activity table",(.48,.25,.586),(1.05,.77,.11),"D9AA72",.044)
     for x in (.055,.91):
         for y in (-.035,.54):wallbox("Table leg",(x,y,.275),(.09,.09,.55),"6D9293")
     wallbox("Classroom step",(-.48,.17,.209),(.97,.90,.418),"439F98",.038)
     wallbox("Step tread",(-.48,.17,.426),(.99,.92,.043),"C6CDB2",.025)
+    # A small supply table beside the tower supports the block during introductions.
+    wallbox("Block supply table",(-.39,-.080,1.107),(.39,.34,.071),"F1B758",.025)
+    for legx in (-.53,-.25):
+        for legy in (-.20,.04):wallbox("Supply table leg",(legx,legy,.75),(.046,.046,.65),"316D71",.01)
     tower=[]
     for j in range(count):
         node=pivot("Tower block "+str(j+1));tower.append(node)
@@ -180,9 +203,9 @@ def block_story(t,c):
         pz=basez+z*math.cos(tip)-ox*math.sin(tip)-upper*(1-math.cos(lean))
         twist=[-.12,.18,-.16,.13,-.12,.15,-.18,.20][j]
         if j==count-1 and t<2.64:
-            xblock=mix(-.09,tx+offsets[j],ease(.56,2.37,t))
-            n.location=(xblock,mix(.135,ty,stack),mix(1.57,basez+z+.075,ease(.18,1.72,t))-.075*ease(2.06,2.64,t))
-            n.rotation_euler=(0,-.14*(1-stack),twist)
+            xblock=mix(-.39,tx+offsets[j],ease(.74,2.37,t))
+            n.location=(xblock,mix(-.08,ty,ease(.74,2.37,t)),mix(1.22,basez+z+.075,ease(.74,1.90,t))-.075*ease(2.06,2.64,t))
+            n.rotation_euler=(0,-.10*math.sin(math.pi*ease(.74,2.64,t)),twist)
         else:
             end=[(.07,.24,.718),(.28,.17,.718),(.42,.38,.718),(.53,.10,.718),
                  (.68,.35,.718),(.84,-.015,.718),(1.15,-.16,.082),(1.43,-.31,.082)][j]
@@ -197,7 +220,7 @@ def block_story(t,c):
     left=transform(builder['body']) @ Vector((-.34,-.11,.19))
     reach(builder,0,left,1-ease(2.65,3.35,t),elbow_pole=(-1,-.18,-.85))
     grip=tower[-1].location+Vector((-.147,-.044,-.023))
-    reach(builder,1,grip,1-ease(2.66,3.04,t),elbow_pole=(.2,-1,-1.6))
+    reach(builder,1,grip,ease(.12,.69,t)*(1-ease(2.66,3.12,t)),elbow_pole=(.2,-1,-1.6))
     victim_pose(t,1.12,.197,10.67)
     approach=ease(4.55,8.62,t);contact=ease(9.04,9.73,t);recovery=ease(9.90,10.70,t)
     ex=mix(-3.10,-.47,approach);ey=.642
@@ -237,8 +260,10 @@ def block_story(t,c):
 def shelf_story(t,c):
     lift=ease(.42,2.65,t);depart=ease(3.16,4.80,t)
     # The parcel sits beyond the right-hand edge before Tess enters the room.
-    release=ease(9.43,10.05,t);drop=ease(9.98,10.61,t);land=ease(10.61,11.34,t)
-    wobble=math.sin((t-9.42)*12)*.036*(1-ease(9.42,10.43,t)) if t>=9.42 else 0
+    release=ease(9.57 if c==0 else 9.43,10.05,t);drop=ease(9.98,10.61,t);land=ease(10.61,11.34,t)
+    rock_start=9.24 if c==0 else 9.42
+    shake=max(0,t-rock_start)
+    wobble=.078*math.sin(10.5*shake)*math.exp(-3.0*shake)
     unit.rotation_euler.y=wobble
     lip=.918
     tilt=.12*math.sin((t-2.64)*9)*math.exp(-3.4*(t-2.64)) if t>=2.64 else 0
@@ -251,20 +276,25 @@ def shelf_story(t,c):
     px+=.17*airborne
     pz-=.39*airborne**2
     if t<2.64:
-        px=mix(1.30,lip+dx,ease(.85,2.4,t))
-        pz=mix(1.52,2.045,ease(.33,1.63,t))-.083*ease(1.98,2.64,t)
+        px=mix(1.12,lip+dx,ease(.82,2.40,t))
+        pz=mix(1.46,2.045,ease(.33,1.63,t))-.083*ease(1.98,2.64,t)
     floorTime=lim((t-10.61)/.72)
-    parcel.location=(px-.26*land,mix(.38,.085,lift)-.28*airborne-.45*land,
+    parcel.location=(px-.26*land,mix(.33,.085,lift)-.28*airborne-.45*land,
                      mix(pz,.19,floorTime**2)+.052*math.exp(-9*max(0,t-11.33))*abs(math.sin(18*max(0,t-11.33))))
-    parcel.rotation_euler=(.19*drop*(1-land),mix(tilt,math.pi,land),-.19*land)
-    stool.location=(1.32,.61,0)
-    stool.scale.z=1.46
+    shelf_motion=wobble*(1-airborne)
+    parcel.location.x+=1.79*math.sin(shelf_motion)
+    parcel.location.z-=lip*math.sin(shelf_motion)
+    parcel.rotation_euler=(.19*drop*(1-land),mix(tilt+shelf_motion,math.pi,land),-.19*land)
+    stool.location=(1.32,.37,0)
+    stool.scale.z=1.68
     pelvis,legs,ankles,swing=gait(2.11*depart,math.sin(math.pi*depart)**.45)
-    place(builder,1.32+1.44*depart,.55+1.15*depart,.50*(1-ease(3.13,3.85,t))+pelvis,
+    place(builder,1.32+1.44*depart,.315+1.385*depart,.58*(1-ease(3.13,3.85,t))+pelvis,
           -65-142*ease(2.95,3.80,t)-101*ease(4.31,5.29,t),gaze=-15+15*depart,pitch=-3+4*depart,
           stride=swing,legs=legs)
     ankle_pose(builder,ankles)
-    for i,s in enumerate((-1,1)):reach(builder,i,parcel.location+Vector((.096,s*.120,-.12)),1-ease(2.68,3.12,t))
+    for i,side in enumerate((-1,1)):
+        grip=parcel.location+Vector((.15+.08*lift,-side*.172,-.171))
+        reach(builder,i,grip,1-ease(2.68,3.12,t),elbow_pole=(side,-.3,-1))
     # Ben enters only after the box has been released.
     enter=ease(4.74,7.20,t);hit=10.60
     victim_pose(t,mix(3.38,1.47,enter),-.10,hit)
@@ -275,11 +305,15 @@ def shelf_story(t,c):
     arrive=ease(4.62,8.16,t);hitwall=ease(8.78,9.52,t);after=ease(9.65,10.58,t)
     x=mix(-2.7,-1.26,arrive);y=-.082;z=0;pitch=2;gaze=-5;legs=None;arms=None
     if c==0:
-        # Her pack nudges the upright as she bends to her shoe.
-        yaw=80-119*ease(7.54,8.81,t);x+=.18*hitwall;y-=.028*hitwall
-        z=-.28*hitwall;pitch=58*hitwall;gaze=-21*ease(6.8,7.80,t)+46*hitwall
-        legs=blend_angles(((0,0),(0,0)),((-50,87),(-45,79)),hitwall)
-        arms=blend_angles(((-7,-10,5),(-5,-16,6)),((-45,-18,0),(-52,-12,1)),hitwall)
+        # Stop with the shelf just behind her right hip. Both hands go to
+        # the laces before the sling swings sideways against the upright.
+        bend=ease(7.80,9.13,t);rise=ease(10.04,11.52,t)
+        tie=bend*(1-rise);yaw=80-160*ease(7.02,8.03,t)
+        x=mix(-2.70,-1.48,arrive)+.032*ease(8.94,9.36,t)
+        y=.208
+        z=-.429*tie;pitch=51*tie;gaze=-9*ease(6.6,7.37,t)+25*tie
+        legs=[foot_angles(f,mix(.61,.195,tie)) for f in (.265*tie,-.107*tie)]
+        arms=((-15,-34,9),(-20,-33,10))
     elif c==1:
         x=travel(t,[(4.64,-2.86),(5.21,-2.72),(8.51,-1.69),(8.88,-1.47),(9.22,-1.25),(9.48,-1.12),(9.82,-1.08)])
         u=t-8.85;y=-.165;yaw=79
@@ -296,12 +330,28 @@ def shelf_story(t,c):
         arms=blend_angles(((-4,-17,5),(-4,-17,5)),((-70,-14,3),(-69,-12,3)),ease(8.24,9.41,t)*(1-after))
     walk=ease(4.62,5.31,t)*(1-ease(8.83 if c==1 else 7.62,9.20 if c==1 else 8.20,t))
     pelvis,walking_legs,ankles,swing=gait(x+(2.86 if c==1 else 2.7),walk)
-    blend=ease(8.79,9.12,t) if c==1 else ease(8.17,9.0,t)
+    blend=ease(7.76,8.5,t) if c==0 else ease(8.79,9.12,t) if c==1 else ease(8.17,9.0,t)
     if legs is not None:walking_legs=blend_angles(walking_legs,legs,blend)
     if c!=2:
         ankles=[mix(a,-sum(l),blend) for a,l in zip(ankles,walking_legs)]
     place(trigger,x,y,z+pelvis,yaw,pitch=pitch,gaze=gaze,stride=swing,arms=arms,legs=walking_legs)
     ankle_pose(trigger,ankles)
+    if c==0:
+        shoe=transform(trigger['ankles'][0])@Vector((0,-.12,.05))
+        for i,side in enumerate((-1,1)):
+            reach(trigger,i,shoe+Vector((side*.028,-.018,.018)),ease(7.92,8.90,t)*(1-rise),elbow_pole=(side,-.45,-1))
+    lean=math.sin(rad(pitch))
+    swing=ease(8.85,9.27,t)*(1-ease(9.47,10.10,t)) if c==0 else 0
+    # Body-relative in the horizontal plane; gravity holds the pouch down.
+    hip=transform(trigger['root'])
+    bag.location=hip@Vector((.185,.109+.084*lean+.14*swing,.67+.14*lean))
+    bag.rotation_euler=(rad(4+9*swing),rad(3),rad(yaw))
+    for k,side in enumerate((-1,1)):
+        top=transform(trigger['body'])@Vector((-.145,-.014+side*.024,.46))
+        mid=transform(trigger['body'])@Vector((.085,side*.154,.26))
+        tail=transform(bag)@Vector((0,side*.154,.12))
+        for strap,a,b in zip(straps[k*2:k*2+2],[top,mid],[mid,tail]):
+            delta=b-a;strap.location=a;strap.rotation_euler=delta.to_track_quat('Z','Y').to_euler();strap.scale.z=delta.length
     if c==1:
         reach(trigger,0,(-.934,.039,.95),ease(9.23,9.43,t)*(1-ease(9.70,10.30,t)))
     if c==2:

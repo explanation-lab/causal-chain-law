@@ -12,7 +12,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE.parent / "media" / "playground"
-CASTS = {"wagon": ("orchard", ["Leo", "Maya", "Sam"]),
+CASTS = {"practice": ("practice", ["Kit", "Jo", "Pip"]),
+         "wagon": ("orchard", ["Leo", "Maya", "Sam"]),
          "blocks": ("blocks", ["Nora", "Eli", "June"]),
          "shelf": ("shelf", ["Ravi", "Tess", "Ben"])}
 OMIT = {"Maya's open book", "Sam's scraped knee", "Open blue book", "Canvas bag"}

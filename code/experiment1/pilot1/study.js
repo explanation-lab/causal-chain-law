@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const review=params.get('review')==='1';
   const engine=initJsPsych({display_element:$('#study')});
-  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v5', key=version+'.active';
+  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v6', key=version+'.active';
   const ids=Object.keys(contexts);
   function read(){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}}
   function save(){if(!review)try{sessionStorage.setItem(key,JSON.stringify(run));}catch{/* Export remains available in this tab. */}}
@@ -156,7 +156,7 @@
     const onset=performance.now();let closed=false,available=null;
     function complete(extra={}){
       if(closed)return;closed=true;
-      const row={phase:step.id,event_id:step.context||null,condition:step.condition||null,visit_position:step.position||null,prompt:step.text||null,source_slide:step.slide||null,...(step.cues?{caption_cues:step.cues}:{}),
+      const row={phase:step.id,...(step.practice?{practice:true}:{}),event_id:step.context||null,condition:step.condition||null,visit_position:step.position||null,prompt:step.text||null,source_slide:step.slide||null,...(step.cues?{caption_cues:step.cues}:{}),
         media:activeMedia,rt_from_onset_ms:Math.round(performance.now()-onset),
         rt:available===null?null:Math.round(performance.now()-available),...extra};
       stop();finish(row);
@@ -171,10 +171,10 @@
     }else{
       display.innerHTML='<section class="screen square-screen"></section>';
       const panel=display.querySelector('.square-screen');
-      if(step.id==='bars'||step.id==='decision'){
-        const session=RecessSquare.open(panel,step,run.orders[step.context],contexts[step.context].cast,
-          result=>{if(step.id==='decision')run.draft=null;complete(result);},run.draft,state=>{run.draft=state;save();});
-        activeMedia='media/playground/'+step.context+'.js';
+      if(step.practice||step.id==='bars'||step.id==='decision'){
+        const session=RecessSquare.open(panel,step,run.orders[step.context],contexts[step.context]?.cast,
+          result=>{if(step.id==='decision')run.draft=null;complete(result);},step.practice?null:run.draft,state=>{run.draft=state;save();});
+        activeMedia='media/playground/'+(step.practice?'practice':step.context)+'.js';
         cleanup=()=>session.stop();ready();return;
       }
       present({id:'town'},display,ready);

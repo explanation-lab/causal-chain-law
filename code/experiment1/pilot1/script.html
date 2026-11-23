@@ -11,6 +11,11 @@
 const main=document.querySelector('main'),S=OrchardStory;
 function add(parent,tag,words){const e=document.createElement(tag);if(words!==undefined)e.textContent=words;parent.append(e);return e;}
 add(main,'h2','Welcome to Maplewood');add(main,'p',S.itinerary([])[0].text);
+for(const step of S.itinerary([]).slice(1,-1)){
+ add(main,'p',step.text||RecessSquare.lines[step.id]);
+ if(step.id.startsWith('give-'))add(main,'p',RecessSquare.lines.given);
+ if(step.id.startsWith('skip-'))add(main,'p',RecessSquare.lines.skipped);
+}
 for(const [id,ctx] of Object.entries(S.contexts)){
  const section=add(main,'section');add(section,'h2',ctx.name);const visit=S.visit(id,'careless');
  add(section,'p',visit[0].text);const intros=add(section,'ol');
@@ -22,8 +27,9 @@ for(const [id,ctx] of Object.entries(S.contexts)){
    add(row,'td',cue.at.toFixed(2)+' s');add(row,'td',cue.text);add(row,'td',cue.slide??'—');}
  }
  add(section,'p',visit.find(s=>s.id==='return').text);
+ add(section,'p',RecessSquare.explanation(ctx.cast).map(c=>c[0]).join(' '));
 }
-add(main,'h2','Recess Square');const recess=add(main,'ul');for(const line of Object.values(RecessSquare.lines))add(recess,'li',line);
+add(main,'h2','Recess Square');const recess=add(main,'ul');for(const key of ['decide','all','confirm','keep'])add(recess,'li',RecessSquare.lines[key]);
 add(main,'h3','After each decision');const recalls=add(main,'ul');
 for(const [id,ctx] of Object.entries(S.contexts))add(recalls,'li','What happened '+(id==='wagon'?'on Orchard Hill':'at '+ctx.name)+'?');
 add(main,'p','Thank you for visiting Maplewood.');

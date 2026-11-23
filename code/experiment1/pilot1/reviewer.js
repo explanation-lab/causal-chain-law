@@ -7,7 +7,7 @@ const MapleReview=(()=>{
     wagon:[
       ['release','Leo leaves the wagon',4.05],['risk','Wagon starts to creep',4.52],
       ['approach','Maya walks toward the wagon',8.9],
-      ['contact',['Reading and tripping','Toe catches the rock','Maya pushes the wagon'],[15.10,15.05,14.7]],
+      ['contact',['Book and wagon contact','Toe catches the rock','Maya pushes the wagon'],[15.10,15.05,14.7]],
       ['roll','Wagon rolls downhill',16.03],['impact','Wagon hits Sam',17.92]
     ],
     blocks:[
@@ -19,7 +19,7 @@ const MapleReview=(()=>{
     shelf:[
       ['place','Ravi places the box',1.1],['risk','Box overhangs the shelf',2.6],
       ['approach','Tess and Ben approach',4.68],
-      ['contact',['Tess bends to tie her shoe','Tess trips','Tess pushes the shelf'],[8.14,8.60,8.61]],
+      ['contact',['Tess’s bag brushes the shelf','Tess trips','Tess pushes the shelf'],[8.14,8.60,8.61]],
       ['outcome','Box falls onto Ben',10.22]
     ]
   };
@@ -40,9 +40,9 @@ const MapleReview=(()=>{
     const list=[];
     const steps=itinerary(ids.map(context=>({context,condition})));
     for(const step of steps){
-      const area=step.context||(step.id==='town'?'start':'end');
-      const labels={town:'Welcome to Maplewood',travel:'Journey to the location',story:'Watch the full story',return:'Return to Recess Square',
-        bars:'Introduce recess bars',decision:'Decide about recess',recall:'Describe the event',end:'Thank you'};
+      const area=step.context||(step.id==='end'?'end':'start');
+      const labels={town:'Welcome to Maplewood',travel:'Journey to the location',story:'Watch the full story',return:'Return to the town-square slide',
+        ride:'Watch Jo use a ticket', 'give-demo':'Watch Kit give a ticket','give-try':'Practice giving','skip-demo':'Watch Jo skip a turn','skip-try':'Practice skipping','keep-try':'Practice leaving all tickets',explore:'Explore the town',bars:'Introduce the slide tickets',decision:'Decide about slide tickets',recall:'Describe the event',end:'Thank you'};
       const meet=step.id.startsWith('meet-');
       const group=meet?'Meet the children':step.id==='story'?'Story':(['return','bars','decision','recall'].includes(step.id)?'Recess Square':'Visit');
       list.push({area,step,key:step.id,label:meet?'Say hi to '+contexts[step.context].cast.find(n=>step.id==='meet-'+n.toLowerCase()):labels[step.id],group,at:0});

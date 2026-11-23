@@ -38,8 +38,8 @@ if(new URLSearchParams(location.search).has('room')) window.sceneReady=(async()=
   const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true});
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   const {at,node,ensemble}=await RoomStage.load(room,renderer);
-  window.drawPose=(c,t)=>{at(c,t);ensemble.draw();};
-  window.drawGreeting=(name,t,c)=>{at(c,0);return ensemble.greet(node(name),name,t);};
+  window.drawPose=(c,t)=>{at(c,t);ensemble.story(t);};
+  window.drawGreeting=(name,t,c)=>{at(c,0);return ensemble.greet(node(name),name,t,c);};
   function size(){renderer.setSize(innerWidth,innerHeight);}
   size();addEventListener('resize',size);
   const select=document.querySelector('select'),range=document.querySelector('input'),button=document.querySelector('button'),output=document.querySelector('output');

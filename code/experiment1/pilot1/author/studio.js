@@ -71,8 +71,8 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     model.scene.updateMatrixWorld(true);
   }
   const ensemble=Ensemble.create('wagon',renderer,scene);
-  window.drawPose=(c,t)=>{timeAt(c,t);keyLight(-1.1);ensemble.draw();};
-  window.drawGreeting=(name,t,c)=>{timeAt(c,0);keyLight(-1.1);return ensemble.greet(node(name),name,t);};
+  window.drawPose=(c,t)=>{timeAt(c,t);keyLight(-1.1);ensemble.story(t,wagon);};
+  window.drawGreeting=(name,t,c)=>{timeAt(c,0);keyLight(-1.1);return ensemble.greet(node(name),name,t,c);};
   // A continuous camera path passes the school and follows the grass trail to the crest.
   const path=new T.CatmullRomCurve3([V(19.4,4.9,13.6),V(14.0,5.4,12.4),V(7.2,4.45,9.75),V(.7,5.35,9.15),V(-3.9,5.8,7.95)]);
   const sight=new T.CatmullRomCurve3([V(15.95,1.35,-1.85),V(11.3,1.30,-1.0),V(5.2,1.52,-.5),V(-1.0,3.45,-.25),V(-3.75,4.07,0)]);
@@ -176,14 +176,17 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
   };
   // The response camera looks down across the lawn. Both rows in the tablet
   // portrait arrangement stand on grass in front of the play equipment.
-  window.drawRecessGround=()=>{
+  window.drawRecessGround=(progress=1)=>{
     const visibility=sceneProps.map(o=>o.visible);
     for(const o of sceneProps)o.visible=false;
     const tall=aspect()<1;
     keyLight(16.5);
     const eye=tall?V(16.85,7.9,16.9):V(17.75,4.50,13.4);
     const aim=tall?V(16.25,.20,5.55):V(16.15,1.00,.95);
-    frame(eye,aim,tall?43:35);renderer.render(scene,cam);
+    const start=path.getPoint(0);
+    if(tall){start.y+=1.5;start.z+=3.4;}
+    const u=ease(0,1,progress);
+    frame(start.lerp(eye,u),sight.getPoint(0).lerp(aim,u),T.MathUtils.lerp(tall?53:43,tall?43:35,u));renderer.render(scene,cam);
     sceneProps.forEach((o,i)=>o.visible=visibility[i]);
   };
   size();addEventListener('resize',size);

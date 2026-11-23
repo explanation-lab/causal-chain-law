@@ -14,6 +14,8 @@ const sizes={wide:[1600,900],tablet:[1200,900],portrait:[900,1200]};
 const samples=process.argv.includes('--samples');
 const greetingsOnly=process.argv.includes('--greetings-only');
 const storyOnly=process.argv.includes('--story-only');
+const selected=process.argv.find(arg=>arg.startsWith('--condition='))?.slice(12);
+if(selected&&!conditions.includes(selected))throw Error('Unknown condition '+selected);
 const doorsOnly=process.argv.includes('--doors-only');
 const only=process.argv.find(s=>s.startsWith('--layout='))?.slice(9);
 const binary=process.env.FFMPEG_PATH||'ffmpeg';
@@ -80,7 +82,7 @@ async function main(){
         }
       }
       if(doorsOnly){console.log('Finished doors',layout);continue;}
-      for(const condition of conditions){
+      for(const condition of selected?[selected]:conditions){
         const filename=storyFile(set,condition);
         if(!greetingsOnly)await movie(page,dir,filename,{kind:'story',condition},0,lengths[set]*fps);
         if(!greetingsOnly&&layout==='wide'&&!samples&&set==='wagon')await fs.copyFile(path.join(dir,filename+'.mp4'),path.join(media,condition+'.mp4'));

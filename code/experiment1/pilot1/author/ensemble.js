@@ -1,5 +1,4 @@
-// A fixed camera for the whole causal chain. Use the cast's complete travel
-// envelope, including fallen poses, to compose the shot once per viewport.
+// Establish the whole cast, then move continuously with the story beat.
 const Ensemble = (() => {
   const T=THREE;
   const stages={
@@ -33,37 +32,61 @@ const Ensemble = (() => {
       cam.updateProjectionMatrix();cam.updateMatrixWorld();return cam;
     }
     const draw=()=>renderer.render(scene,frame());
+    const moving=cam.clone(),ease=T.MathUtils.smoothstep;
+    function story(t,wagon){
+      const master=frame(),aspect=master.right/master.top;
+      let aim,height,weight,view;
+      if(id==='shelf'){
+        weight=ease(t,4.9,7.55)*(1-ease(t,12,15.85));
+        aim=new T.Vector3(-.25,1.07,-.10);
+        height=Math.max(3.10,4.86/aspect);
+        view=new T.Vector3(-1.05,1.75,12);
+      }else if(id==='wagon'){
+        weight=ease(t,8.9,13.4)*(1-ease(t,20.3,23.95));
+        const p=wagon.getWorldPosition(new T.Vector3());
+        const follow=ease(t,15.78,17.0);
+        aim=new T.Vector3(p.x-.60+.90*follow,p.y+.51,p.z);
+        height=Math.max(3.1,4.55/aspect);
+        view=new T.Vector3(-.85,2.25,13);
+      }else{return draw();}
+      if(!weight)return draw();
+      const direction=master.getWorldDirection(new T.Vector3());
+      const center=master.position.clone().addScaledVector(direction,22).lerp(aim,weight);
+      direction.negate().lerp(view.normalize(),weight).normalize();
+      moving.position.copy(center).addScaledVector(direction,22);moving.lookAt(center);
+      moving.top=T.MathUtils.lerp(master.top,height/2,weight);moving.bottom=-moving.top;
+      moving.right=moving.top*aspect;moving.left=-moving.right;
+      moving.updateProjectionMatrix();renderer.render(scene,moving);
+    }
     const plate=document.createElement('canvas'),ctx=plate.getContext('2d');
-    function greet(actor,name,t){
+    const faceLight=new T.PointLight(0xffedce,0,1.4);scene.add(faceLight);
+    function greet(actor,name,t,condition){
       const camera=frame(),saved=[];
       const keep=o=>{saved.push([o,o.quaternion.clone()]);return o;};
       const joint=key=>actor.getObjectByName(T.PropertyBinding.sanitizeNodeName(name+' '+key));
-      const eye=new T.Vector3(0,0,1).applyQuaternion(camera.quaternion);
-      keep(actor).rotation.set(0,Math.atan2(eye.x,eye.z),0);
-      const arm=keep(joint('shoulder 1')),elbow=keep(joint('elbow 1'));
-      keep(joint('head')).rotation.set(-.02,.045*Math.sin(t*2),.045);
-      keep(joint('torso')).rotation.set(.015,0,-.025);
-      const raise=.30+.70*T.MathUtils.smoothstep(t,0,.42)*(1-T.MathUtils.smoothstep(t,2.85,3.48));
-      arm.rotation.set(-.10,0,raise*1.73);
-      elbow.rotation.set(-.21,0,raise*(.98+.43*Math.sin(t*8.5)));
-      draw();
-      const canvas=renderer.domElement;
-      plate.width=canvas.width;plate.height=canvas.height;
-      const w=plate.width,h=plate.height;
-      ctx.drawImage(canvas,0,0);
-      function screen(height){
-        const p=actor.getWorldPosition(new T.Vector3());p.y+=height;p.project(camera);
-        return {x:(p.x+1)*w/2,y:(1-p.y)*h/2};
+      const eye=camera.getWorldDirection(new T.Vector3()).negate();
+      const turn=ease(t,0,.53)*(1-ease(t,2.85,3.46));
+      const reading=(name==='Maya'||name==='Eli')&&condition==='careless';
+      const holding=reading||name==='Ravi'||name==='Leo';
+      const face=keep(joint('head'));
+      const front=new T.Vector3(0,0,1).applyQuaternion(actor.getWorldQuaternion(new T.Quaternion()));
+      const angle=Math.atan2(eye.x*front.z-eye.z*front.x,eye.x*front.x+eye.z*front.z);
+      if(!holding)keep(actor).rotateY(angle*turn*.78);
+      face.rotateY(T.MathUtils.clamp(angle*(holding?1:.30),-.95,.95)*turn);
+      if(reading)face.rotateX(-.43*turn);
+      else if(holding)face.rotateX(.12*turn*Math.sin(t*4.4));
+      else{
+        const arm=keep(joint('shoulder 1')),elbow=keep(joint('elbow 1'));
+        arm.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-.13,0,1.75)),turn);
+        elbow.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-.21,0,.99+.42*Math.sin(t*8.4))),turn);
       }
-      const foot=screen(0),head=screen(1.76);
-      const ht=foot.y-head.y,cx=head.x,cy=head.y+ht*.42;
-      // Keep the surroundings readable outside a soft pool of light.
-      ctx.save();ctx.translate(cx,cy);ctx.scale(ht*.66,ht*.91);
-      const glow=ctx.createRadialGradient(0,0,.56,0,0,1);
-      glow.addColorStop(0,'rgba(12,37,46,0)');glow.addColorStop(.76,'rgba(12,37,46,.16)');glow.addColorStop(1,'rgba(12,37,46,.34)');
-      ctx.fillStyle=glow;ctx.fillRect(-w/ht*3,-h/ht*3,w/ht*6,h/ht*6);ctx.restore();
-      ctx.beginPath();ctx.ellipse(foot.x,foot.y-1,ht*.27,ht*.064,0,0,Math.PI*2);
-      ctx.strokeStyle='#ffe798';ctx.lineWidth=Math.max(2.5,h*.0032);ctx.stroke();
+      const brow=face.getWorldPosition(new T.Vector3());brow.y+=.23;
+      faceLight.position.copy(brow).addScaledVector(eye,.54);faceLight.position.y+=.15;
+      faceLight.intensity=.32*turn;draw();faceLight.intensity=0;
+      const canvas=renderer.domElement;plate.width=canvas.width;plate.height=canvas.height;
+      const w=plate.width,h=plate.height;ctx.drawImage(canvas,0,0);
+      brow.y+=.28;brow.project(camera);
+      const cx=(brow.x+1)*w/2,head={y:(1-brow.y)*h/2};
       const font=Math.round(Math.max(22,h*.030));ctx.font='bold '+font+'px system-ui';
       const label=ctx.measureText(name).width+font,lh=font*1.55;
       const x=T.MathUtils.clamp(cx,label/2+6,w-label/2-6),y=Math.max(lh*.7+4,head.y-lh*.7);
@@ -73,7 +96,7 @@ const Ensemble = (() => {
       for(const [o,q] of saved)o.quaternion.copy(q);
       return plate;
     }
-    return {draw,greet,camera:frame};
+    return {draw,story,greet,camera:frame};
   }
   return {create};
 })();
