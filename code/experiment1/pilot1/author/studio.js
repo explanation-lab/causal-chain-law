@@ -176,10 +176,17 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
   };
   // The response camera looks down across the lawn. Both rows in the tablet
   // portrait arrangement stand on grass in front of the play equipment.
+  // In the allocation view the live deck and chute replace the distant
+  // town-model slide. These five materials belong only to that prop.
+  const distantSlide=[];
+  node('Maplewood town').traverse(o=>{
+    if(o.isMesh&&['DA9A42','E9BC65','4F9CAB','278FA7','85D0D3'].includes(o.material.name))distantSlide.push(o);
+  });
   window.drawRecessGround=(progress=1)=>{
     const visibility=sceneProps.map(o=>o.visible);
     for(const o of sceneProps)o.visible=false;
     const tall=aspect()<1;
+    for(const part of distantSlide)part.visible=false;
     keyLight(16.5);
     const eye=tall?V(16.85,7.9,16.9):V(17.75,4.50,13.4);
     const aim=tall?V(16.25,.20,5.55):V(16.15,1.00,.95);
@@ -188,6 +195,7 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     const u=ease(0,1,progress);
     frame(start.lerp(eye,u),sight.getPoint(0).lerp(aim,u),T.MathUtils.lerp(tall?53:43,tall?43:35,u));renderer.render(scene,cam);
     sceneProps.forEach((o,i)=>o.visible=visibility[i]);
+    for(const part of distantSlide)part.visible=true;
   };
   size();addEventListener('resize',size);
   const params=new URLSearchParams(location.search),select=document.querySelector('select'),range=document.querySelector('input'),button=document.querySelector('button');

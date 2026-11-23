@@ -38,7 +38,7 @@ h1,p{margin:0}h1:focus{outline:0}
 .turn-bar{display:grid;grid-template-columns:repeat(4,var(--ticket-w));gap:5px;padding:5px;background:#102b38;border-radius:7px}
 .turn-bar i,.moving-turn{display:block;width:var(--ticket-w);height:var(--ticket-h);background:var(--slide-mark) center/98% auto no-repeat,#ffce59;border-radius:5px;border:1.5px solid #ffeb9a;box-shadow:inset 0 -3px #db9132;pointer-events:auto}
 .turn-bar .empty-turn,.turn-bar .in-flight{background:#173744;border:1.5px dashed #a6c2ca;box-shadow:none}
-.world-spot .empty-slide{display:block;width:43px;height:30px;background:var(--slide-mark) center/contain no-repeat,#f6d992}
+.world-spot .empty-slide{display:none}
 .moving-turn{position:fixed;z-index:5;left:0;top:0;pointer-events:none;box-shadow:0 4px 8px #13374780}
 .just-landed{animation:ticket-landing .60s ease-out}
 @keyframes ticket-landing{from{outline:4px solid white;scale:1.15}to{outline:0 solid transparent;scale:1}}

@@ -93,7 +93,7 @@ const Playground3D = (() => {
     return group;
   }
   // One low slide deck holds both source children. Its width follows their
-  // spacing when the viewport changes. The two recipients stay on the lawn.
+  // spacing when the viewport changes. The child and skip sign stay on the lawn.
   function slideDeck(){
     const T=THREE,group=new T.Group(),fixed=new T.Group(),middle=new T.Group(),left=new T.Group();
     const teal=0x078e97,honey=0xf4ae38,wood=0xc18e55;
@@ -201,8 +201,8 @@ const Playground3D = (() => {
       const slope=15/Math.hypot(4.5,15);
       slots.forEach((name,i)=>{
         const [x,y]=arrangement.feet[i];
-        const boxSlot=name==='unused';
-        const displayHeight=(boxSlot?.82:1.77)*slope/arrangement.height;
+        const skipSlot=name==='unused';
+        const displayHeight=(skipSlot?.82:1.77)*slope/arrangement.height;
         const button=host.querySelector('[data-person="'+name+'"]');
         if(button){
           button.style.left=(x*100)+'%';
@@ -214,9 +214,9 @@ const Playground3D = (() => {
         ray.setFromCamera({x:x*2-1,y:1-y*2},camera);
         const position=new THREE.Vector3();
         ray.ray.intersectPlane(i<2?platformPlane:plane,position);
-        const object=boxSlot?sign:models.get(name).group;
+        const object=skipSlot?sign:models.get(name).group;
         object.position.copy(position);
-        object.rotation.y=boxSlot?-.03:(.5-x)*.34;
+        object.rotation.y=skipSlot?-.03:(.5-x)*.34;
       });
       if(models){deck.place(models.get(slots[0]).group.position,models.get(slots[1]).group.position);renderer.render(scene,camera);}
     }

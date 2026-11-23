@@ -130,7 +130,7 @@ const RecessSquare=(()=>{
       }
     }
     const center=el=>{const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};};
-    function point(name){return center(buttons.get(name).querySelector('.turn-bar'));}
+    function point(name){const b=buttons.get(name);return center(name==='unused'?b:b.querySelector('.turn-bar'));}
     const trans=(p,flip=0)=>'translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) rotateY('+flip+'deg)';
     function floating(p){const el=document.createElement('i');el.className='moving-turn';el.style.transform=trans(p);host.append(el);return el;}
     function settle(){if(inFlight){const finish=inFlight;inFlight=null;finish();}}

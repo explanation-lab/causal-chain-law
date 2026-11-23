@@ -8,6 +8,8 @@ Experiment 1, Pilot 1 opens in Recess Square in the town of Maplewood. Participa
 
 ## Review the materials
 
+The short preview follows the library event and one ticket from Ravi to Ben. The full recordings run through practice, all three visits and their square decisions at the participant’s pace. [Library and one ticket](code/experiment1/pilot1/previews/library-and-one-ticket.mp4) · [Landscape recording](code/experiment1/pilot1/previews/participant-landscape.mp4) · [Portrait recording](code/experiment1/pilot1/previews/participant-portrait.mp4)
+
 Open the researcher view from the local clone in Chrome or Safari. The upper-right **Study reviewer** panel opens with controls for place, version and screen. **Story moments** jumps to an action in the continuous film. Scrub to inspect an exact instant, use **Replay** to revisit the selected moment, or use **Previous** and **Next** to move across the visit. Browser Back and Forward restore reviewer locations. **Hide controls** collapses the panel. Entering full screen also collapses it. The recording script uses the captions and prompts from the study.
 
 | Visit | Cast | Editable Blender source |

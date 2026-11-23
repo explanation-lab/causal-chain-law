@@ -129,12 +129,12 @@ if blocks:
     wallbox("Activity table",(.48,.25,.586),(1.05,.77,.11),"D9AA72",.044)
     for x in (.055,.91):
         for y in (-.035,.54):wallbox("Table leg",(x,y,.275),(.09,.09,.55),"6D9293")
-    wallbox("Classroom step",(-.48,.17,.209),(.97,.90,.418),"439F98",.038)
-    wallbox("Step tread",(-.48,.17,.426),(.99,.92,.043),"C6CDB2",.025)
+    wallbox("Classroom step",(-.48,.17,.209),(.97,.67,.418),"439F98",.038)
+    wallbox("Step tread",(-.48,.17,.426),(.99,.69,.043),"C6CDB2",.025)
     # A small supply table beside the tower supports the block during introductions.
     wallbox("Block supply table",(-.39,-.080,1.107),(.39,.34,.071),"F1B758",.025)
     for legx in (-.53,-.25):
-        for legy in (-.20,.04):wallbox("Supply table leg",(legx,legy,.75),(.046,.046,.65),"316D71",.01)
+        for legy in (-.135,.04):wallbox("Supply table leg",(legx,legy,.75),(.046,.046,.65),"316D71",.01)
     tower=[]
     for j in range(count):
         node=pivot("Tower block "+str(j+1));tower.append(node)
@@ -180,7 +180,7 @@ def victim_pose(t,x,y,hit):
           legs=blend_angles(((0,0),(0,0)),((-21,34),(-12,23)),recoil))
     if rest:reach(victim,1,transform(victim['body'])@Vector((-.057,-.17,.31)),rest)
 def block_story(t,c):
-    stack=ease(.65,2.85,t);leave=ease(3.23,5.1,t);fall=ease(9.66,10.79,t);scatter=ease(10.77,11.52,t)
+    leave=ease(3.23,5.1,t);fall=ease(9.66,10.79,t);scatter=ease(10.77,11.52,t)
     tx,ty=.048,.23
     x=mix(-.72,-.34,ease(.2,2.18,t))-1.46*leave
     pelvis,legs,ankles,swing=gait(2.13*leave,math.sin(math.pi*leave)**.45)
@@ -231,11 +231,11 @@ def block_story(t,c):
         gaze=24-14*recovery;tilt=8-4*recovery
         arms=((-34,-59,-7),(-33,-61,-6))
     elif c==1:
-        ey=-.015;ex+=.21*contact-.15*recovery;tilt=-9*ease(8.80,9.14,t)+32*contact-16*recovery
+        ey=-.42;yaw=75+62*ease(7.65,8.86,t);ex+=.21*approach+.17*contact-.15*recovery;tilt=-9*ease(8.80,9.14,t)+32*contact-16*recovery
         gaze=-18*ease(8.24,8.96,t)+19*contact
         arms=blend_angles(((-10,-18,5),(-8,-21,5)),((-72,-17,18),(-68,-14,10)),contact)
     else:
-        ey=.10;ex-=.15*approach;ex+=.17*contact-.10*recovery;tilt=3+17*contact-16*recovery
+        ey=-.42;yaw=75+62*ease(7.65,8.86,t);ex+=.19*approach+.17*contact-.10*recovery;tilt=3+17*contact-16*recovery
         arms=blend_angles(((-7,-16,5),(-6,-14,5)),((-62,-19,3),(-63,-16,4)),ease(8.4,9.35,t)*(1-recovery))
     walk=ease(4.12,4.85,t)*(1-ease(9.92 if c==0 else 8.11,10.60 if c==0 else 8.68,t))
     pelvis,legs,ankles,swing=gait(ex+3.1,walk)
@@ -249,10 +249,10 @@ def block_story(t,c):
     if c==0:
         for i,s in enumerate((-1,1)):reach(trigger,i,transform(book)@Vector((s*.204,0,.015)),1)
     if c==1:
-        reach(trigger,0,(tx-.06,ty-.015,1.06),ease(9.19,9.62,t)*(1-ease(9.84,10.36,t)))
+        reach(trigger,1,(tx+.02,ty-.103,1.06),ease(9.19,9.62,t)*(1-ease(9.84,10.36,t)))
     if c==2:
         for i,s in enumerate((-1,1)):
-            target=Vector((tx-.07+fall*.34,ty+s*.070,1.12+.03*s))
+            target=Vector((tx+.03-s*.075+fall*.34,ty-.104,1.12+.03*s))
             reach(trigger,i,target,ease(8.40,9.43,t)*(1-recovery))
     storm.scale=(1,)*3 if c==1 else (.00001,)*3
     light=ease(8.57,8.83,t)*(1-ease(9.08,9.33,t)) if c==1 else 0
