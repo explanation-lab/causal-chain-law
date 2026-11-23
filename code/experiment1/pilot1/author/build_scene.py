@@ -23,206 +23,10 @@ scene.render.resolution_percentage = 100
 scene.view_settings.view_transform = "Standard"
 scene.world = bpy.data.worlds.new("Afternoon sky")
 scene.world.color = (.50, .76, .95)
-mats = {}
-def mat(hexcolor):
-    if hexcolor not in mats:
-        col = tuple(int(hexcolor[i:i+2],16)/255 for i in (0,2,4))
-        rgb = tuple(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in col)
-        m=bpy.data.materials.new(hexcolor)
-        m.diffuse_color=(*rgb,1)
-        m.use_nodes=True
-        sh=m.node_tree.nodes.get("Principled BSDF")
-        sh.inputs["Base Color"].default_value=(*rgb,1)
-        sh.inputs["Roughness"].default_value=.82
-        mats[hexcolor]=m
-    return mats[hexcolor]
-
-def objmesh(name, verts, faces):
-    me=bpy.data.meshes.new(name)
-    me.from_pydata(verts,[],faces)
-    me.update()
-    ob=bpy.data.objects.new(name,me)
-    scene.collection.objects.link(ob)
-    return ob
-
-def finish(ob,name,loc,color,parent=None,smooth=True):
-    ob.name=name
-    ob.parent=parent
-    ob.location=loc
-    ob.data.materials.append(mat(color))
-    for p in ob.data.polygons: p.use_smooth=smooth
-    return ob
-
-def pivot(name,loc=(0,0,0),parent=None):
-    ob=bpy.data.objects.new(name,None)
-    scene.collection.objects.link(ob)
-    ob.parent=parent
-    ob.location=loc
-    ob.empty_display_size=.065
-    return ob
-
-def ell(name,loc,size,color,parent=None,facets=False):
-    if facets: bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1)
-    else: bpy.ops.mesh.primitive_uv_sphere_add(segments=18,ring_count=12)
-    ob=finish(bpy.context.object,name,loc,color,parent,not facets)
-    ob.scale=size
-    return ob
-
-def box(name,loc,size,color,parent=None,bevel=.04):
-    bpy.ops.mesh.primitive_cube_add(size=1)
-    ob=finish(bpy.context.object,name,loc,color,parent,False)
-    for v in ob.data.vertices:
-        for i in range(3): v.co[i]*=size[i]
-    if bevel:
-        mod=ob.modifiers.new("Soft corners","BEVEL")
-        mod.width=min(bevel,min(size)*.45);mod.segments=3
-        norm=ob.modifiers.new("Flat faces","WEIGHTED_NORMAL")
-        bpy.context.view_layer.objects.active=ob
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-        bpy.ops.object.modifier_apply(modifier=norm.name)
-    return ob
-
-def tube(name,a,b,r,color,parent=None,r2=None):
-    delta=Vector(b)-Vector(a)
-    bpy.ops.mesh.primitive_cone_add(vertices=32 if name in ("Tire","Wheel rim","Hub") else 16,radius1=r,radius2=r if r2 is None else r2,depth=delta.length)
-    ob=finish(bpy.context.object,name,(Vector(a)+Vector(b))/2,color,parent)
-    ob.rotation_euler=delta.to_track_quat('Z','Y').to_euler()
-    return ob
-
-def form(name,loc,rings,color,parent=None):
-    # Tailored cross-sections for faces, sleeves, garments and molded rubber.
-    n=24
-    verts=[(rx*cos(i*2*pi/n),dy+ry*sin(i*2*pi/n),z) for z,rx,ry,dy in rings for i in range(n)]
-    faces=[tuple(range(n-1,-1,-1))]
-    for j in range(len(rings)-1):
-        for i in range(n):
-            a=j*n+i; b=j*n+(i+1)%n
-            faces.append((a,b,b+n,a+n))
-    faces.append(tuple(range(len(verts)-n,len(verts))))
-    return finish(objmesh(name,verts,faces),name,loc,color,parent)
-
-def lim(v,a=0,b=1): return max(a,min(b,v))
-def smooth(t): t=lim(t); return t*t*(3-2*t)
-def ease(a,b,t): return smooth((t-a)/(b-a))
-def mix(a,b,f): return a+(b-a)*f
-def height(x): return .18+3.45*(1-smooth((x+3.65)/8.15))
-
-def make_person(name,skin,hair,shirt,pants,shoes):
-    root=pivot(name)
-    ell("Seat of trousers",(0,.016,.665),(.212,.152,.125),pants,root)
-    body=pivot(name+" torso",(0,0,.70),root)
-    form("Jacket",(0,0,0),[(-.08,.19,.145,0),(-.04,.235,.16,0),(.08,.24,.17,0),(.33,.205,.15,0),(.43,.225,.15,0),(.485,.16,.12,0),(.50,.095,.085,0)],shirt,body)
-    ell("Neck",(0,0,.51),(.092,.086,.12),skin,body)
-    head=pivot(name+" head",(0,0,.56),body)
-    form("Face",(0,0,0),[(-.035,.08,.10,-.035),(.005,.14,.14,-.032),(.08,.196,.18,-.019),(.16,.22,.192,0),(.24,.224,.19,.01),(.32,.206,.18,.02),(.38,.17,.15,.02),(.415,.08,.09,.015)],skin,head)
-    for side in (-1,1):
-        ell("Ear",(side*.218,.002,.16),(.045,.045,.064),skin,head)
-        x=side*.087
-        eye=ell("Eye",(x,-.175,.177),(.040,.022,.046),"FFF4DE",head)
-        ell("Iris",(x,-.195,.175),(.025,.010,.033),"3C3430",head)
-        ell("Catchlight",(x-.008,-.204,.189),(.007,.005,.009),"FFF8E8",head)
-        brow=ell("Brow",(x,-.170,.242),(.05,.015,.012),hair,head)
-        brow.rotation_euler.y=side*.065
-    ell("Nose",(0,-.197,.135),(.045,.041,.043),skin,head)
-    for i in range(4):
-        x0=-.044+i*.022; x1=x0+.022
-        tube("Smile",(x0,-.206,.066+2*x0*x0),(x1,-.206,.066+2*x1*x1),.0055,"754941",head)
-    ell("Hair",(0,.065,.28),(.221,.169,.171),hair,head)
-    if name!="Leo":
-        ell("Crown",(0,-.008,.331),(.211,.188,.120),hair,head)
-    h=pivot(name+" hairline",(0,0,0),head)
-    if name=="Leo":
-        for side in (-1,1):
-            ell("Sideburn",(side*.195,-.024,.235),(.027,.095,.077),hair,h)
-        for j in range(5):
-            lock=ell("Swept fringe",(-.135+j*.052,-.117,.251+.007*j),(.069,.05,.042),hair,h)
-            lock.rotation_euler.y=-.28
-        head.scale=(.96,1.02,.99)
-        hat=pivot("Leo's forward baseball cap",(0,0,.013),h)
-        # Six stitched panels rise from the fitted band to the covered top button.
-        cap_rings=[(.262,.226,.211,.010),(.277,.237,.220,.010),(.306,.242,.223,.011),
-                   (.352,.237,.222,.013),(.400,.218,.206,.017),(.444,.183,.171,.019),
-                   (.478,.130,.119,.020),(.497,.068,.067,.020),(.502,.014,.015,.020)]
-        form("Red cotton crown",(0,0,0),cap_rings,"BF3541",hat)
-        form("Fitted cap band",(0,0,0),[(.259,.226,.212,.010),(.265,.234,.218,.010),
-             (.283,.240,.222,.010),(.289,.240,.222,.010)],"A92A37",hat)
-        for j in range(6):
-            angle=-pi/2+j*pi/3
-            seam=[((rx+.001)*cos(angle),cy+(ry+.001)*sin(angle),z)
-                  for z,rx,ry,cy in cap_rings[2:]]
-            for a,b in zip(seam,seam[1:]):tube("Panel stitching",a,b,.0024,"D65357",hat)
-        ell("Fabric button",(0,.020,.505),(.026,.026,.012),"9A2C3A",hat)
-        # The bill only extends toward local -Y, the same direction as Leo's nose.
-        # Both faces and the thick front edge are modeled, so the bill reads in profile.
-        nx,ny=33,6
-        def bill_point(i,j,lower=False):
-            u=(i-(nx-1)/2)/((nx-1)/2);v=j/(ny-1)
-            arc=math.sqrt(max(0,1-u*u))
-            back=-.048-.122*arc
-            front=-.087-.369*arc
-            return (.221*u*(1+.035*v),mix(back,front,v),.297-.052*u*u-.017*v-.010*v*v-(.013 if lower else 0))
-        points=[bill_point(i,j,lower) for lower in (False,True) for j in range(ny) for i in range(nx)]
-        count=nx*ny;faces=[];colors=[]
-        for j in range(ny-1):
-            for i in range(nx-1):
-                a=j*nx+i;quad=(a,a+nx,a+nx+1,a+1)
-                faces.extend([quad,tuple(k+count for k in reversed(quad))]);colors.extend([0,1])
-        border=list(range(nx))+[j*nx+nx-1 for j in range(1,ny)]+list(range(count-2,count-nx-1,-1))+[j*nx for j in range(ny-2,0,-1)]
-        for a,b in zip(border,border[1:]+border[:1]):
-            faces.append((a,b,b+count,a+count));colors.append(2)
-        visor=finish(objmesh("Curved bill",points,faces),"Forward curved bill",(0,0,0),"C73541",hat)
-        visor.data.materials.append(mat("8E2D35"));visor.data.materials.append(mat("A32D39"))
-        for face,idx in zip(visor.data.polygons,colors):face.material_index=idx
-        box("Jacket placket",(0,-.159,.18),(.026,.020,.44),"EED295",body,.005)
-        for side in (-1,1):
-            box("Pocket",(side*.136,-.135,.12),(.085,.023,.08),"358D80",body,.025)
-    if name=="Maya":
-        for j in range(13):
-            a=2*pi*j/13
-            ell("Coil",(.185*cos(a),.035+.155*sin(a),.286+.022*cos(a*3)),(.058,.052,.074),hair,h)
-        for side in (-1,1):
-            ell("Hair tie",(side*.193,.086,.294),(.070,.068,.077),"EAB044",h)
-            ell("Puff",(side*.25,.115,.34),(.115,.113,.133),hair,h)
-            for j in range(7):
-                a=2*pi*j/7
-                ell("Curl",(side*.25+.081*cos(a),.115+.068*sin(a),.35+.030*sin(a*2)),(.047,.05,.067),"463035",h)
-        form("Collar",(0,0,.44),[(0,.15,.12,0),(.028,.14,.11,0),(.044,.105,.089,0)],"FFCB8D",body)
-        for side in (-1,1):
-            tube("Overall strap",(side*.098,-.13,.45),(side*.098,-.162,.20),.023,"9D4B37",body)
-            ell("Brass stud",(side*.10,-.18,.245),(.017,.009,.017),"F6CB70",body)
-        box("Bib",(0,-.160,.125),(.245,.042,.22),"A0543F",body,.035)
-    if name=="Sam":
-        head.scale=(1.07,1,.96)
-        for j in range(8):
-            x=-.175+.05*j
-            lock=ell("Copper fringe",(x,-.119+.04*abs(x)/.17,.303+.03*sin(j)),(.055,.077,.075),"A34F2C",h)
-            lock.rotation_euler.y=-.33
-        for s in (-1,1):
-            for j in range(3):
-                ell("Freckle",(s*(.109+.024*j),-.164+.012*j,.105+.008*(j%2)),(.007,.007,.006),"A06243",head)
-        for z in (.12,.19,.26):
-            form("Sweater stripe",(0,0,z),[(0,.238-(z-.12)*.21,.165-(z-.12)*.12,0),(.024,.237-(z-.12)*.21,.166-(z-.12)*.12,0)],"FFF1C4",body)
-        ell("Scarf knot",(.09,-.12,.455),(.060,.040,.049),"BC543C",body)
-        scarf=box("Scarf end",(.13,-.146,.37),(.072,.031,.16),"BC543C",body);scarf.rotation_euler.y=-.24
-    arms=[]; legs=[]
-    for s in (-1,1):
-        arm=pivot(name+" shoulder "+str(s),(s*.212,0,.405),body)
-        ell("Sleeve",(s*.016,0,-.096),(.083,.083,.14),shirt,arm)
-        elbow=pivot(name+" elbow "+str(s),(s*.021,0,-.215),arm)
-        ell("Forearm",(0,0,-.083),(.055,.057,.113),skin,elbow)
-        ell("Hand",(0,-.006,-.185),(.065,.056,.077),skin,elbow)
-        ell("Thumb",(-s*.047,-.031,-.169),(.025,.031,.044),skin,elbow)
-        arms.append((arm,elbow))
-        hip=pivot(name+" hip "+str(s),(s*.107,0,.715),root)
-        ell("Trouser leg",(0,0,-.13),(.111,.124,.175),pants,hip)
-        knee=pivot(name+" knee "+str(s),(0,0,-.29),hip)
-        ell("Shin",(0,0,-.14),(.079,.084,.165),skin if name=="Sam" else pants,knee)
-        ell("Sock",(0,0,-.244),(.079,.085,.057),"F8EDD5",knee)
-        shoe=ell("Sneaker",(0,-.046,-.323),(.09,.15,.077),shoes,knee)
-        ell("Sole",(0,-.052,-.367),(.094,.152,.026),"F0DFBF",knee)
-        for k in range(2):box("Lace",(0,-.114-k*.02,-.279-k*.01),(.080,.014,.009),"F9F0D6",knee,.003)
-        legs.append((hip,knee))
-    return dict(root=root,body=body,head=head,arms=arms,legs=legs)
+import sys
+sys.path.insert(0,str(OUT))
+from models import (mat,objmesh,finish,pivot,ell,box,tube,form,lim,smooth,ease,mix,height,
+                    make_person,pose,transform,hand_point,reach,blend_angles,curve)
 
 leo=make_person("Leo","DBA578","302927","147F78","293E53","A95631")
 maya=make_person("Maya","935D47","38282D","F0AE70","743E44","533855")
@@ -275,9 +79,13 @@ def ribbon(name,grid,color):
     cols=len(grid[0])
     vertices=[p for row in grid for p in row]
     faces=[(i*cols+j,(i+1)*cols+j,(i+1)*cols+j+1,i*cols+j+1) for i in range(len(grid)-1) for j in range(cols-1)]
-    return finish(objmesh(name,vertices,faces),name,(0,0,0),color,land)
-ribbon("Meadow", [[(x,y,ground(x,y)-.012) for y in ys] for x in xs],"97B77D")
-for name,width,lift,clr in [("Soft trail edges",1.34,.01,"B6BC83"),("Ochre walking path",1.18,.019,"D8BE9D")]:
+    ob=finish(objmesh(name,vertices,faces),name,(0,0,0),color,land)
+    uv=ob.data.uv_layers.new(name="UVMap")
+    for loop in ob.data.loops:
+        x,y,_=vertices[loop.vertex_index];uv.data[loop.index].uv=(x*.72,y*.72)
+    return ob
+ribbon("Meadow", [[(x,y,ground(x,y)-.012) for y in ys] for x in xs],"78AE58")
+for name,width,lift,clr in [("Soft trail edges",1.34,.01,"94BC63"),("Mown grass trail",1.18,.019,"ACCC75")]:
     rows=[]
     for x in xs:
         edge=width+.06*sin(x*1.3)+.04*cos(2.1*x)
@@ -297,7 +105,10 @@ def tree(x,y,sz,kind):
             a=k*2.1+.4
             dx,dy=cos(a)*.45*sz,sin(a)*.4*sz
             tube("Branch",(x,y,z+.75*sz),(x+dx,y+dy,z+1.36*sz),.063*sz,"836D54",land,.03*sz)
-            ell("Orchard canopy",(x+dx,y+dy,z+(1.63+.16*k)*sz),(.80*sz,.63*sz,.72*sz),["799866","88A464","99AF6A"][k],land)
+            for j in range(4):
+                angle=a+j*1.55
+                ell("Leaf cluster",(x+dx+.43*sz*cos(angle),y+dy+.28*sz*sin(angle),z+(1.68+.16*k+.12*sin(j*2))*sz),(.44*sz,.41*sz,.46*sz),["659953","76AA5A","84AC5D","689C58"][j],land)
+            ell("Orchard canopy",(x+dx,y+dy,z+(1.63+.16*k)*sz),(.80*sz,.63*sz,.72*sz),["528856","73A65D","83AF63"][k],land)
 for x,y,s,k in [(-10,4,1.12,"apple"),(-8,6,.87,"poplar"),(-5,8,1.3,"apple"),(-.4,7,.92,"poplar"),(.4,7.8,.78,"poplar"),(3,9,1.12,"apple"),(8.7,5.3,1.08,"apple"),(10.4,6.2,1.20,"poplar"),(12,7,.96,"poplar"),(-14,9,1.4,"apple")]:tree(x,y,s,k)
 for i in range(19):
     x=-23+i*2.6
@@ -305,7 +116,7 @@ for i in range(19):
     tree(x,y,rng.uniform(.55,.94),"poplar" if i%3 else "apple")
 for i in range(12):
     x=-54+9.1*i;y=rng.uniform(23,35)
-    ell("Distant ridge",(x,y,-2.05),(rng.uniform(8,14),rng.uniform(4,8),rng.uniform(4.0,7.2)),["98B7AE","90B3AC","A5C3B7"][i%3],land)
+    ell("Distant ridge",(x,y,-2.05),(rng.uniform(8,14),rng.uniform(4,8),rng.uniform(4.0,7.2)),["75A8AD","6B9CA6","88B4AB"][i%3],land)
 for x,y,z,s in [(-13,17,7.1,.86),(-2.1,18,5.2,1.05),(10,19,6.2,.88),(19,24,8.0,1.1),(-23,24,8.5,.94)]:
     for dx,dz,sx,sz in [(-1.15,0,.94,.27),(-.38,.18,.96,.46),(.28,.12,.82,.36),(.95,-.035,.79,.22)]:
         ell("Fair weather cloud",(x+dx*s,y,z+dz*s),(sx*s,.49*s,sz*s),"FAF1DA",land)
@@ -314,13 +125,13 @@ verts={}; faces={}
 def poly(color,points):
     buf=verts.setdefault(color,[]);fc=faces.setdefault(color,[])
     fc.append(tuple(range(len(buf),len(buf)+len(points))));buf.extend(points)
-for i in range(1850):
+for i in range(3900):
     x=rng.uniform(-18,20);y=rng.uniform(-6,12);dist=abs(y-path_center(x))
     if dist<1.38:continue
-    h=rng.uniform(.043,.135)*(.66 if y<-1 else 1)
+    h=rng.uniform(.038,.097)*(.66 if y<-1 else 1)
     for j in range(3):
         xx=x+j*.025; zz=ground(xx,y)
-        poly(rng.choice(["91AB67","83A467","B8C783"]),[(xx-.025,y,zz),(xx+.026,y,zz),(xx+rng.uniform(-.08,.08),y+.022,zz+h*rng.uniform(.6,1.6))])
+        poly(rng.choice(["91AB67","83A467","B8C783"]),[(xx-.012,y,zz),(xx+.012,y,zz),(xx+rng.uniform(-.08,.08),y+.022,zz+h*rng.uniform(.6,1.6))])
     if i%11==0 and dist<4.5:
         zz=ground(x,y)+.02;h=.135+rng.random()*.085
         poly("73965D",[(x-.011,y,zz),(x+.01,y,zz),(x+.009,y,zz+h),(x-.004,y,zz+h)])
@@ -330,8 +141,138 @@ for i in range(1850):
 for i in range(750):
     x=rng.uniform(-15,14);y=path_center(x)+rng.choice([-1,1])*rng.uniform(.86,1.25)
     z=ground(x,y)+.027;w=rng.uniform(.012,.052)
-    poly(rng.choice(["C4A980","E4CAA1","C9AE87"]),[(x-w,y,z),(x-.2*w,y-w*.6,z),(x+w,y,z),(x+.1*w,y+w*.7,z)])
+    poly(rng.choice(["A0C06E","C6D992","9FBD68"]),[(x-w,y,z),(x-.2*w,y-w*.6,z),(x+w,y,z),(x+.1*w,y+w*.7,z)])
 for c,points in verts.items():finish(objmesh("Meadow details "+c,points,faces[c]),"Meadow details "+c,(0,0,0),c,land,False)
+
+# The hub and destination share one set. Travel uses continuous cameras between them.
+town=pivot("Maplewood town")
+def town_box(name,x,y,z,dims,col,bevel=.035):
+    return box(name,(x,y,ground(x,y)+z),dims,col,town,bevel)
+def roof(x,y,w,d,eave,rise,colour,gable="F1DCB7"):
+    z=ground(x,y)+eave
+    verts=[(x+sx*w/2,y+sy*d/2,z) for sy in (-1,1) for sx in (-1,1)]+[(x,y-d/2,z+rise),(x,y+d/2,z+rise)]
+    ob=objmesh("Painted roof",verts,[(0,1,4),(2,5,3),(0,4,5,2),(4,1,3,5),(1,0,2,3)])
+    finish(ob,"Painted roof",(0,0,0),colour,town,False)
+    ob.data.materials.append(mat(gable))
+    for f in ob.data.polygons[:2]:f.material_index=1
+    for side in (-1,1):
+        a=(x+side*w/2,y-d/2-.017,z);b=(x,y-d/2-.017,z+rise)
+        tube("Gable trim",a,b,.038,"F4E5C6",town)
+        for k in range(1,6):
+            f=k/6
+            xx=x+side*w/2*(1-f);zz=z+rise*f+.015
+            tube("Standing roof seam",(xx,y-d/2,zz),(xx,y+d/2,zz),.015,colour,town)
+def building(x,y,w,d,h,wall,top,door,school=False):
+    town_box("Timber building",x,y,h/2,(w,d,h),wall,.075)
+    roof(x,y,w+.42,d+.42,h-.025,.31*w,top)
+    fy=y-d/2-.035
+    for i in range(6):
+        town_box("Painted siding",x,fy+.018,.27+i*.345,(w-.15,.033,.018),wall,.005)
+    town_box("Entrance step",x,fy-.32,.105,(1.30,.49,.15),"B5B9AC")
+    town_box("Doorstep",x,fy-.49,.051,(1.47,.43,.08),"D4CFB8")
+    for xx in (x-w*.32,x+w*.32):
+        town_box("Window box",xx,fy-.18,h*.59-.54,(w*.23,.25,.15),"8EAB97")
+        for j in range(8):
+            px=xx+(j-3.5)*w*.025;py=fy-.19+.041*sin(j*3)
+            ell("Window herbs",(px,py,ground(x,y)+h*.59-.40+.032*sin(j)),(.086,.075,.095),"599563",town)
+            ell("Geranium",(px,py-.032,ground(x,y)+h*.59-.326+.032*sin(j)),(.039,.040,.043),"E8A38B" if j%3 else "F2C16E",town)
+    for s in (-1,1):
+        town_box("Corner trim",x+s*(w/2-.075),fy,h/2,(.135,.10,h),"F3E3BA")
+    town_box("Base course",x,fy,.13,(w,.14,.24),"ADB3A3")
+    town_box("Door surround",x,fy-.04,.75,(.96,.15,1.5),"F6E9CA")
+    town_box("Painted door",x,fy-.13,.70,(.78,.09,1.38),door)
+    town_box("Door window",x,fy-.19,1.06,(.52,.028,.40),"81BEC9")
+    ell("Handle",(x+.24,fy-.225,ground(x,y)+.61),(.047,.038,.047),"DBAC64",town)
+    for side in (-1,1):
+        xx=x+side*w*.32
+        town_box("Window frame",xx,fy-.05,h*.59,(w*.203,.14,.93),"F5E9CD")
+        town_box("Window",xx,fy-.13,h*.59,(w*.17,.032,.75),"73ABB6")
+        town_box("Mullion",xx,fy-.16,h*.59,(.05,.04,.76),"EFE5C8")
+        town_box("Transom",xx,fy-.16,h*.60,(w*.17,.04,.045),"EFE5C8")
+        town_box("Window sill",xx,fy-.14,h*.59-.48,(w*.22,.23,.085),"EBDBC0")
+    if school:
+        town_box("Bell tower",x,y-.36,h+1.40,(1.02,1.02,1.60),"F2D6A0")
+        roof(x,y-.36,1.38,1.38,h+2.20,.64,top)
+        face=ell("School clock",(x,y-.89,ground(x,y)+h+1.81),(.32,.042,.32),"FFEDD0",town)
+        for end in [(.00,.18),(.13,-.03)]:
+            tube("Clock hand",(x,y-.94,ground(x,y)+h+1.81),(x+end[0],y-.94,ground(x,y)+h+1.81+end[1]),.018,"3F5961",town)
+    else:
+        town_box("Shop canopy",x,fy-.24,1.72,(1.42,.65,.12),door)
+def bench(x,y):
+    z=ground(x,y)
+    for dx in (-.66,.66):
+        box("Bench feet",(x+dx,y,z+.23),(.10,.53,.46),"487477",town)
+        box("Bench support",(x+dx,y+.17,z+.47),(.10,.10,.84),"487477",town)
+    for k in range(3):box("Bench slat",(x,y-.17+.17*k,z+.46),(1.74,.144,.10),"C99152",town)
+    for k in range(2):box("Seat back",(x,y+.22,z+.68+.15*k),(1.74,.075,.11),"CC9A61",town)
+building(11.5,6.7,4.35,3.05,2.45,"D68B67","426F85","3F777D",True)
+building(17.45,8.4,3.70,2.9,2.35,"F0CC85","B76755","4F8580")
+building(21.45,6.9,3.15,2.85,2.16,"88B8AC","4C768A","406F88")
+building(25.8,6.1,2.92,2.6,2.04,"E6B98A","BC7058","638B80")
+building(7.4,8.6,2.7,2.15,1.64,"E0BF8A","69878E","628E92")
+# Recess Square has a blue slide, two swings, benches, and a painted hopscotch.
+for j in range(4):
+    for k in range(19):
+        town_box("Square paving",11.70+k*.52+(j%2)*.24,-1.67+j*.42,.025,(.505,.406,.052),
+                 ["D1D6C4","DBDCC7","CBD3BF","DFDEC9"][(k*3+j)%4],.016)
+for x,y in [(10.35,1.55),(22.20,1.60)]:
+    z=ground(x,y)
+    box("Planter wall",(x,y,z+.19),(1.28,1.15,.38),"B0B5A5",town,.12)
+    box("Soil",(x,y,z+.386),(1.14,1.01,.08),"745A43",town,.08)
+    tube("Linden trunk",(x,y,z+.32),(x+.07,y,z+1.80),.11,"836D54",town,.073)
+    for j in range(5):
+        a=j*2*pi/5
+        ell("Linden crown",(x+.44*cos(a),y+.35*sin(a),z+2.09+.23*sin(j*2)),(.68,.62,.69),"76AA5A" if j%2 else "659953",town)
+    ell("Linden top",(x,y,z+2.65),(.65,.59,.58),"84AC5D",town)
+town_box("Rubber play surface",17.20,1.40,.063,(5.30,2.92,.048),"91C4BC",.022)
+for dx in (-1.18,1.18):
+    for dy in (-.58,.58):
+        tube("Swing frame",(16.85+dx,1.98+dy,.24),(16.85+dx,1.98,2.55),.066,"408F90",town)
+tube("Swing crossbar",(15.55,1.98,2.55),(18.15,1.98,2.55),.08,"E4AE51",town)
+for x in (16.31,17.39):
+    for off in (-.215,.215):tube("Swing rope",(x+off,1.98,2.48),(x+off,1.88,.79),.016,"566D6A",town)
+    box("Swing seat",(x,1.88,.79),(.53,.26,.079),"E8AA45",town,.028)
+sx,sy=19.62,.68
+for yy in (-.28,.28):
+    tube("Slide ladder",(sx+1.0,sy+yy,.26),(sx+.59,sy+yy,1.66),.049,"DA9A42",town)
+for j in range(5):
+    t=j/5
+    tube("Ladder rung",(sx+1-.39*t,sy-.28,.38+1.29*t),(sx+1-.39*t,sy+.28,.38+1.29*t),.038,"E9BC65",town)
+box("Slide deck",(sx+.42,sy,1.45),(.62,.68,.09),"4F9CAB",town)
+track=[(sx+.16,1.45),(sx-.1,1.36),(sx-.80,.63),(sx-1.22,.365),(sx-1.46,.345)]
+for (x0,z0),(x1,z1) in zip(track,track[1:]):
+    face=objmesh("Slide chute",[(x0,sy-.35,z0),(x0,sy+.35,z0),(x1,sy+.35,z1),(x1,sy-.35,z1)],[(0,1,2,3)])
+    finish(face,"Slide chute",(0,0,0),"278FA7",town,False)
+    for yy in (-.35,.35):tube("Slide rim",(x0,sy+yy,z0+.052),(x1,sy+yy,z1+.052),.052,"85D0D3",town)
+for j in range(7):
+    for dx in ((-.22,.22) if j in (2,4) else (0,)):
+        x=14.1+dx;y=-1.72+j*.37
+        town_box("Chalk square",x,y,.075,(.39,.33,.024),["E7C873","DE9E8B","BCD9CA"][j%3],.006)
+bench(13.2,2.8);bench(20.8,3.8)
+for x in (9.1,14.1,20.6,23.8):
+    y=4.35;z=ground(x,y)
+    tube("Lamppost",(x,y,z),(x,y,z+2.12),.05,"426365",town)
+    ell("Milk glass lamp",(x,y,z+2.23),(.15,.15,.20),"F7E7BE",town)
+for k in range(26):
+    x=8.0+k*.72;y=3.92
+    if 10.7<x<12.2 or 15.4<x<18.5:continue
+    z=ground(x,y)
+    box("Fence picket",(x,y,z+.39),(.09,.11,.76),"F0E4C6",town)
+    box("Fence rail",(x+.29,y+.01,z+.52),(.66,.06,.07),"E5DABF",town)
+
+def place_sign(label,x,y,width,ink,board):
+    z=ground(x,y)
+    for dx in (-width*.34,width*.34):
+        box("Sign post",(x+dx,y,z+.61),(.10,.12,1.22),"836D54",town)
+    box("Town wayfinding",(x,y-.045,z+1.05),(width,.12,.39),board,town,.065)
+    letters=bpy.data.curves.new(label,"FONT");letters.body=label
+    letters.align_x='CENTER';letters.align_y='CENTER';letters.size=.224;letters.extrude=.002
+    ob=bpy.data.objects.new(label,letters);scene.collection.objects.link(ob)
+    ob.parent=town;ob.location=(x,y-.114,z+1.055);ob.rotation_euler.x=pi/2
+    ob.data.materials.append(mat(ink));bpy.ops.object.select_all(action='DESELECT')
+    ob.select_set(True);bpy.context.view_layer.objects.active=ob;bpy.ops.object.convert(target='MESH')
+place_sign("Recess Square",12.83,-1.26,1.92,"FFF4D6","3F777D")
+place_sign("Orchard Hill",7.75,.95,1.72,"F8F3D8","567D6A")
 
 # Join meshes that never move relative to one another. Joint pivots stay editable.
 bpy.context.view_layer.update()
@@ -348,20 +289,6 @@ for parent,items in groups.items():
     items[0].name=parent.name+" details" if parent else "Set details"
 
 # Each actor faces local -Y. All acting angles below are in degrees.
-def pose(person,loc,yaw,pitch=0,gaze=0,turn=0,stride=0,arms=None,legs=None,roll=0):
-    person['root'].location=loc;person['root'].rotation_euler.z=rad(yaw)
-    person['body'].rotation_euler=(rad(pitch),rad(roll),0)
-    person['head'].rotation_euler=(rad(gaze),0,rad(turn))
-    for i,(shoulder,elbow) in enumerate(person['arms']):
-        swing,flex,spread=(arms[i] if arms else (stride*(1 if i==0 else -1)*.67,-15,5))
-        shoulder.rotation_euler=(rad(swing),rad(spread*(1 if i==0 else -1)),0)
-        elbow.rotation_euler.x=rad(flex)
-    for i,(hip,knee) in enumerate(person['legs']):
-        a,b=legs[i] if legs else (stride*(-1 if i==0 else 1),max(0,(-1 if i==0 else 1)*stride*.65))
-        hip.rotation_euler.x=rad(a);knee.rotation_euler.x=rad(b)
-def transform(ob):
-    m=Matrix.Translation(ob.location) @ ob.rotation_euler.to_matrix().to_4x4()
-    return transform(ob.parent) @ m if ob.parent else m
 def plant_feet(person,x,y):
     # Place the lowest sole on the slope, accounting for the animated knee bend.
     base=Vector(translate(x,y))
@@ -373,29 +300,6 @@ def plant_feet(person,x,y):
             corrections.append(ground(toe.x,toe.y)+.026-toe.z)
     base.z+=max(corrections)
     return base
-def hand_point(person,i):
-    return transform(person['arms'][i][1]) @ Vector((0,-.006,-.185))
-def reach(person,i,world,amount):
-    if amount<=0:return
-    arm,elbow=person['arms'][i]
-    target=transform(arm.parent).inverted() @ Vector(world) - arm.location
-    a=elbow.location.copy();b=Vector((0,-.006,-.185))
-    axis=target.normalized();dist=lim(target.length,abs(a.length-b.length)+.001,a.length+b.length-.001)
-    along=(a.length_squared-b.length_squared+dist*dist)/(2*dist)
-    pole=Vector((-.65 if i==0 else .65,.60,-1))
-    ortho=(pole-axis*axis.dot(pole)).normalized()
-    upper=axis*along+ortho*math.sqrt(max(0,a.length_squared-along*along))
-    u=a.rotation_difference(upper)
-    lower=u.inverted() @ (axis*dist-upper)
-    e=b.rotation_difference(lower)
-    for joint,angle in ((arm,u),(elbow,e)):
-        joint.rotation_euler=joint.rotation_euler.to_quaternion().slerp(angle,amount).to_euler()
-def blend_angles(a,b,f):return tuple(tuple(mix(x,y,f) for x,y in zip(left,right)) for left,right in zip(a,b))
-def curve(t,knots):
-    if t<=knots[0][0]:return knots[0][1]
-    for (a,x),(b,y) in zip(knots,knots[1:]):
-        if t<=b:return mix(x,y,ease(a,b,t))
-    return knots[-1][1]
 def translate(x,y,lift=0):return (x,y,ground(x,y)+.025+lift)
 def roll_x(t):
     if t<3.6:return mix(.82,-2.96,ease(0,3.6,t))
@@ -518,7 +422,7 @@ def frame_camera(t,wx):
         cx=mix(-5.17,-3.85,ease(8.35,11.4,t))
         target=(cx,-.12,height(cx)+.91);offset=(1.42,-6.1,1.00)
     elif t<15.05:
-        ahead=.80+.39*ease(13,15,t);cx=wx+ahead
+        ahead=.80+.39*ease(13,15,t);cx=mix(-3.63,wx+ahead,ease(12.95,14.20,t))
         target=(cx,0,height(wx)+.74);offset=(.50,-8.85,1.46)
     else:
         target=(5.26,-.05,1.0);offset=(.85,-6.23,.99)

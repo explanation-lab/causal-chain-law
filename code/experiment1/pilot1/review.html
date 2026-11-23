@@ -1,22 +1,4 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review the wagon films</title><link rel="stylesheet" href="study.css"></head>
-<body><main><section class="review"><header><h1>The wagon on the hill</h1><a href="index.html">Open participant study</a></header><div class="choices" aria-label="Choose a version"></div>
-<video poster="media/hill.jpg" controls playsinline muted preload="auto" aria-label="Selected wagon film"></video>
-<p id="description" aria-live="polite"></p><div class="chapters" aria-label="Jump to a scene"></div>
-</section></main><script>
-const cuts={careless:'Maya reads an open book as she walks into the wagon.',accidental:'Maya catches her foot on a stone and stumbles into the wagon.',intentional:'Maya stops, looks at the wagon, places her hands on it, and pushes.'};
-const video=document.querySelector('video'),buttons=new Map();
-function select(key){
-  for(const [id,button] of buttons)button.setAttribute('aria-pressed',String(id===key));
-  video.src='media/'+key+'.mp4';video.load();document.querySelector('#description').textContent=cuts[key];
-  history.replaceState(null,'','#'+key);
-}
-for(const key of Object.keys(cuts)){
-  const b=document.createElement('button');b.className='secondary';b.textContent=key[0].toUpperCase()+key.slice(1);
-  b.onclick=()=>select(key);document.querySelector('.choices').append(b);buttons.set(key,b);
-}
-for(const [label,seconds] of [['Leo pulls the wagon',0],['Leo lets go',3.75],['Maya approaches',8.35],['Contact with the wagon',11.65],['Down the hill',12.92],['Sam is hit',15.05]]){
-  const b=document.createElement('button');b.className='secondary';b.textContent=label;b.onclick=()=>{video.currentTime=seconds;video.play().catch(()=>{});};document.querySelector('.chapters').append(b);
-}
-select(Object.hasOwn(cuts,location.hash.slice(1))?location.hash.slice(1):'careless');
-</script></body></html>
+<html lang="en"><meta charset="utf-8"><title>Review Maplewood</title>
+<script>const dest=new URL('index.html',location.href);dest.searchParams.set('review','1');const condition=new URLSearchParams(location.search).get('condition')||location.hash.slice(1);if(['careless','accidental','intentional'].includes(condition))dest.searchParams.set('condition',condition);const context=new URLSearchParams(location.search).get('context');if(['wagon','blocks','shelf'].includes(context))dest.searchParams.set('context',context);const step=new URLSearchParams(location.search).get('step');if(step)dest.searchParams.set('step',step);location.replace(dest.href);</script>
+<a href="index.html?review=1">Open the story reviewer</a></html>
