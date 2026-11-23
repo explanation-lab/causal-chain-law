@@ -2,13 +2,15 @@
 
 [Open the participant study](code/experiment1/pilot1/index.html) · [Open the study reviewer](code/experiment1/pilot1/review.html) · [Read the recording script](code/experiment1/pilot1/script.html)
 
-Experiment 1, Pilot 1 opens in Recess Square in the town of Maplewood. Participants travel to Orchard Hill, Maplewood School and Maplewood Library. At each stop they meet three children, watch the full cast in one uninterrupted captioned story and return to the playground to decide what happens to the children’s slide tickets.
+Experiment 1, Pilot 1 opens in Recess Square in the town of Maplewood. Participants travel to Orchard Hill, Maplewood School and Maplewood Library. At each stop they meet three children, watch the full cast in one uninterrupted captioned story and return to the playground to decide whose turn it will be on two side-by-side slides.
 
-![Two children wait on the slide deck above the injured child and the empty-slide sign](code/experiment1/pilot1/media/playground/recess-square-preview.jpg)
+![Two children wait at the tops of their slides, with the waiting child on the lawn between them](code/experiment1/pilot1/media/playground/recess-square-preview.jpg)
 
 ## Review the materials
 
-The short preview follows the library event and one ticket from Ravi to Ben. The full recordings run through practice, all three visits and their square decisions at the participant’s pace. [Library and one ticket](code/experiment1/pilot1/previews/library-and-one-ticket.mp4) · [Landscape recording](code/experiment1/pilot1/previews/participant-landscape.mp4) · [Portrait recording](code/experiment1/pilot1/previews/participant-portrait.mp4)
+Watch the square lesson or jump straight to the story action. [Two-slide warm-up](code/experiment1/pilot1/previews/slide-lesson.mp4) · [Leo and Sam on the slide](code/experiment1/pilot1/previews/leo-and-sam.mp4) · [A rider waits on the landing](code/experiment1/pilot1/previews/waiting-on-the-landing.mp4) · [Sam’s landing](code/experiment1/pilot1/previews/orchard-hill-landing.mp4) · [Tess bumps the shelf](code/experiment1/pilot1/previews/library-shoulder-contact.mp4)
+
+The complete tablet recordings include the warm-up, all three stories, the returns to the square and the ending. [Landscape recording](code/experiment1/pilot1/previews/participant-landscape.mp4) · [Portrait recording](code/experiment1/pilot1/previews/participant-portrait.mp4)
 
 Open the researcher view from the local clone in Chrome or Safari. The upper-right **Study reviewer** panel opens with controls for place, version and screen. **Story moments** jumps to an action in the continuous film. Scrub to inspect an exact instant, use **Replay** to revisit the selected moment, or use **Previous** and **Next** to move across the visit. Browser Back and Forward restore reviewer locations. **Hide controls** collapses the panel. Entering full screen also collapses it. The recording script uses the captions and prompts from the study.
 
@@ -24,13 +26,13 @@ The page fills the viewport on entry. **Try the slide** requests native browser 
 
 The three-context draft assigns each participant one careless, one accidental and one intentional story. Context-to-condition mapping and visit order are randomized separately. Only one version of each event appears per session. The planned six-context design uses two of each condition.
 
-Kit, Jo and Pip appear only in the warm-up. Jo spends one ticket on a trip down the slide. Participants watch and try a give and a skip, then practice tapping **Done**. Each story brings its own three children back to the square with four fresh slide tickets apiece.
+Jo, Pip and Kit appear only in practice. On one slide, Jo takes a scheduled ride, Pip rides instead, or Jo steps aside. Participants watch Jo’s regular ride, then try tapping Pip for a replacement ride and the painted footprints for an empty turn. Kit then joins on the second slide. Participants tap each child to inspect a turn, try a change on Kit’s slide, and start fresh to see how Done lets both children take all their remaining rides.
 
-Drag a ticket from either source child to give the injured child another trip, or to the empty-slide sign to skip that trip. A picked-up ticket leaves an empty slot. A missed drop restores it. Space and the arrow keys support the same moves. **Undo** reverses the last transfer. **Done** shows the final balances and **Finish choice** confirms them, including a decision to leave all tickets in place.
+After each story, both children at the tops of the slides have four scheduled rides. The hurt child waits between them and keeps four regular rides. Tap a rider to look at that turn. Tapping the waiting child gives them this ride. Tapping the pair of footprints on the selected deck sends the scheduled rider to the waiting bay and leaves the chute empty. Tap a different rider to switch or the same rider to deselect. Undo reopens the last changed turn. Done gives each child any remaining scheduled rides and advances to the next visit or the ending.
 
-The response records both donors' identities and roles, how much each gave to each destination, the ordered moves, undo history, balances, response times and randomized positions. Each story row includes the context, condition, visit position, local film and timed caption text with source slide numbers.
+The v9 JSON export has a `story_responses` entry per visit. Each `by_child` entry records name, story role, slide side, four scheduled rides, rides kept, rides received by the hurt child, rides nobody took, and rides lost. A confirmed choice satisfies `kept + to_hurt_child + nobody_rode = 4`. Rides lost equals the last two counts. A confirmed zero has numeric zeros. An unfinished choice has null final counts, and a visit that has not begun has status `not_started`. An interrupted action is restored from the draft and plays through before it counts. The export also includes the effective turn list, edits, decision timing, assigned conditions and visit positions. Practice screens carry a practice flag and are excluded from the story summaries. Previously exported JSON retains its original version and response fields.
 
-In the participant entry, refreshing the same browser tab restores the itinerary, current screen and unfinished recess choice when session storage is available. **Save answers** downloads the local session as JSON. Researcher navigation runs separately from participant data. Consent, central response collection and recruitment remain to be configured before collecting research data.
+In the participant entry, refreshing the same browser tab restores the itinerary, current screen and unfinished recess choice when session storage is available. **Save answers** downloads the local session as JSON. The reviewer can download a participant session still held in the same tab, including an unfinished choice, or save answers preserved from an earlier build. Reviewer interactions run separately from participant data. Consent, central response collection and recruitment remain to be configured before collecting research data.
 
 ## Authoring and rendering
 
@@ -57,6 +59,6 @@ python3 author/pack_playground.py
 node author/render_playground.cjs
 ```
 
-The playground packer extracts the character rigs from the story and warm-up GLBs. The interactive layer loads just the current cast. The playground photographer captures all randomized arrangements for use on devices with 3D acceleration unavailable.
+The playground packer extracts the character rigs from the story and warm-up GLBs. The [ride motion](code/experiment1/pilot1/author/ride_motion.js) drives planted-foot inverse kinematics on the stairs, a supported seated ride on the molded trough, a grounded landing and the walk back. The [ride studio](code/experiment1/pilot1/author/ride_assets.html) photographs the existing Blender rigs against the depth of the actual deck and guardrails. The participant screen plays these 24-frame-per-second pose sheets in the square in both tablet orientations, including without WebGL.
 
 Use `--town` with the wagon renderer to regenerate travel films. Use `--samples` for temporary frame sheets' source images or `--layout=wide`, `--layout=tablet` or `--layout=portrait` for a single framing. Set `CHROMIUM_PATH` or `FFMPEG_PATH` to select local executables. The participant screen layout, button treatment, Nunito typeface, daylight and meadow finish follow the Willow Valley adult pilot. Kids Law informed the town visits and read-aloud staging. Bundled library and font licenses are in [vendor](code/experiment1/pilot1/vendor).

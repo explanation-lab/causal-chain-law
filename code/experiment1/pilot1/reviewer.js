@@ -19,7 +19,7 @@ const MapleReview=(()=>{
     shelf:[
       ['place','Ravi places the box',1.1],['risk','Box overhangs the shelf',2.6],
       ['approach','Tess and Ben approach',4.68],
-      ['contact',['Tess’s bag brushes the shelf','Tess trips','Tess pushes the shelf'],[8.14,8.60,8.61]],
+      ['contact',['Tess’s shoulder bumps the shelf','Tess trips','Tess pushes the shelf'],[8.80,8.60,8.61]],
       ['outcome','Box falls onto Ben',10.22]
     ]
   };
@@ -41,10 +41,10 @@ const MapleReview=(()=>{
     const steps=itinerary(ids.map(context=>({context,condition})));
     for(const step of steps){
       const area=step.context||(step.id==='end'?'end':'start');
-      const labels={town:'Welcome to Maplewood',travel:'Journey to the location',story:'Watch the full story',return:'Return to the town-square slide',
-        ride:'Watch Jo use a ticket', 'give-demo':'Watch Kit give a ticket','give-try':'Practice giving','skip-demo':'Watch Jo skip a turn','skip-try':'Practice skipping','keep-try':'Practice leaving all tickets',explore:'Explore the town',bars:'Introduce the slide tickets',decision:'Decide about slide tickets',recall:'Describe the event',end:'Thank you'};
+      const labels={...Object.fromEntries(RecessSquare.lessons.map(l=>[l[0],l[1]])),town:'Welcome to Maplewood',travel:'Journey to the location',story:'Watch the full story',return:'Return to the town-square slide',
+        explore:'Explore the town',bars:'Introduce scheduled rides',decision:'Choose what happens on the slides',end:'Thank you'};
       const meet=step.id.startsWith('meet-');
-      const group=meet?'Meet the children':step.id==='story'?'Story':(['return','bars','decision','recall'].includes(step.id)?'Recess Square':'Visit');
+      const group=meet?'Meet the children':step.id==='story'?'Story':(['return','bars','decision'].includes(step.id)?'Recess Square':'Visit');
       list.push({area,step,key:step.id,label:meet?'Say hi to '+contexts[step.context].cast.find(n=>step.id==='meet-'+n.toLowerCase()):labels[step.id],group,at:0});
       if(step.id==='story')for(const [key,label,at] of moments[area]){
         const version=conditions.indexOf(condition);
@@ -130,7 +130,7 @@ const MapleReview=(()=>{
       if(document.fullscreenElement||document.webkitFullscreenElement)controls(false);
     });
     addEventListener('popstate',fromURL);
-    panel.hidden=false;controls(true);fromURL();
+    panel.hidden=false;controls(state().get('controls')!=='hide');fromURL();
     return ()=>go(0,'pushState');
   }
   return {open};

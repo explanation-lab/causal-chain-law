@@ -3,18 +3,29 @@
   const params=new URLSearchParams(location.search);
   const review=params.get('review')==='1';
   const engine=initJsPsych({display_element:$('#study')});
-  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v6', key=version+'.active';
+  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v9', key=version+'.active';
   const ids=Object.keys(contexts);
   function read(){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}}
   function save(){if(!review)try{sessionStorage.setItem(key,JSON.stringify(run));}catch{/* Export remains available in this tab. */}}
   function shuffled(list){return engine.randomization.shuffle(list);}
+  function slideOrders(plan){
+    const firstSide=shuffled([0,1])[0];
+    const sides=shuffled(plan.map((_,i)=>(firstSide+i)%2));
+    return Object.fromEntries(plan.map(({context},i)=>{
+      const donors=contexts[context].cast.slice(0,2);
+      return [context,{donors:sides[i]?donors.reverse():donors}];
+    }));
+  }
   const prior=review?null:read();
   const run=prior?.version===version&&prior.plan?.length===ids.length?prior:{
     version,session_id:engine.randomization.randomID(16),
     plan:review?ids.map(context=>({context,condition:conditions[0]})):makePlan(ids,shuffled),
-    orders:Object.fromEntries(ids.map(id=>[id,{donors:shuffled(contexts[id].cast.slice(0,2)),destinations:shuffled([contexts[id].cast[2],'unused'])}])),
     index:0,rows:[],draft:null
   };
+  run.orders||=review?Object.fromEntries(ids.map(id=>[id,{donors:contexts[id].cast.slice(0,2)}])):slideOrders(run.plan);
+  run.story_responses||=Object.fromEntries(run.plan.map(({context,condition},i)=>[context,{
+    event_id:context,condition,visit_position:i+1,status:'not_started',confirmed_done:false
+  }]));
   const steps=itinerary(run.plan);
   let cleanup=()=>{},activeMedia=null,reviewTransport=null,reviewHome=()=>{};
   save();
@@ -146,13 +157,17 @@
     };
     source();
   }
-  function download(){
-    const blob=new Blob([JSON.stringify(run,null,2)],{type:'application/json'});
+  function download(session=run){
+    const blob=new Blob([JSON.stringify(session,null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download='maplewood-'+run.session_id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    a.href=url;a.download='maplewood-'+session.session_id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
   function render(display,step,finish){
     stop();
+    if(step.context&&!review&&run.story_responses[step.context].status==='not_started'){
+      Object.assign(run.story_responses[step.context],RecessSquare.summary(contexts[step.context].cast,run.orders[step.context].donors,[],false));
+      save();
+    }
     const onset=performance.now();let closed=false,available=null;
     function complete(extra={}){
       if(closed)return;closed=true;
@@ -173,24 +188,33 @@
       const panel=display.querySelector('.square-screen');
       if(step.practice||step.id==='bars'||step.id==='decision'){
         const session=RecessSquare.open(panel,step,run.orders[step.context],contexts[step.context]?.cast,
-          result=>{if(step.id==='decision')run.draft=null;complete(result);},step.practice?null:run.draft,state=>{run.draft=state;save();});
-        activeMedia='media/playground/'+(step.practice?'practice':step.context)+'.js';
+          result=>{
+            if(step.id==='decision'){Object.assign(run.story_responses[step.context],result);run.draft=null;}
+            complete(result);
+          },step.practice?null:run.draft,state=>{
+            run.draft=state;
+            Object.assign(run.story_responses[step.context],RecessSquare.summary(contexts[step.context].cast,run.orders[step.context].donors,state.moves,false));
+            save();
+          });
+        activeMedia='media/playground/rides';
         cleanup=()=>session.stop();ready();return;
       }
       present({id:'town'},display,ready);
-      const location=contexts[step.context];
-      if(step.id==='recall'){
-        const question='What happened '+(step.context==='wagon'?'on Orchard Hill':'at '+location.name)+'?';
-        panel.innerHTML='<form class="square-panel"><h1>'+question+'</h1><label for="description">Your description (optional)</label><textarea id="description"></textarea><div class="actions"><button class="pill">'+(step.position===run.plan.length?'Finish visit':'Visit the next place')+'</button></div></form>';
-        panel.querySelector('form').onsubmit=e=>{e.preventDefault();complete({prompt:question,response:panel.querySelector('textarea').value.trim()||null});};
-      }else{
-        panel.innerHTML='<section class="square-panel"><h1>Thank you for visiting Maplewood.</h1><div class="actions"><button class="pill">'+(review?'Back to the beginning':'Save answers')+'</button></div></section>';
-        panel.querySelector('button').onclick=review?reviewHome:download;
-      }
+      panel.innerHTML='<section class="square-panel"><h1>Thank you for visiting Maplewood.</h1><div class="actions"><button class="pill">'+(review?'Back to the beginning':'Save answers')+'</button></div></section>';
+      panel.querySelector('button').onclick=review?reviewHome:()=>download();
     }
   }
   if(review){
     $('#display-mode').hidden=true;
+    try{
+      const saved=Object.keys(sessionStorage).filter(k=>/^maplewood-exp1-pilot1-v[0-9]+\.active$/.test(k));
+      for(const oldKey of saved){
+        const old=JSON.parse(sessionStorage.getItem(oldKey));
+        if(!old?.session_id||(!old.rows?.length&&!old.draft))continue;
+        const b=document.createElement('button');b.type='button';b.textContent=oldKey===key?'Save current participant answers':'Save earlier answers ('+old.version.split('-').at(-1)+')';
+        b.onclick=()=>download(old);$('#review-tools').append(b);
+      }
+    }catch{/* Historical downloads remain available independently of tab storage. */}
     reviewHome=MapleReview.open({
       show(step,done){run.draft=null;render($('#study'),step,done);},
       getTransport:()=>reviewTransport,enterFullScreen:enter
@@ -208,7 +232,7 @@
       });
     }
   }
-  VisitScreen.info={name:'maplewood-visit',version:'2.0.0',parameters:{position:{type:jsPsychModule.ParameterType.INT}},data:{}};
+  VisitScreen.info={name:'maplewood-visit',version:'3.0.0',parameters:{position:{type:jsPsychModule.ParameterType.INT}},data:{}};
   engine.data.addProperties({visit_plan:run.plan,session_id:run.session_id,version});
   if(run.completed){render($('#study'),steps.at(-1),()=>{});return;}
   const timeline=steps.slice(run.index,-1).map((_,i)=>({type:VisitScreen,position:run.index+i}));

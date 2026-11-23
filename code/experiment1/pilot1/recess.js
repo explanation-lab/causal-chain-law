@@ -1,222 +1,194 @@
-// Slide tickets are visible objects. A move is committed only at a destination.
 const RecessSquare=(()=>{
-  const initial=4, practiceCast=['Kit','Jo','Pip'];
-  const practiceOrders={donors:practiceCast.slice(0,2),destinations:['Pip','unused']};
-  const lines={
-    given:'Pip gets to use that ticket.', skipped:'Jo skipped one turn. Nobody gained a ticket.',
-    'give-demo':'Watch Kit give Pip a ticket. Pip gets another turn down the slide.',
-    'give-try':'Now you try. Drag one of Kit’s tickets to Pip.',
-    'skip-demo':'Watch Jo skip a turn. Nobody gets that trip down the slide.',
-    'skip-try':'Now you try. Drag one of Jo’s tickets to the empty slide to skip that turn.',
-    'keep-try':'You can leave every ticket where it is. Try tapping Done.',
-    later:'Later, everyone is ready to play on the slide.',
-    decide:'You can move tickets or leave them where they are. It’s up to you.',
-    all:'You’ve moved all eight tickets. You can undo a move or tap Done.',
-    confirm:'Keep the tickets this way?',keep:'Everyone keeps their tickets. Finish this choice?'
-  };
+  const capacities=4;
+  const lessons=[
+    ['ride','Jo is ready for a turn. Watch Jo ride down the slide.','Jo takes the scheduled ride.','self'],
+    ['instead-demo','Pip is waiting. Watch how to give Pip a ride on Jo’s slide.','Pip rides instead of Jo.','other'],
+    ['instead-try','Now you try. Tap Jo to look at this turn.','Pip rides instead of Jo.','other'],
+    ['empty-demo','Watch how Jo can wait beside the slide.','Jo waits. Nobody rides this time.','empty'],
+    ['empty-try','Now you try. Tap Jo to look at this turn.','Jo waits. Nobody rides this time.','empty'],
+    ['two-slides','Here’s Kit on a second slide. Tap Jo and Kit to look at their turns.','Looking at a turn leaves everyone’s rides in place.'],
+    ['second-try','Now try changing a turn on Kit’s slide.','You changed one turn on Kit’s slide.'],
+    ['keep-try','Let’s start fresh. Tap Done to let Jo and Kit take all their rides.','Jo and Kit each took all four rides.']
+  ];
+  const ids=lessons.map(l=>l[0]),practice=['Jo','Kit','Pip'];
   function explanation([a,b,v]){
-    return [
-      [lines.later,[]],
-      ['You can leave everyone’s tickets where they are.',[]],
-      ['If you want to move a ticket from '+a+' or '+b+',',[a,b]],
-      ['you can give it to '+v+' so '+({Sam:'he',June:'she',Ben:'he'}[v]||'they')+' gets another turn.',[v]],
-      ['Or you can skip that turn, so no one gets it.',['unused']],
-      ['It’s up to you.',[]]
-    ];
+    return [a+' and '+b+' each get four rides. You can let them take all their rides, or you can change a turn.',
+      v+' keeps four regular rides. If '+v+' takes another child’s turn, '+v+' gets one more ride.'];
   }
-  const title=name=>name==='unused'?'Skip this turn':name;
+  const decisionLine='Tap a child to look at a turn. Or tap Done to let everyone take their remaining rides.';
+  const ask=(name,guest)=>'It’s '+name+'’s turn. Tap '+guest+' to ride instead, or tap the footprints for '+name+' to wait.';
+  const practiceTap={other:'Tap Pip to take Jo’s ride.',empty:'Tap here for Jo to wait. Nobody goes down this time.'};
+  function summary(cast,order,moves,confirmed){
+    const [creator,trigger,hurt]=cast;
+    const by_child={};
+    for(const name of [creator,trigger]){
+      const list=moves.filter(m=>m.name===name);
+      const received=list.filter(m=>m.outcome==='other').length,skipped=list.filter(m=>m.outcome==='empty').length;
+      by_child[name]={name,role:name===creator?'hazard_creator':'triggering_actor',side:order.indexOf(name)===0?'left':'right',
+        scheduled:capacities,kept:confirmed?capacities-received-skipped:null,to_hurt_child:confirmed?received:null,
+        nobody_rode:confirmed?skipped:null,rides_lost:confirmed?received+skipped:null,
+        explicitly_resolved:list.length};
+    }
+    const extra=moves.filter(m=>m.outcome==='other').length;
+    return {status:confirmed?'confirmed':'unfinished',confirmed_done:confirmed,
+      done_with_no_changes:confirmed?moves.every(m=>m.outcome==='self'):null,done_without_resolved_turns:confirmed?moves.length===0:null,
+      hurt_child:hurt,regular_rides:capacities,additional_rides_received:confirmed?extra:null,
+      hurt_child_total_rides:confirmed?capacities+extra:null,by_child};
+  }
   function open(host,step,orders,cast,finish,saved,onEdit){
-    const practice=!!step.practice;
-    if(practice){cast=practiceCast;orders=practiceOrders;}
-    const [builder,trigger,victim]=cast,sources=orders.donors,destinations=orders.destinations;
-    const demo=step.id.endsWith('-demo'),tryMove=step.id.endsWith('-try');
-    const lessonSource=step.id.startsWith('give-')?'Kit':'Jo';
-    const lessonDest=step.id.startsWith('give-')?victim:'unused';
-    const started=performance.now(),entered=new Date().toISOString();
-    let phase=step.id==='bars'?'intro':practice?'practice':'move';
-    let moves=[],events=[],drag=null,inFlight=null,stopped=false,donePractice=false;
-    if(phase==='move'&&saved){moves=(saved.moves||[]).map(m=>({...m}));events=[...(saved.events||[])];if(saved.phase==='confirm')phase='confirm';}
-    // Carry the warm-up balances forward, including Jo’s first ride. Opening
-    // a warm-up screen directly in the reviewer reproduces the same starting row.
-    if(practice){
-      const order=['give-demo','give-try','skip-demo','skip-try','keep-try'];
-      const index=order.indexOf(step.id);
-      moves.push({from:'Jo',to:'spent',slot:3});
-      for(let j=0;j<Math.min(2,index);j++)moves.push({from:'Kit',to:victim,slot:3-j});
-      for(let j=2;j<index;j++)moves.push({from:'Jo',to:'unused',slot:4-j});
+    const isPractice=Boolean(step.practice),lesson=lessons.find(l=>l[0]===step.id);
+    const solo=lesson&&ids.indexOf(step.id)<ids.indexOf('two-slides');
+    const demo=step.id==='ride'||step.id.endsWith('-demo');
+    const shown=isPractice?(solo?['Jo','Pip']:practice):[...orders.donors,cast[2]];
+    const donors=shown.slice(0,-1),guest=shown.at(-1),first=donors[0];
+    const isTest=step.id==='decision',isIntro=step.id==='bars';
+    let moves=isTest?(saved?.moves||[]).map(m=>({...m})):[];
+    let events=isTest?[...(saved?.events||[])]:[];
+    let selected=isTest&&donors.includes(saved?.selected)?saved.selected:null;
+    let pending=isTest?saved?.pending||null:null,cue=null;
+    let yard,stopped=false,heldPose=null,animation=null,frame=0,demoTimer=0,busy=false,done=false,intro=0,feedback='';
+    const inspected=new Set();
+    const began=performance.now(),base=saved?.elapsed_ms||0;
+    const elapsed=()=>Math.round(base+performance.now()-began);
+    host.className='screen ride-yard';host.dataset.step=step.id;
+    host.innerHTML='<img class="ride-ground" alt=""><canvas class="yard-art" aria-hidden="true"></canvas><div class="ride-names"></div><footer class="ride-footer"><h1 tabindex="-1" aria-live="polite"></h1><div class="ride-actions"></div></footer>';
+    const heading=host.querySelector('h1'),actions=host.querySelector('.ride-actions');
+    heading.textContent='Getting the slides ready…';
+    function record(type,extra={}){if(isTest)events.push({type,at_ms:elapsed(),...extra});}
+    function persist(){
+      if(isTest)onEdit({moves:moves.map(m=>({...m})),events:[...events],selected,pending,elapsed_ms:elapsed()});
     }
-    const timers=new Set();
-    function later(fn,ms){const timer=setTimeout(()=>{timers.delete(timer);if(!stopped)fn();},ms);timers.add(timer);}
-    host.className='screen recess-world';
-    host.innerHTML='<img class="world-photo" alt=""><img class="world-plate" alt=""><div class="world-objects"></div><footer class="world-footer"><h1 tabindex="-1"></h1><div class="world-actions"></div></footer><span class="sr" role="status" aria-live="polite"></span>';
-    const objects=host.querySelector('.world-objects'),heading=host.querySelector('h1');
-    const controls=host.querySelector('.world-actions'),status=host.querySelector('[role=status]');
-    const buttons=new Map();
-    for(const name of [...sources,...destinations]){
-      const b=document.createElement('button');b.type='button';b.className='world-spot';
-      const source=sources.includes(name);b.dataset.person=name;b.dataset.kind=source?'source':'destination';
-      b.dataset[source?'source':'to']=name;
-      b.innerHTML='<span class="turn-label"><strong></strong><span class="turn-bar"></span></span>';
-      b.querySelector('strong').textContent=title(name);
-      if(name==='unused')b.querySelector('.turn-bar').classList.add('empty-slide');
-      objects.append(b);buttons.set(name,b);
+    function remaining(name){return capacities-moves.filter(m=>m.name===name).length;}
+    function clearFocus(){if(document.activeElement?.matches('.yard-person,.wait-hit'))document.activeElement.blur();}
+    function button(parent,text,action,fn){
+      const b=document.createElement('button');b.type='button';b.className='pill';b.dataset.action=action;b.textContent=text;b.onclick=fn;
+      parent.append(b);return b;
     }
-    const world=Playground3D.mount(host,practice?'practice':step.context,cast,orders);
-    // Finish the return journey at the same camera position as the ticket scene.
-    let arrival=null;
-    if(step.id==='bars'){
-      arrival=document.createElement('video');arrival.className='square-arrival';
-      arrival.muted=true;arrival.playsInline=true;arrival.setAttribute('aria-hidden','true');
-      arrival.src='media/visits/'+world.layout+'/square-arrive.mp4';host.prepend(arrival);
-      const clear=()=>{arrival?.remove();arrival=null;};
-      arrival.ontimeupdate=()=>{if(arrival&&arrival.currentTime>1.75)arrival.classList.add('arrived');};
-      arrival.onended=arrival.onerror=clear;arrival.play().catch(clear);
-    }
-    function totals(){
-      const result={[builder]:initial,[trigger]:initial,[victim]:initial,unused:0};
-      for(const {from,to} of moves){result[from]--;if(to!=='spent')result[to]++;}
-      return result;
-    }
-    function record(action,from=null,to=null,method=null){
-      if(practice)return;
-      events.push({action,from,to,method,entry:entered,ms_since_entry:Math.round(performance.now()-started)});
-      onEdit({phase,moves:[...moves],events:[...events]});
-    }
-    function btn(text,attr,fn,disabled=false){
-      const b=document.createElement('button');b.type='button';b.className='pill'+(attr==='undo'||attr==='revise'?' quiet':'');
-      b.textContent=text;b.dataset[attr]='';b.disabled=disabled;b.onclick=fn;controls.append(b);return b;
-    }
-    const slot=(name,index)=>buttons.get(name).querySelector('[data-slot="'+index+'"]');
-    function lastFull(name){return [...buttons.get(name).querySelectorAll('i:not(.empty-turn)')].at(-1);}
-    function renderRows(){
-      const counts=totals();
-      for(const [name,b] of buttons){
-        const source=sources.includes(name),skip=name==='unused',count=counts[name],bar=b.querySelector('.turn-bar');
-        b.disabled=!source||!count||!(phase==='move'||(tryMove&&name===lessonSource&&step.id!=='keep-try'&&!donePractice));
-        b.classList.toggle('available',!b.disabled);bar.dataset.count=skip?0:count;
-        b.setAttribute('aria-label',skip?'Skip this turn. Nobody receives the ticket.':name+', '+count+' slide tickets.');
-        if(source)b.setAttribute('aria-describedby','recess-keyboard-help');
-        if(skip)continue;
-        bar.replaceChildren();
-        const removed=new Set(moves.filter(m=>m.from===name).map(m=>m.slot));
-        for(let i=0;i<(source?initial:count);i++){
-          const tile=document.createElement('i');tile.dataset.slot=i;
-          if(removed.has(i))tile.className='empty-turn';
-          bar.append(tile);
-        }
+    function state(){
+      const inspect=step.id==='two-slides'||step.id.endsWith('-try')&&step.id!=='keep-try';
+      const pickable=busy||done?[]:isTest?donors.filter(n=>remaining(n)>0):inspect?donors:[];
+      const counts=Object.fromEntries(donors.map(n=>[n,remaining(n)]));
+      counts[guest]=4+moves.filter(m=>m.outcome==='other').length;
+      const show=animation||heldPose;
+      if(show){
+        const settled=show.time>=yard.markedAt(show.outcome);
+        const targets=show.both?donors:[show.name];
+        for(const n of targets)counts[n]=Math.max(0,(show.preview?show.count+1:counts[n])-(settled?1:0));
+        if(settled&&show.outcome==='other')counts[guest]++;
       }
+      const canAct=!!selected&&!busy&&!done&&(isTest||step.id.endsWith('-try')&&step.id!=='keep-try');
+      yard?.update({counts,selected,cue,pickable,canAct,animation:show});
     }
-    function cues(names){for(const [name,b] of buttons)b.classList.toggle('named-ticket',names.includes(name));}
-    function draw(){
-      host.dataset.phase=phase;renderRows();controls.replaceChildren();
-      if(phase==='intro'){
-        const script=explanation(cast);let pos=0;
-        function line(){
-          const [words,names]=script[pos];heading.textContent=words;cues(names);
-          if(++pos===script.length)btn('Make a choice','next',()=>finish({prompt:script.map(s=>s[0]).join(' ')}));
-          else later(line,Math.max(1850,words.split(' ').length*300));
-        }
-        line();
-      }else if(phase==='practice'){
-        heading.textContent=donePractice?(lessonDest==='unused'?lines.skipped:lines.given) :lines[step.id];
-        if(step.id==='keep-try')btn('Done','next',()=>finish({practice:true}));
-        else if(donePractice)btn('Continue','next',()=>finish({practice:true}));
-      }else if(phase==='move'){
-        heading.textContent=moves.length===8?lines.all:lines.decide;
-        btn('Undo','undo',undo,!moves.length);btn('Done','check',()=>{cancelDrag();settle();phase='confirm';record('review');draw();heading.focus();});
-      }else{
-        heading.textContent=moves.length?lines.confirm:lines.keep;
-        btn('Change','revise',()=>{phase='move';record('revise');draw();});btn('Finish choice','finish',submit);
+    function choose(name){
+      if(busy||done||isTest&&remaining(name)<=0)return;
+      selected=selected===name?null:name;cue=null;feedback='';
+      if(selected)inspected.add(name);record(selected?'select':'deselect',{name});persist();draw();
+    }
+    function perform(name,outcome,callback,{both=false,round=1,preview=false,last=false}={}){
+      busy=true;cue=null;clearFocus();actions.replaceChildren();
+      const words=both?'Jo and Kit take their rides.':outcome==='self'?name+' takes this ride.':outcome==='other'?guest+' rides instead of '+name+'.':name+' steps aside. Nobody rides this time.';
+      heading.textContent=words;host.dataset.phase='playing';host.dataset.outcome=outcome;host.dataset.frame='0';
+      let t=0,stamp=null;const end=yard.duration(outcome,last);
+      function tick(now){
+        if(stopped)return;
+        if(stamp!==null&&!document.hidden)t+=Math.min((now-stamp)/1000,.12);
+        stamp=now;
+        host.dataset.frame=String(Math.round(t*24));
+        animation={name,outcome,both,time:t,preview,last,count:Math.max(0,4-round)};
+        state();
+        if(t<end){frame=requestAnimationFrame(tick);return;}
+        if(preview)heldPose=animation;animation=null;busy=false;callback();
       }
+      const begin=()=>yard.buffer(name,outcome,both).then(()=>{if(!stopped)frame=requestAnimationFrame(tick);}).catch(()=>{
+        if(stopped)return;heading.textContent='The slide could not play.';actions.replaceChildren();
+        button(actions,'Try again','retry',()=>{actions.replaceChildren();heading.textContent=words;begin();});
+      });
+      begin();
     }
-    const center=el=>{const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};};
-    function point(name){const b=buttons.get(name);return center(name==='unused'?b:b.querySelector('.turn-bar'));}
-    const trans=(p,flip=0)=>'translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) rotateY('+flip+'deg)';
-    function floating(p){const el=document.createElement('i');el.className='moving-turn';el.style.transform=trans(p);host.append(el);return el;}
-    function settle(){if(inFlight){const finish=inFlight;inFlight=null;finish();}}
-    function fly(tile,from,to,landing,{skip=false,duration=320,after}={}){
-      settle();if(landing)landing.classList.add('in-flight');
-      const anim=tile.animate([{transform:trans(from),opacity:1},{transform:trans(to),opacity:1,offset:skip?.62:1},...(skip?[{transform:trans(to,175),opacity:0}]:[])],
-        {duration:matchMedia('(prefers-reduced-motion: reduce)').matches?100:duration,easing:'ease-in-out',fill:'forwards'});
-      const finish=()=>{anim.onfinish=null;anim.cancel();tile.remove();if(landing){landing.classList.remove('in-flight');landing.classList.add('just-landed');}if(after&&!stopped)after();};
-      inFlight=finish;anim.onfinish=()=>{if(inFlight===finish){inFlight=null;finish();}};
+    function replay(){cue=null;heldPose=null;moves=[];selected=null;done=false;feedback='';inspected.clear();draw();}
+    function playPending(){
+      const entry=pending;
+      selected=entry.name;
+      perform(entry.name,entry.outcome,()=>{
+        // A refresh during the film replays the pending turn. It only enters
+        // the effective list once the replacement lands or the empty turn ends.
+        moves.push(entry);record('resolve',{name:entry.name,turn:entry.turn,outcome:entry.outcome});
+        pending=null;selected=null;persist();draw();
+      });
     }
-    function submit(){
-      const final=totals(),given=Object.fromEntries([builder,trigger].map(name=>[name,{
-        removed:initial-final[name],to_victim:moves.filter(m=>m.from===name&&m.to===victim).length,unused:moves.filter(m=>m.from===name&&m.to==='unused').length
-      }]));
-      const donors=[builder,trigger].filter(n=>given[n].removed);
-      finish({prompt:'Give a slide ticket to '+victim+' or skip the turn.',allocation_ui:'slide-ticket-drag-v4',
-        donor:donors.length===2?'both':donors[0]||'neither',donors,source_role:donors.length===2?'both':donors[0]===builder?'hazard_creator':donors[0]===trigger?'triggering_actor':'neither',
-        hazard_creator:builder,triggering_actor:trigger,victim,by_donor:given,initial:{[builder]:4,[trigger]:4,[victim]:4,unused:0},final,
-        turns_removed:moves.length,turns_to_victim:final[victim]-initial,turns_unused:final.unused,transfers:moves.map(m=>m.to),
-        turn_moves:moves.map(({from,to})=>({from,to})),edits:events,donor_order:sources,destination_order:destinations});
+    function move(outcome){
+      if(busy||done||!selected||!['other','empty'].includes(outcome))return;
+      const name=selected;
+      if(isTest){
+        const left=remaining(name);if(left<1||pending)return;
+        pending={name,turn:capacities-left+1,outcome,at_ms:elapsed()};record('choose',pending);persist();playPending();return;
+      }
+      perform(name,outcome,()=>{
+        if(step.id==='second-try'?name==='Kit':outcome===lesson[3]){
+          done=true;feedback=lesson[2];
+        }else{feedback=lesson[1];heldPose=null;}
+        selected=null;draw();
+      },{preview:true});
     }
-    function allowed(name){return !practice||name===lessonDest;}
-    function highlight(to){for(const dest of destinations)buttons.get(dest).classList.toggle('drop-here',dest===to);}
-    function pick(name,el,p){
-      settle();const bar=el.parentNode;el.classList.add('empty-turn');bar.dataset.count=totals()[name]-1;
-      host.classList.add('dragging');cues([]);
-      drag={name,slot:Number(el.dataset.slot),tile:floating(p),p,el};
+    function watch(){
+      if(busy)return;busy=true;actions.replaceChildren();
+      const outcome=lesson[3];
+      const play=()=>perform('Jo',outcome,()=>{done=true;selected=null;feedback=lesson[2];draw();},{preview:true,last:outcome==='self'});
+      if(outcome==='self'){play();return;}
+      selected='Jo';cue='Jo';heading.textContent='Tap Jo to look at this turn.';state();
+      demoTimer=setTimeout(()=>{
+        cue=outcome==='other'?guest:'spot-Jo';heading.textContent=practiceTap[outcome];state();
+        demoTimer=setTimeout(play,1650);
+      },1450);
     }
-    function detach(){const d=drag;drag=null;host.classList.remove('dragging');highlight(null);return d;}
-    function cancelDrag(){
-      if(!drag)return;const d=detach();renderRows();const dest=slot(d.name,d.slot);fly(d.tile,d.p,center(dest),dest);
-    }
-    function deposit(to,method){
-      const d=detach();moves.push({from:d.name,to,slot:d.slot});record('move',d.name,to,method);
-      if(practice)donePractice=true;
-      draw();const skip=to==='unused',landing=skip?null:lastFull(to);
-      if(practice){controls.replaceChildren();heading.textContent=lines[step.id];}
-      fly(d.tile,d.p,skip?point(to):center(landing),landing,{skip,duration:demo?1200:skip?550:310,after:practice?()=>{if(demo)later(draw,850);else draw();}:null});
-      status.textContent=d.name+' has '+totals()[d.name]+' tickets. '+(skip?'That turn is skipped.':to+' has '+totals()[to]+'.');
+    function keep(round=1){
+      perform(first,'self',()=>{if(round<capacities)keep(round+1);else{done=true;feedback=lesson[2];draw();}},{both:true,round,preview:true,last:round===capacities});
     }
     function undo(){
-      cancelDrag();settle();const m=moves.at(-1);if(!m)return;
-      const start=m.to==='unused'?point('unused'):center(lastFull(m.to));moves.pop();record('undo',m.from,m.to);draw();
-      const dest=slot(m.from,m.slot);fly(floating(start),start,center(dest),dest);status.textContent='One ticket returned to '+m.from+'.';
+      if(busy||!moves.length)return;
+      const old=moves.pop();selected=old.name;record('undo',{name:old.name,turn:old.turn,outcome:old.outcome});persist();draw();
     }
-    function under(x,y){
-      for(const name of destinations){
-        for(const el of [buttons.get(name),buttons.get(name).querySelector('.turn-label')]){
-          const r=el.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return name;
-        }
+    function confirm(){
+      if(busy||done)return;done=true;record('done');
+      finish({...summary(cast,donors,moves,true),slide_order:[...donors],resolved_turns:moves.map(m=>({...m})),edit_history:events,
+        decision_elapsed_ms:elapsed()});
+    }
+    function draw(){
+      if(!yard||stopped)return;
+      actions.replaceChildren();host.dataset.phase=done?'complete':selected?'selected':'ready';
+      let text='';
+      const next=()=>button(actions,'Continue','continue',()=>finish({}));
+      if(isIntro){
+        const introLines=explanation(cast);text=introLines[intro];
+        button(actions,intro?'Look at the slides':'Continue','continue',()=>{if(intro)finish({prompt:introLines.join(' ')});else{intro++;draw();}});
+      }else if(isTest){
+        text=selected?ask(selected,guest):decisionLine;
+        if(moves.length)button(actions,'Undo','undo',undo);
+        button(actions,'Done','done',confirm);
+      }else if(done){
+        text=feedback;button(actions,'Replay','replay',replay);next();
+      }else if(demo){
+        text=lesson[1];button(actions,'Watch','watch',watch);
+      }else if(solo){
+        text=selected?practiceTap[lesson[3]]:feedback||lesson[1];
+        cue=selected?(lesson[3]==='other'?guest:'spot-Jo'):null;
+      }else if(step.id==='two-slides'){
+        text=inspected.size===2?lesson[2]:selected?'This is '+selected+'’s turn. Tap the other child to look.':lesson[1];
+        if(inspected.size===2)next();
+      }else if(step.id==='second-try'){
+        text=selected?ask(selected,guest):feedback||lesson[1];
+      }else{
+        text=lesson[1];button(actions,'Done','done',()=>keep());
       }
-      return null;
+      heading.textContent=text;state();
     }
-    for(const name of sources){
-      const b=buttons.get(name);
-      b.onpointerdown=e=>{
-        if(b.disabled||drag||e.button!==0)return;
-        const pressed=e.target.closest('[data-slot]');if(pressed?.classList.contains('empty-turn'))return;
-        pick(name,pressed||lastFull(name),{x:e.clientX,y:e.clientY-32});
-        drag.id=e.pointerId;b.setPointerCapture(e.pointerId);e.preventDefault();
-      };
-      b.onpointermove=e=>{
-        if(!drag||drag.id!==e.pointerId)return;
-        drag.p={x:e.clientX,y:e.clientY-32};drag.tile.style.transform=trans(drag.p);
-        const dest=under(e.clientX,e.clientY);highlight(allowed(dest)?dest:null);
-      };
-      b.onpointerup=e=>{if(drag?.id!==e.pointerId)return;const to=under(e.clientX,e.clientY);if(to&&allowed(to))deposit(to,'drag');else cancelDrag();};
-      b.onpointercancel=b.onlostpointercapture=e=>{if(drag?.id===e.pointerId)cancelDrag();};
-      b.onkeydown=e=>{
-        if(e.repeat)return;const grab=e.key===' '||e.key==='Enter';
-        if(!drag&&grab&&!b.disabled){e.preventDefault();const el=lastFull(name);pick(name,el,center(el));drag.keyboard=true;return;}
-        if(!drag?.keyboard||drag.name!==name)return;
-        if(['Escape','Tab'].includes(e.key)){cancelDrag();return;}
-        if(e.key.startsWith('Arrow')){e.preventDefault();drag.to=destinations[e.key==='ArrowLeft'?0:e.key==='ArrowRight'?1:Number(drag.to===destinations[0])];drag.p=point(drag.to);drag.tile.style.transform=trans(drag.p);highlight(drag.to);}
-        if(grab&&drag.to){e.preventDefault();if(allowed(drag.to))deposit(drag.to,'keyboard_drag');else cancelDrag();}
-      };
-      b.onblur=()=>{if(drag?.keyboard)cancelDrag();};
+    function start(){
+      SlideYard.prepare(shown,isPractice?'practice':step.context).then(assets=>{
+        if(stopped)return;yard=SlideYard.mount(host,assets,shown,choose,move);if(isTest)persist();if(pending)playPending();else draw();
+      }).catch(()=>{if(stopped)return;heading.textContent='The slides could not load.';actions.replaceChildren();button(actions,'Try again','retry',start);});
     }
-    const help=document.createElement('span');help.id='recess-keyboard-help';help.className='sr';
-    help.textContent='Press Space to pick up a ticket, use an arrow to choose a place, then press Space to drop. Escape returns the ticket.';host.append(help);
-    draw();heading.focus({preventScroll:true});
-    if(demo){
-      cues([lessonSource]);later(()=>{const el=lastFull(lessonSource);pick(lessonSource,el,center(el));highlight(lessonDest);later(()=>deposit(lessonDest,'demo'),650);},1350);
-    }else if(tryMove&&step.id!=='keep-try'){cues([lessonSource,lessonDest]);later(()=>cues([]),1600);}
-    window.addEventListener('resize',cancelDrag);
-    return {world,stop(){stopped=true;if(arrival){arrival.pause();arrival.remove();arrival=null;}for(const timer of timers)clearTimeout(timer);if(drag)detach().tile.remove();settle();window.removeEventListener('resize',cancelDrag);world.stop();}};
+    start();return {stop(){stopped=true;clearTimeout(demoTimer);cancelAnimationFrame(frame);yard?.stop();}};
   }
-  return {open,lines,explanation,practiceCast,practiceOrders};
+  return {ids,lessons,explanation,decisionLine,ask,practiceTap,summary,open};
 })();
+if(typeof module!=='undefined')module.exports=RecessSquare;

@@ -12,9 +12,14 @@ const main=document.querySelector('main'),S=OrchardStory;
 function add(parent,tag,words){const e=document.createElement(tag);if(words!==undefined)e.textContent=words;parent.append(e);return e;}
 add(main,'h2','Welcome to Maplewood');add(main,'p',S.itinerary([])[0].text);
 for(const step of S.itinerary([]).slice(1,-1)){
- add(main,'p',step.text||RecessSquare.lines[step.id]);
- if(step.id.startsWith('give-'))add(main,'p',RecessSquare.lines.given);
- if(step.id.startsWith('skip-'))add(main,'p',RecessSquare.lines.skipped);
+ const lesson=RecessSquare.lessons.find(l=>l[0]===step.id);
+ if(lesson){
+   add(main,'p',lesson[1]);
+   if(RecessSquare.practiceTap[lesson[3]])add(main,'p',RecessSquare.practiceTap[lesson[3]]);
+   if(step.id==='second-try')for(const name of ['Jo','Kit'])add(main,'p',RecessSquare.ask(name,'Pip'));
+   add(main,'p',lesson[2]);
+ }
+ else add(main,'p',step.text);
 }
 for(const [id,ctx] of Object.entries(S.contexts)){
  const section=add(main,'section');add(section,'h2',ctx.name);const visit=S.visit(id,'careless');
@@ -27,10 +32,12 @@ for(const [id,ctx] of Object.entries(S.contexts)){
    add(row,'td',cue.at.toFixed(2)+' s');add(row,'td',cue.text);add(row,'td',cue.slide??'—');}
  }
  add(section,'p',visit.find(s=>s.id==='return').text);
- add(section,'p',RecessSquare.explanation(ctx.cast).map(c=>c[0]).join(' '));
+ add(section,'p',RecessSquare.explanation(ctx.cast).join(' '));
+ add(section,'p',RecessSquare.decisionLine);
+ for(const name of ctx.cast.slice(0,2)){
+  add(section,'p',RecessSquare.ask(name,ctx.cast[2]));
+  for(const line of [ctx.cast[2]+' rides instead of '+name+'.',name+' steps aside. Nobody rides this time.'])add(section,'p',line);
+ }
 }
-add(main,'h2','Recess Square');const recess=add(main,'ul');for(const key of ['decide','all','confirm','keep'])add(recess,'li',RecessSquare.lines[key]);
-add(main,'h3','After each decision');const recalls=add(main,'ul');
-for(const [id,ctx] of Object.entries(S.contexts))add(recalls,'li','What happened '+(id==='wagon'?'on Orchard Hill':'at '+ctx.name)+'?');
 add(main,'p','Thank you for visiting Maplewood.');
 </script></body></html>

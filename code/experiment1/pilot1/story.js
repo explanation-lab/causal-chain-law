@@ -26,7 +26,7 @@ const OrchardStory = (() => {
     shelf:{name:'Maplewood Library',cast:['Ravi','Tess','Ben'],out:'to-shelf',back:'from-shelf',beats:[
       {id:'place',at:0,slides:[2,7,12],text:'Ravi is placing a box at the top of the shelf.'},
       {id:'approach',at:4.43,slides:[3,8,13],texts:['Ben comes in to look at the shelf. Tess sees the box on the edge and does not think it will fall.','Ben is looking at the shelf. Tess walks in.','Ben is looking at the shelf. Tess walks in.']},
-      {id:'contact',at:8.65,slides:[4,9,14],texts:['As Tess bends down to tie her shoe, her bag brushes the shelf.','Oh no! Tess tripped and fell!','Tess intentionally pushes the shelf to cause the box to fall over.']},
+      {id:'contact',at:8.65,slides:[4,9,14],texts:['As Tess bends down to tie her shoe, her shoulder bumps the shelf.','Oh no! Tess tripped and fell!','Tess intentionally pushes the shelf to cause the box to fall over.']},
       {id:'outcome',at:10.86,slides:[5,10,15],text:'Oh no! The box fell on Ben!'}]}
   };
   // Captions follow one uninterrupted take. Fractional seconds are on the
@@ -57,15 +57,14 @@ const OrchardStory = (() => {
       ...names.map((name,j)=>({id:'meet-'+name.toLowerCase(),file:greetingFile(id,name,condition),
         text:'“Hi, I’m '+name+'!” Say hi to '+name+'!',button:j===2?'Watch the story':'Meet '+names[j+1],movie:true})),
       {id:'story',file:storyFile(id,condition),text:cues[0].text,cues,movie:true,button:'Back to the square'},
-      {id:'return',file:journeyFile(ctx.back,condition),text:'Let’s go back to the town-square slide.',button:'See the tickets',movie:true},
-      {id:'bars'},{id:'decision'},{id:'recall'}
+      {id:'return',file:journeyFile(ctx.back,condition),text:'Let’s go back to the town-square slide.',button:'Visit the slides',movie:true},
+      {id:'bars'},{id:'decision'}
     ];
     return seq.map(s=>({...s,context:id,condition,key:id+'-'+s.id}));
   }
   function itinerary(plan){
     return [{id:'town',key:'town',file:'square-arrive',movie:true,text:'Welcome to Maplewood! Let’s try the slide.',button:'Try the slide'},
-      {id:'ride',key:'ride',practice:true,movie:true,file:'practice-slide',text:'Each ticket is one turn down the slide. Watch!',button:'See how to give a turn'},
-      ...['give-demo','give-try','skip-demo','skip-try','keep-try'].map(id=>({id,key:id,practice:true})),
+      ...['ride','instead-demo','instead-try','empty-demo','empty-try','two-slides','second-try','keep-try'].map(id=>({id,key:id,practice:true})),
       {id:'explore',key:'explore',file:'square-explore',movie:true,text:'Thanks for trying the slide! Now let’s explore the town and meet some other kids. Let’s see how they play together.',button:'Explore the town'},
       ...plan.flatMap((p,i)=>visit(p.context,p.condition).map(s=>({...s,position:i+1}))),{id:'end',key:'end'}];
   }

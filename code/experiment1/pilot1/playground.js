@@ -1,284 +1,170 @@
-// The playground is the same photographed town set used by the visit films.
-// The transparent Three.js layer puts the actual Blender rigs and the slide sign
-// on its lawn. The photographed foreground is also playable without WebGL.
-const Playground3D = (() => {
-  const casts = new Map();
-  const loads = new Map();
-  const packages = new Map();
-  let renderer, scene, camera, ground, sign, sun, deck;
-  let current = null;
-
-  function register(context, data) { packages.set(context, data); }
-
-  function load(context) {
-    if (!loads.has(context)) {
-      const task = (async () => {
-        if (!packages.has(context)) {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.onload = resolve;
-            script.onerror = reject;
-            script.src = 'media/playground/' + context + '.js';
-            document.head.append(script);
-          });
-        }
-        const zipped = Uint8Array.from(atob(packages.get(context)), c => c.charCodeAt(0));
-        const stream = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
-        const buffer = await new Response(stream).arrayBuffer();
-        const model = await new SchoolGLTFLoader().parseAsync(buffer, '');
-        const people = new Map();
-        for (const actor of model.scene.children.slice()) {
-          const name = actor.userData.name || actor.name;
-          const joints = {};
-          actor.traverse(o => {
-            if (o.isMesh) {
-              o.castShadow = o.receiveShadow = true;
-              const m = o.material;
-              m.roughness = /^(282B32|645043|FFF7E5)$/.test(m.name) ? .22 : .61;
-              m.envMapIntensity = .75;
-            }
-            const label = o.userData.name || o.name;
-            if (!o.isMesh && / (hip|knee|ankle|shoulder|elbow|torso|head)( |$)/.test(label)) {
-              o.rotation.set(0, 0, 0);
-              if (label.includes('elbow')) o.rotation.x = -.22;
-              if (label.includes('shoulder')) o.rotation.z = label.endsWith('-1') ? -.075 : .075;
-              joints[label.slice(name.length + 1)] = o;
-            }
-          });
-          actor.position.set(0, 0, 0);
-          actor.rotation.set(0, 0, 0);
-          const bounds = new THREE.Box3().setFromObject(actor);
-          const group = new THREE.Group();
-          actor.position.y = -bounds.min.y;
-          group.add(actor);
-          group.scale.setScalar(1.73 / (bounds.max.y - bounds.min.y));
-          people.set(name, { group, joints });
-        }
-        packages.delete(context);
-        casts.set(context, people);
-        return people;
-      })();
-      loads.set(context, task);
-      task.catch(() => loads.delete(context));
-    }
-    return loads.get(context);
+// Every pose is rendered against the same stairs, trough and guardrails.
+// The little frame centers retain the rigs' actual three-dimensional paths.
+const SlideYard=(()=>{
+  const catalogs=new Map(),loads=new Map(),root='media/playground/rides/';
+  let currentPool=null;
+  function register(id,info,frames){catalogs.set(id,{info,frames});}
+  function catalog(id){
+    if(catalogs.has(id))return Promise.resolve(catalogs.get(id));
+    if(!loads.has(id))loads.set(id,new Promise((resolve,reject)=>{
+      const script=document.createElement('script');script.src=root+id+'.js';
+      script.onload=()=>resolve(catalogs.get(id));script.onerror=()=>{loads.delete(id);reject(Error('Playground poses could not load'));};document.head.append(script);
+    }));
+    return loads.get(id);
   }
-
-  // One pictogram appears on the tickets, the empty-slide sign and its drop target.
-  function slideIcon(ctx,x,y,size,color){
-    ctx.save();ctx.translate(x,y);ctx.scale(size/48,size/48);
-    ctx.strokeStyle=color;ctx.lineWidth=3.6;ctx.lineCap='round';ctx.lineJoin='round';
-    ctx.beginPath();ctx.moveTo(6,38);ctx.lineTo(15,10);ctx.lineTo(24,10);
-    ctx.bezierCurveTo(29,10,28,34,39,34);ctx.lineTo(43,34);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(25,15);ctx.bezierCurveTo(29,23,30,39,39,39);ctx.lineTo(43,39);
-    ctx.moveTo(19,12);ctx.lineTo(11,38);ctx.moveTo(10,26);ctx.lineTo(14,26);
-    ctx.moveTo(12,20);ctx.lineTo(16,20);ctx.stroke();ctx.restore();
-  }
-  function slideSign(){
-    const T=THREE,group=new T.Group(),canvas=document.createElement('canvas');
-    canvas.width=canvas.height=256;
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#174654';ctx.beginPath();ctx.roundRect(4,4,248,248,48);ctx.fill();
-    ctx.strokeStyle='#f8e4a4';ctx.lineWidth=10;ctx.stroke();
-    slideIcon(ctx,16,11,222,'#ffe18a');
-    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
-    const board=new T.Mesh(new T.BoxGeometry(.98,.87,.08),new T.MeshStandardMaterial({color:0x237477}));
-    board.position.y=.52;group.add(board);
-    const face=new T.Mesh(new T.PlaneGeometry(.96,.85),new T.MeshBasicMaterial({map,transparent:true}));
-    face.position.set(0,.52,.045);group.add(face);
-    for(const x of [-.31,.31]){
-      const post=new T.Mesh(new T.BoxGeometry(.08,.24,.09),new T.MeshStandardMaterial({color:0xb7824e}));
-      post.position.set(x,.12,0);group.add(post);
-    }
-    return group;
-  }
-  // One low slide deck holds both source children. Its width follows their
-  // spacing when the viewport changes. The child and skip sign stay on the lawn.
-  function slideDeck(){
-    const T=THREE,group=new T.Group(),fixed=new T.Group(),middle=new T.Group(),left=new T.Group();
-    const teal=0x078e97,honey=0xf4ae38,wood=0xc18e55;
-    function timber(parent,x,y,z,w,h,d,color){
-      const part=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,roughness:.70}));
-      part.position.set(x,y,z);part.castShadow=part.receiveShadow=true;parent.add(part);
-    }
-    timber(middle,0,.685,0,1,.11,1.12,wood);
-    for(const z of [-.45,-.15,.15,.45])timber(middle,0,.738,z,1,.025,.27,0xedc88f);
-    timber(middle,0,1.22,-.51,1,.055,.065,teal);
-    for(const side of [left,fixed]){
-      for(const z of [-.45,.45])timber(side,0,.34,z,.09,.68,.09,teal);
-      timber(side,0,.96,-.5,.08,.52,.08,teal);
-    }
-    for(let j=0;j<3;j++)timber(left,-.21*(3-j),.08+.105*j,0,.24,.16+.21*j,.74,honey);
-    const track=new T.CatmullRomCurve3([[0,.74,0],[.22,.73,0],[.48,.55,0],[.87,.18,0],[1.14,.11,0]].map(p=>new T.Vector3(...p)));
-    const points=track.getPoints(18),verts=[],indices=[];
-    for(const [i,p] of points.entries()){
-      for(const dz of [-.32,.32])verts.push(p.x,p.y,p.z+dz);
-      if(i){const n=i*2;indices.push(n-2,n-1,n,n,n-1,n+1);}
-    }
-    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
-    const chute=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x0fa7b5,side:T.DoubleSide}));fixed.add(chute);
-    for(const dz of [-.32,.32]){
-      const edge=new T.CatmullRomCurve3(points.map(p=>p.clone().add(new T.Vector3(0,.045,dz))));
-      fixed.add(new T.Mesh(new T.TubeGeometry(edge,18,.037,7,false),new T.MeshStandardMaterial({color:0x9ed7d2})));
-    }
-    group.add(middle,left,fixed);
-    return {group,track,fixed,place(a,b){const width=b.x-a.x+.78;group.position.set((a.x+b.x)/2,0,a.z);
-      middle.scale.x=width;left.position.x=-width/2;fixed.position.x=width/2;}};
-  }
-
-  function init() {
-    if (renderer) return;
-    const T = THREE;
-    renderer = new T.WebGLRenderer({alpha:true, antialias:true, preserveDrawingBuffer:true});
-    renderer.setClearColor(0,0);
-    renderer.outputColorSpace=T.SRGBColorSpace;
-    renderer.shadowMap.enabled=true;
-    renderer.shadowMap.type=T.PCFSoftShadowMap;
-    renderer.domElement.className='world-live';
-    renderer.domElement.setAttribute('aria-hidden','true');
-    scene=new T.Scene();
-    const sky=OrchardFinish.daylight(renderer,scene);
-    scene.remove(sky);
-    camera=new T.OrthographicCamera(-4,4,2,-2,.05,130);
-    camera.position.set(0,5.5,15);
-    camera.lookAt(0,1,0);
-    scene.add(new T.HemisphereLight(0xedf7ff,0xa8aa79,.76));
-    sun=new T.DirectionalLight(0xffedce,2.4);
-    sun.position.set(-5.9,9.3,6.8);
-    sun.castShadow=true;
-    Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});
-    sun.shadow.mapSize.set(2048,2048);
-    sun.shadow.normalBias=.014;
-    sun.shadow.bias=-.00016;
-    const rim=new T.DirectionalLight(0xb4deff,.9);
-    rim.position.set(3,4,-4);
-    ground=new T.Mesh(new T.PlaneGeometry(160,160), new T.ShadowMaterial({opacity:.20,depthWrite:false}));
-    ground.rotation.x=-Math.PI/2;
-    ground.receiveShadow=true;
-    sign=slideSign();deck=slideDeck();
-    scene.add(sun,sun.target,rim,ground,sign,deck.group);
-  }
-
-  function layout(width,height) {
-    const ratio=width/height;
-    if(ratio<.97)return {name:'portrait',height:7.8,feet:[[.375,.49],[.625,.49],[.39,.751],[.61,.751]]};
-    return {name:ratio<1.55?'tablet':'wide',height:5.95,
-      feet:[[.408,.503],[.592,.503],[.429,.785],[.571,.785]]};
-  }
-
-  function mount(host, context, cast, orders) {
-    const slots=[...orders.donors,...orders.destinations];
-    const variant=(slots[0]===cast[0]?'0':'1')+(slots[2]===cast[2]?'0':'1');
-    let active=true, models=null, raf=0, last=0, lastSize='', layoutName='';
-    let rideTime=null;
-    const bg=host.querySelector('.world-photo');
-    const fallback=host.querySelector('.world-plate');
-    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-    const plane = new THREE.Plane(new THREE.Vector3(0,1,0),0);
-    const platformPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-.75);
-    function resize() {
-      if (!active || !host.isConnected) return;
-      const w=host.clientWidth,h=host.clientHeight;
-      if (!w||!h) return;
-      const arrangement=layout(w,h);
-      layoutName=arrangement.name;
-      const id=[w,h,!!models].join('/');
-      if(lastSize===id)return;
-      lastSize=id;
-      if(bg.dataset.layout!==layoutName){
-        bg.dataset.layout=layoutName;
-        bg.src='media/playground/'+layoutName+'/lawn.jpg';
-        fallback.src='media/playground/'+layoutName+'/'+context+'-'+variant+'.webp';
+  async function prepare(names,context){
+    const {info,frames}=await catalog(context);
+    if(currentPool?.context!==context)currentPool={context,images:new Map(),loading:new Map(),outlines:new Map()};
+    const pool=currentPool;
+    function load(file){
+      if(pool.images.has(file))return Promise.resolve();
+      if(!pool.loading.has(file)){
+        const img=new Image();img.src=root+file;
+        pool.loading.set(file,img.decode().then(()=>{pool.images.set(file,img);}).finally(()=>pool.loading.delete(file)));
       }
-      host.dataset.layout=layoutName;
-      if(models){
-        renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
-        renderer.setSize(w,h,false);
-        camera.left=-arrangement.height*w/h/2;camera.right=-camera.left;
-        camera.top=arrangement.height/2;camera.bottom=-camera.top;
-        camera.updateProjectionMatrix();camera.updateMatrixWorld();
-      }
-      const slope=15/Math.hypot(4.5,15);
-      slots.forEach((name,i)=>{
-        const [x,y]=arrangement.feet[i];
-        const skipSlot=name==='unused';
-        const displayHeight=(skipSlot?.82:1.77)*slope/arrangement.height;
-        const button=host.querySelector('[data-person="'+name+'"]');
-        if(button){
-          button.style.left=(x*100)+'%';
-          button.style.top=((y-displayHeight)*100)+'%';
-          button.style.height=(displayHeight*100)+'%';
-        }
-        if(!models)return;
-        const ray=new THREE.Raycaster();
-        ray.setFromCamera({x:x*2-1,y:1-y*2},camera);
-        const position=new THREE.Vector3();
-        ray.ray.intersectPlane(i<2?platformPlane:plane,position);
-        const object=skipSlot?sign:models.get(name).group;
-        object.position.copy(position);
-        object.rotation.y=skipSlot?-.03:(.5-x)*.34;
-      });
-      if(models){deck.place(models.get(slots[0]).group.position,models.get(slots[1]).group.position);renderer.render(scene,camera);}
+      return pool.loading.get(file);
     }
-    function idle(time) {
-      if(!active||!models)return;
-      raf=requestAnimationFrame(idle);
-      if(document.hidden || time-last<80)return;
-      last=time;
-      if(reduce.matches||rideTime!==null)return;
-      const t=time/1000;
-      cast.forEach((name,i)=>{
-        const {joints}=models.get(name);
-        joints.torso.rotation.z=.010*Math.sin(t*.88+i*2.17);
-        joints.head.rotation.y=.043*Math.sin(t*.61+i*2.1);
-        joints.head.rotation.x=.015*Math.cos(t*.76+i);
-      });
-      renderer.render(scene,camera);
-    }
-    function ride(t){
-      if(!models)return null;
-      rideTime=t;
-      const {group,joints}=models.get('Jo');
-      const lip=deck.fixed.getWorldPosition(new THREE.Vector3());
-      const u=THREE.MathUtils.smoothstep(t,1.65,3.85);
-      const sit=THREE.MathUtils.smoothstep(t,.75,1.55)*(1-THREE.MathUtils.smoothstep(t,3.65,4.45));
-      const track=deck.track.getPointAt(u);
-      group.position.set(lip.x+track.x,track.y-.39*sit,lip.z);
-      group.rotation.y=1.12;
-      for(const side of [-1,1]){
-        joints['hip '+side].rotation.x=-1.16*sit;
-        joints['knee '+side].rotation.x=.47*sit;
-        joints['shoulder '+side].rotation.x=-.46*sit;
-      }
-      renderer.render(scene,camera);
-      const p=group.position.clone();p.y+=1.78;p.project(camera);
-      return {x:(1+p.x)/2,y:(1-p.y)/2};
-    }
-    function stop(){
-      active=false;cancelAnimationFrame(raf);observer.disconnect();
-      if(models){for(const {group} of models.values())scene.remove(group);}
-      if(current===api)current=null;
-    }
-    const api={stop,ride,resize,get layout(){return layoutName;},get variant(){return variant;},
-      snapshot(){if(!models)throw Error('Live playground is not ready');renderer.render(scene,camera);return renderer.domElement.toDataURL('image/webp',.94);}};
-    if(current)current.stop();
-    current=api;
-    const observer=new ResizeObserver(resize);observer.observe(host);resize();
-    (async()=>{
-      try{
-        if(!window.WebGLRenderingContext || !window.DecompressionStream)return;
-        init();
-        const people=await load(context);
-        if(!active)return;
-        models=people;
-        for(const {group} of people.values()) scene.add(group);
-        host.prepend(renderer.domElement);
-        resize();
-        host.dataset.live='true';raf=requestAnimationFrame(idle);
-      }catch(err){if(active)console.info('Using the photographed playground.',err.message);}
-    })();
-    return api;
+    const personFile=(name,clip,part)=>name+'-'+clip+'-'+part+'.webp';
+    await Promise.all([load('equipment.png'),load('equipment-mask.png'),...names.map((n,i)=>load(personFile(n,i===names.length-1?'ground':'deck',0)))]);
+    return {pool,info,frames,load,personFile};
   }
-
-  return {mount,register,slideIcon,get current(){return current;}};
+  function outlined(sprite,id,cache,silhouette=sprite.img){
+    if(cache.has(id))return cache.get(id);
+    const {img,sx,sy,w,h}=sprite,make=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+    const mask=make(),m=mask.getContext('2d'),dest=make(),d=dest.getContext('2d');
+    m.drawImage(silhouette,sx,sy,w,h,0,0,w,h);m.globalCompositeOperation='source-in';
+    for(const [r,color] of [[7,'#fff'],[4,'#123c66']]){
+      m.fillStyle=color;m.fillRect(0,0,w,h);
+      for(let i=0;i<12;i++)d.drawImage(mask,r*Math.cos(i*Math.PI/6),r*Math.sin(i*Math.PI/6));
+    }
+    d.drawImage(img,sx,sy,w,h,0,0,w,h);const framed={img:dest,sx:0,sy:0,w,h};cache.set(id,framed);return framed;
+  }
+  function mount(host,assets,names,onPick,onOutcome){
+    const {pool,info,frames,load,personFile}=assets,{stage,tile,length:L}=info,per=tile.cols*tile.rows;
+    const ground=host.querySelector('.ride-ground'),c=host.querySelector('.yard-art'),ctx=c.getContext('2d'),layer=host.querySelector('.ride-names');
+    const labels=new Map(),spots=new Map(),guest=names.at(-1),donors=names.slice(0,-1),solo=donors.length===1;
+    const gap=-info.home[0],lanes=donors.map((name,i)=>({name,x:solo?.69:(i?gap:-gap),side:solo||i?1:-1}));
+    let state=null,hover=null,lastLayout='',running=true,cameraFrame=0,view=0,zoom=0,cameraTime=0;
+    function target(id,label,click){
+      const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.onclick=click;
+      b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!b.disabled){hover=id;draw();}};
+      b.onpointerleave=()=>{if(hover===id){hover=null;draw();}};
+      b.onfocus=()=>{if(b.matches(':focus-visible')){hover=id;draw();}};
+      b.onblur=()=>{if(hover===id){hover=null;draw();}};
+      layer.append(b);return b;
+    }
+    for(const name of names){
+      const b=target(name,name,()=>name===guest?onOutcome('other'):onPick(name));
+      b.className='yard-person';b.dataset.person=name;b.innerHTML='<span class="yard-badge"><strong></strong><span class="ride-marks"></span></span>';
+      b.querySelector('strong').textContent=name;labels.set(name,b);
+      if(name!==guest){
+        const spot=target('spot-'+name,'Footprints on '+name+'’s landing',()=>onOutcome('empty'));
+        spot.className='wait-hit';spot.dataset.spot=name;spots.set(name,spot);
+      }
+    }
+    const pose=(clip,t=0)=>({clip,t});
+    function duration(outcome,last=false){
+      if(outcome==='empty')return L.back*2+1.85;
+      if(outcome==='other')return L.climb+L.ride+L.return;
+      return L.ride+(last?0:L.return+L.climb);
+    }
+    function markedAt(outcome){return outcome==='other'?L.climb+3.40:outcome==='empty'?L.back+.65:3.40;}
+    function sets(name,outcome,both){
+      const rides=both?donors:[name];
+      if(outcome==='empty')return [[name,['back','wait']]];
+      if(outcome==='other')return [[name,['back','wait']],[guest,['climb','ride','return']]];
+      return rides.map(n=>[n,['ride','return','climb']]);
+    }
+    function buffer(name,outcome,both){
+      const requests=[];
+      for(const [n,clips] of sets(name,outcome,both))for(const clip of clips){
+        const parts=Math.ceil(frames[n][clip].length/per);
+        for(let i=0;i<parts;i++)requests.push(load(personFile(n,clip,i)));
+      }
+      return Promise.all(requests);
+    }
+    function sequence(clips,t){
+      for(const id of clips){if(t<=L[id])return pose(id,t);t-=L[id];}
+      const id=clips.at(-1);return pose(id,L[id]);
+    }
+    function donorPose(anim){
+      const {time:t,outcome}=anim;
+      if(outcome==='self')return sequence(anim.last?['ride']:['ride','return','climb'],t);
+      if(t<L.back)return pose('back',t);
+      const returnAt=outcome==='empty'?L.back+1.85:L.climb+L.ride;
+      if(t<returnAt)return pose('wait',(t-L.back)%L.wait);
+      return pose('back',Math.max(0,L.back-(t-returnAt)));
+    }
+    function draw(){
+      if(!state||!running)return;
+      const w=host.clientWidth,h=host.clientHeight,portrait=w/h<.97;if(!w||!h)return;
+      const layout=portrait?'portrait':w/h<1.55?'tablet':'wide';
+      if(layout!==lastLayout){lastLayout=layout;ground.src='media/playground/'+layout+'/lawn.jpg';}
+      const d=Math.min(devicePixelRatio||1,1.65);
+      if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
+      ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+      const base=Math.min(w/(solo?6.75:10.30),h/(portrait?6.40:5.90)),anim=state.animation;
+      const look=state.selected||(anim&&!anim.both?anim.name:null),focused=lanes.find(l=>l.name===look);
+      const want=focused?focused.x*.18:0,wantZoom=focused?1:0,now=performance.now(),dt=Math.min(80,now-cameraTime);
+      cameraTime=now;const ease=1-Math.exp(-dt/120);view+=ease*(want-view);zoom+=ease*(wantZoom-zoom);
+      if(Math.abs(want-view)+Math.abs(wantZoom-zoom)>.002&&!cameraFrame)cameraFrame=requestAnimationFrame(()=>{cameraFrame=0;draw();});
+      const k=base*(1+.045*zoom),floor=h*(portrait?.548:.59),project=(l,u,v)=>[w/2+(l.x+l.side*u-view)*k,floor+v*k];
+      ground.style.transformOrigin='50% '+floor+'px';ground.style.transform='translateX('+(-view*k*.19)+'px) scale('+(1+.034*zoom)+')';
+      // The poured-rubber surface and the photographed support shadows anchor
+      // both structures on one ground plane in front of the town streetscape.
+      const mx=w*.5-view*k,my=floor+.77*k;
+      const pad=ctx.createLinearGradient(0,my-.90*k,0,my+.94*k);pad.addColorStop(0,'#7cb6a1');pad.addColorStop(1,'#90c6ac');
+      ctx.beginPath();ctx.ellipse(mx,my,(solo?3.02:4.47)*k,1.14*k,0,0,2*Math.PI);ctx.fillStyle=pad;ctx.fill();
+      ctx.lineWidth=3;ctx.strokeStyle='#558e7c';ctx.stroke();
+      const validHover=state.pickable.includes(hover)||state.canAct&&(hover===guest||hover==='spot-'+state.selected);
+      const focus=anim?null:state.cue||(validHover?hover:null)||state.selected;
+      function stamp(sp,l,u,v,ox,oy){
+        const [x,y]=project(l,u,v);ctx.save();ctx.translate(x,y);ctx.scale(l.side*k/info.unit,k/info.unit);
+        ctx.drawImage(sp.img,sp.sx,sp.sy,sp.w,sp.h,-ox,-oy,sp.w,sp.h);ctx.restore();
+      }
+      const eq={img:pool.images.get('equipment.png'),sx:0,sy:0,w:stage.width,h:stage.height};
+      for(const l of lanes){
+        stamp(l.name===look||l.name===focus?outlined(eq,'equipment',pool.outlines,pool.images.get('equipment-mask.png')):eq,l,0,0,stage.ox,stage.oy);
+        const [px,py]=project(l,...info.bay),spot=spots.get(l.name);
+        spot.disabled=!state.canAct||l.name!==state.selected;
+        Object.assign(spot.style,{left:px+'px',top:py+'px',width:Math.max(62,k*.86)+'px',height:Math.max(56,k*.51)+'px'});
+        if(focus==='spot-'+l.name){
+          ctx.beginPath();ctx.ellipse(px,py,k*.43,k*.22,-l.side*.045,0,2*Math.PI);ctx.lineWidth=7;ctx.strokeStyle='#fff';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#143e64';ctx.stroke();
+        }
+      }
+      function actor(n,l,p,isGuest){
+        const idx=Math.min(frames[n][p.clip].length-1,Math.round(p.t*info.fps)),offset=frames[n][p.clip][idx],part=Math.floor(idx/per),cell=idx%per;
+        const img=pool.images.get(personFile(n,p.clip,part));
+        if(!img)return;
+        const sp={img,sx:(cell%tile.cols)*tile.width,sy:Math.floor(cell/tile.cols)*tile.height,w:tile.width,h:tile.height};
+        stamp(focus===n?outlined(sp,n+':'+p.clip+idx,pool.outlines):sp,l,offset[0]/1000,offset[1]/1000,tile.ox,tile.oy);
+        const b=labels.get(n),anchor=isGuest?info.home:info.entry;
+        let [x,feet]=project(l,...anchor);const bodyH=k*info.height;
+        let badgeTop=feet-bodyH;
+        const riding=isGuest&&anim?.outcome==='other';
+        const landed=riding&&anim.time>=markedAt('other');
+        if(landed){
+          const center=project(l,offset[0]/1000,offset[1]/1000);
+          const side=Math.min(1,Math.max(0,(duration('other')-anim.time)/.85));
+          x=center[0]-l.side*k*.66*side;badgeTop=center[1]-bodyH*(1-.31*side);
+        }
+        Object.assign(b.style,{left:x+'px',top:badgeTop+'px',width:(k*.83)+'px',height:bodyH+'px'});
+        b.classList.toggle('performing',riding&&anim.time>L.climb*.06&&!landed);
+        b.classList.toggle('emphasis',focus===n);b.disabled=isGuest?!state.canAct:!state.pickable.includes(n);
+        if(!isGuest)b.setAttribute('aria-pressed',String(state.selected===n));
+        const marks=b.querySelector('.ride-marks'),count=state.counts[n]??4;
+        if(marks.dataset.count!==String(count)){marks.dataset.count=count;marks.replaceChildren();
+          for(let i=0;i<(isGuest?count:4);i++){const m=document.createElement('i');if(i>=count)m.className='spent';if(i>=4)m.className='extra';marks.append(m);}
+        }
+        b.setAttribute('aria-label',n+', '+count+(isGuest?' rides'+(state.canAct?'. Tap to take this ride.':''):' rides remaining'));
+      }
+      for(const l of lanes)actor(l.name,l,anim&&(anim.name===l.name||anim.both)?donorPose(anim):pose('deck'),false);
+      const guestLane=anim?.outcome==='other'?lanes.find(l=>l.name===anim.name):solo?lanes[0]:lanes[1];
+      actor(guest,guestLane,anim?.outcome==='other'?sequence(['climb','ride','return'],anim.time):pose('ground'),true);
+    }
+    const observer=new ResizeObserver(draw);observer.observe(host);
+    return {update(next){state=next;draw();},buffer,duration,markedAt,
+      stop(){running=false;cancelAnimationFrame(cameraFrame);observer.disconnect();}};
+  }
+  return {prepare,mount,register};
 })();
