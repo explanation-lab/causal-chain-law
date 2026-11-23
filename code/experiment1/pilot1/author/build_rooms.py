@@ -105,26 +105,6 @@ if blocks:
     box("Flap",(-.081,-.001,.057),(.033,.29,.143),"CC9B64",bag,.022)
     tube("Cross-body strap",(-.222,-.096,.034),(.177,-.12,.444),.021,"AA744D",trigger['body'])
     box("Bag buckle",(-.101,0,.003),(.014,.044,.048),"E6C887",bag,.007)
-else:
-    # Soft crescent-shaped canvas sling. The suspended pouch stays upright
-    # while its broad shoulder webbing follows Tess down to her shoe.
-    bag=pivot("Canvas bag")
-    ell("Plum cloth pouch",(0,0,-.015),(.105,.195,.146),"AD2869",bag)
-    for side in (-1,1):
-        cheek=ell("Gathered side",(0,side*.136,.047),(.087,.070,.105),"C83476",bag)
-        cheek.rotation_euler.x=side*.33
-    ell("Curved outside pocket",(.077,-.008,-.020),(.045,.137,.086),"ED6399",bag)
-    for k in range(11):
-        a=-1.12+2.24*k/11;b=-1.12+2.24*(k+1)/11
-        def seam(q):return (.10*math.cos(q),.184*math.sin(q),.055-.028*math.cos(q))
-        tube("Stitched piping",seam(a),seam(b),.009,"FFE39A",bag)
-    straps=[]
-    for side in (-1,1):
-        for j in range(2):
-            strap=pivot("Sling webbing");straps.append(strap)
-            box("Woven gold strap",(0,0,.5),(.047,.025,1),"FFC945",strap,.012)
-        ell("Strap tab",(0,side*.154,.105),(.035,.034,.057),"ECA335",bag)
-    dynamic.extend([bag,*straps])
 if blocks:
     wallbox("Activity table",(.48,.25,.586),(1.05,.77,.11),"D9AA72",.044)
     for x in (.055,.91):
@@ -305,14 +285,14 @@ def shelf_story(t,c):
     arrive=ease(4.62,8.16,t);hitwall=ease(8.78,9.52,t);after=ease(9.65,10.58,t)
     x=mix(-2.7,-1.26,arrive);y=-.082;z=0;pitch=2;gaze=-5;legs=None;arms=None
     if c==0:
-        # Stop with the shelf just behind her right hip. Both hands go to
-        # the laces before the sling swings sideways against the upright.
-        bend=ease(7.80,9.13,t);rise=ease(10.04,11.52,t)
-        tie=bend*(1-rise);yaw=80-160*ease(7.02,8.03,t)
-        x=mix(-2.70,-1.48,arrive)+.032*ease(8.94,9.36,t)
-        y=.208
-        z=-.429*tie;pitch=51*tie;gaze=-9*ease(6.6,7.37,t)+25*tie
-        legs=[foot_angles(f,mix(.61,.195,tie)) for f in (.265*tie,-.107*tie)]
+        # Her feet stay planted at the near upright. A weight shift toward
+        # her right shoe brings her right sleeve against the wood once.
+        bend=ease(7.82,9.12,t);rise=ease(10.12,11.52,t)
+        tie=bend*(1-rise);yaw=76-88*ease(7.04,8.01,t)
+        weight=ease(8.82,9.24,t)*(1-ease(9.30,9.63,t))
+        x=mix(-2.70,-1.259,arrive)+.034*weight;y=.40
+        z=-.414*tie;pitch=49*tie;gaze=23*tie
+        legs=[foot_angles(f,mix(.61,.195,tie)) for f in (-.107*tie,.265*tie)]
         arms=((-15,-34,9),(-20,-33,10))
     elif c==1:
         x=travel(t,[(4.64,-2.86),(5.21,-2.72),(8.51,-1.69),(8.88,-1.47),(9.22,-1.25),(9.48,-1.12),(9.82,-1.08)])
@@ -334,24 +314,15 @@ def shelf_story(t,c):
     if legs is not None:walking_legs=blend_angles(walking_legs,legs,blend)
     if c!=2:
         ankles=[mix(a,-sum(l),blend) for a,l in zip(ankles,walking_legs)]
-    place(trigger,x,y,z+pelvis,yaw,pitch=pitch,gaze=gaze,stride=swing,arms=arms,legs=walking_legs)
+    tilt=0
+    if c==0:
+        tilt=19*ease(8.55,9.28,t)*(1-ease(9.30,9.69,t))
+    place(trigger,x,y,z+pelvis,yaw,pitch=pitch,gaze=gaze,roll=tilt,stride=swing,arms=arms,legs=walking_legs)
     ankle_pose(trigger,ankles)
     if c==0:
-        shoe=transform(trigger['ankles'][0])@Vector((0,-.12,.05))
+        shoe=transform(trigger['ankles'][1])@Vector((0,-.12,.05))
         for i,side in enumerate((-1,1)):
             reach(trigger,i,shoe+Vector((side*.028,-.018,.018)),ease(7.92,8.90,t)*(1-rise),elbow_pole=(side,-.45,-1))
-    lean=math.sin(rad(pitch))
-    swing=ease(8.85,9.27,t)*(1-ease(9.47,10.10,t)) if c==0 else 0
-    # Body-relative in the horizontal plane; gravity holds the pouch down.
-    hip=transform(trigger['root'])
-    bag.location=hip@Vector((.185,.109+.084*lean+.14*swing,.67+.14*lean))
-    bag.rotation_euler=(rad(4+9*swing),rad(3),rad(yaw))
-    for k,side in enumerate((-1,1)):
-        top=transform(trigger['body'])@Vector((-.145,-.014+side*.024,.46))
-        mid=transform(trigger['body'])@Vector((.085,side*.154,.26))
-        tail=transform(bag)@Vector((0,side*.154,.12))
-        for strap,a,b in zip(straps[k*2:k*2+2],[top,mid],[mid,tail]):
-            delta=b-a;strap.location=a;strap.rotation_euler=delta.to_track_quat('Z','Y').to_euler();strap.scale.z=delta.length
     if c==1:
         reach(trigger,0,(-.934,.039,.95),ease(9.23,9.43,t)*(1-ease(9.70,10.30,t)))
     if c==2:

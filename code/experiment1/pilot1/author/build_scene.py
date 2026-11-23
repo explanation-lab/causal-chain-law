@@ -78,10 +78,20 @@ for cx,cz,sx,sz in [(-.32,0,.37,.13),(0,.09,.38,.23),(.30,.025,.31,.15)]:
     ell("Sam's cloud",(1.72+cx,-3.00,3.93+cz),(sx,.21,sz),"FAF1DA",land)
 xs=[-32+i*.38 for i in range(170)]
 ys=[-22+i*.8 for i in range(71)]
+# Use the triangulated surfaces that the renderer draws, including the edge
+# of the mown strip. The analytic hill differs slightly between mesh samples.
+from mathutils.bvhtree import BVHTree
+from functools import lru_cache
+landing_vertices=[];landing_faces=[]
 def ribbon(name,grid,color):
     cols=len(grid[0])
     vertices=[p for row in grid for p in row]
     faces=[(i*cols+j,(i+1)*cols+j,(i+1)*cols+j+1,i*cols+j+1) for i in range(len(grid)-1) for j in range(cols-1)]
+    for face in faces:
+        corners=[vertices[i] for i in face]
+        if max(p[0] for p in corners)<3 or min(p[0] for p in corners)>5.8:continue
+        start=len(landing_vertices);landing_vertices.extend(corners)
+        landing_faces.append(tuple(range(start,start+4)))
     ob=finish(objmesh(name,vertices,faces),name,(0,0,0),color,land)
     uv=ob.data.uv_layers.new(name="UVMap")
     for loop in ob.data.loops:
@@ -95,6 +105,56 @@ for name,width,lift,clr in [("Soft trail edges",1.34,.01,"7FBD3C"),("Mown grass 
         yy=[path_center(x)+edge*j/3 for j in range(-3,4)]
         rows.append([(x,y,ground(x,y)+lift) for y in yy])
     ribbon(name,rows,clr)
+
+landing_mesh=BVHTree.FromPolygons(landing_vertices,landing_faces)
+def surface(x,y):
+    point=landing_mesh.ray_cast((x,y,8),(0,0,-1))[0]
+    return point.z if point is not None else ground(x,y)
+
+# Sample actual sole and seat vertices in the joint's local space before batching.
+bpy.context.view_layer.update()
+def underside(objects,zlimit):
+    points=[]
+    for ob in objects:
+        if ob.type!='MESH':continue
+        for v in ob.data.vertices:
+            p=ob.matrix_local@v.co
+            if p.z<zlimit:points.append(p)
+    return points
+sole_points=underside(sam['ankles'][0].children,-.044)
+seat_points=underside([o for o in sam['root'].children if o.name.startswith('Seat of trousers')],.62)
+def resting_height(points,x,y,rotation):
+    bottom=-100
+    for p in points:
+        d=rotation@p
+        bottom=max(bottom,surface(x+d.x,y+d.y)-d.z)
+    return bottom+.003
+
+@lru_cache(maxsize=None)
+def sam_landing(t):
+    hit=ease(18.12,18.34,t);fall=ease(18.20,18.93,t);settle=ease(18.92,19.70,t)
+    sx=3.71+.23*hit+.42*fall-.035*settle
+    sy=-.685-.24*hit-.20*fall
+    yaw=14+49*fall+4*settle
+    rot=Matrix.Rotation(rad(yaw),3,'Z')
+    seat=resting_height(seat_points,sx,sy,rot)
+    pelvis=mix(surface(sx,sy)-.044,seat,fall)
+    feet=[]
+    for i,side in enumerate((-1,1)):
+        forward=mix(-.151 if i==0 else 0,.335 if i==0 else .515,fall)
+        forward+=(.09 if i else .025)*hit*(1-fall)
+        d=rot@Vector((side*.107,-forward,0));x=sx+d.x;y=sy+d.y
+        toe=rot@Vector((0,-.10,0))
+        pitch=math.atan2(surface(x-toe.x,y-toe.y)-surface(x+toe.x,y+toe.y),.20)
+        foot_rot=rot@Matrix.Rotation(pitch,3,'X')
+        ankle=resting_height(sole_points,x,y,foot_rot)
+        if i==1:ankle+=.048*math.sin(math.pi*fall)
+        pelvis=min(pelvis,ankle-.715+math.sqrt(.6097**2-forward**2))
+        feet.append((forward,ankle,pitch))
+    pelvis=max(pelvis,seat)
+    legs=[foot_angles(f,pelvis+.715-z) for f,z,_ in feet]
+    ankles=[math.degrees(pitch)-sum(leg) for (_,_,pitch),leg in zip(feet,legs)]
+    return (sx,sy,pelvis),yaw,legs,ankles
 
 def tree(x,y,sz,kind):
     z=ground(x,y)
@@ -386,20 +446,13 @@ def act(t,condition):
     hit=ease(18.12,18.34,t);fall=ease(18.20,18.93,t);settle=ease(18.91,19.78,t)
     # The near front corner grazes Sam's outside leg. His balancing step and
     # seated pose carry him out of the wagon's path, with his shoes downhill.
-    sx=3.71+.23*hit+.50*fall
-    sy=-.685-.24*hit-.35*fall
     raised=blend_angles(((-4,-19,8),(3,-17,8)),((-48,-32,39),(-53,-25,37)),hit)
     resting=blend_angles(raised,((-24,-70,4),(-16,-45,6)),settle)
-    knees=blend_angles(((0,0),(0,0)),((-40,70),(9,27)),hit)
-    knees=blend_angles(knees,((-86,105),(-85,75)),fall)
-    # His uphill foot is slightly behind him. The wheel brushes that leg
-    # while the near wagon rim stays clear of his sweater and face.
-    stagger=15*lim((18.80-t)/.55)
-    knees=((knees[0][0]+stagger,knees[0][1]),knees[1])
-    pose(sam,translate(sx,sy,-.032-.096*hit-.414*fall),14+22*fall-10*settle,
-         -11*hit-11*fall+43*settle,-24+3*sin(.68*t)*(1-hit)+13*hit+29*settle,
+    loc,yaw,knees,ankles=sam_landing(min(19.79,max(18.12,t)))
+    pose(sam,loc,yaw,-11*hit-11*fall+43*settle,
+         -24+3*sin(.68*t)*(1-hit)+13*hit+29*settle,
          -14-24*hit+19*settle,0,resting,knees,6*hit-5*settle)
-    for ankle,leg in zip(sam['ankles'],knees):ankle.rotation_euler.x=rad(-sum(leg))
+    plant_ankles(sam,ankles)
     mark=ease(18.54,18.83,t);knee_mark.scale=(mark,)*3
     knee=transform(sam['legs'][0][1])@Vector((0,-.035,.04))
     for i,side in enumerate((-1,1)):reach(sam,i,knee+Vector((side*.03,-.028,.09)),settle)
