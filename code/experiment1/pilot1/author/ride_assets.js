@@ -205,5 +205,8 @@ const Playground3D=(()=>{
     }
     return series;
   }
-  return {register,slide,select,atlas,info,contacts};
+  return {register,slide,select,atlas,info,contacts,editable(){
+    init();gear(false);
+    return editableSquare({equipment:()=>set,people:()=>load('wagon')},SlideMotion);
+  }};
 })();

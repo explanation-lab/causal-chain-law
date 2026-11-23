@@ -34,6 +34,17 @@ async function main() {
     page.on('pageerror', e => console.error(e.message));
     const studio=await browser.newPage();
     const authorURL=new URL(process.argv[2]||'http://127.0.0.1:8000/author/studio.html');
+    if(process.argv.includes('--editable-square')){
+      await page.goto(new URL('ride_assets.html',authorURL).href);
+      const stage=await page.evaluate(async()=>JSON.stringify(await Playground3D.editable()));
+      const folder=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'maplewood-slide-source-'));
+      try{
+        const source=path.join(folder,'stage.json');await fs.writeFile(source,stage);
+        const proc=spawn(process.env.BLENDER_PATH||'blender',['-b','--python-exit-code','1','-P',path.join(__dirname,'build_square.py'),'--',source],{stdio:'inherit'});
+        if((await once(proc,'close'))[0])throw Error('Blender could not save the editable square');
+      }finally{await fs.rm(folder,{recursive:true,force:true});}
+      return;
+    }
     authorURL.searchParams.set('capture','1');
     await studio.goto(authorURL.href);await studio.waitForFunction(()=>window.sceneReady instanceof Promise);
     await studio.evaluate(()=>window.sceneReady);

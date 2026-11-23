@@ -16,6 +16,7 @@ Open the researcher view from the local clone in Chrome or Safari. The upper-rig
 
 | Visit | Cast | Editable Blender source |
 | --- | --- | --- |
+| Recess Square · the slides | Leo, Maya, Sam | [Two slides with keyed climb, ride, landing and step back](code/experiment1/pilot1/author/Town%20Square%20Slides.blend) |
 | Orchard Hill · the wagon | Leo, Maya, Sam | [Orchard Hill and Recess Square](code/experiment1/pilot1/author/Orchard%20Hill.blend) |
 | Maplewood School · the block tower | Nora, Eli, June | [Classroom](code/experiment1/pilot1/author/blocks.blend) |
 | Maplewood Library · the box on the shelf | Ravi, Tess, Ben | [Library](code/experiment1/pilot1/author/shelf.blend) |
@@ -57,8 +58,11 @@ node author/render.cjs http://127.0.0.1:8000/author/studio.html --set=blocks
 node author/render.cjs http://127.0.0.1:8000/author/studio.html --set=shelf
 python3 author/pack_playground.py
 node author/render_playground.cjs
+node author/render_playground.cjs http://127.0.0.1:8000/author/studio.html --editable-square
 ```
 
-The playground packer extracts the character rigs from the story and warm-up GLBs. The [ride motion](code/experiment1/pilot1/author/ride_motion.js) drives planted-foot inverse kinematics on the stairs, a supported seated ride on the molded trough, a grounded landing and the walk back. The [ride studio](code/experiment1/pilot1/author/ride_assets.html) photographs the existing Blender rigs against the depth of the actual deck and guardrails. The participant screen plays these 24-frame-per-second pose sheets in the square in both tablet orientations, including without WebGL.
+The editable square includes both slides, individual guardrails, treads and footprints, and the full wagon cast. Its timeline markers identify Sam’s climb and landing and Maya’s empty turn. The editable-square command bakes the same rig poses into a Blender timeline. Set `BLENDER_PATH` to select the local Blender executable.
+
+The playground packer extracts the character rigs from the story and warm-up GLBs. The [ride motion](code/experiment1/pilot1/author/ride_motion.js) drives planted-foot inverse kinematics on the stairs, a supported seated ride on the molded trough, a grounded landing and the walk back. The [playground renderer](code/experiment1/pilot1/author/ride_assets.js) photographs the existing Blender rigs against the depth of the actual deck and guardrails. The participant screen plays these 24-frame-per-second pose sheets in the square in both tablet orientations, including without WebGL.
 
 Use `--town` with the wagon renderer to regenerate travel films. Use `--samples` for temporary frame sheets' source images or `--layout=wide`, `--layout=tablet` or `--layout=portrait` for a single framing. Set `CHROMIUM_PATH` or `FFMPEG_PATH` to select local executables. The participant screen layout, button treatment, Nunito typeface, daylight and meadow finish follow the Willow Valley adult pilot. Kids Law informed the town visits and read-aloud staging. Bundled library and font licenses are in [vendor](code/experiment1/pilot1/vendor).
