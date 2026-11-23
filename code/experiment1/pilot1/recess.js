@@ -4,6 +4,14 @@ const RecessSquare=(()=>{
   const title=name=>name==='unused'?'Time-out box':name;
   const modes={bars:'intro',decision:'move'};
 
+  const lines={
+    intro:'Each block is one turn to play. In the time-out box, no one gets the turn.',
+    move:'Pick a child’s bar. Tap a place beside it, or drag a turn.',
+    selected:'Choose where this turn goes.',
+    all:'You’ve moved all eight turns. You can undo a move or finish.',
+    confirm:'Keep the turns this way?',
+    keep:'Everyone keeps their turns. Finish this choice?'
+  };
   function open(host,step,orders,cast,finish,saved,onEdit) {
     const [builder,trigger,victim]=cast;
     const sources=cast.slice(0,2),destinations=[victim,'unused'];
@@ -29,6 +37,31 @@ const RecessSquare=(()=>{
       b.innerHTML='<span class="ground-ring"></span><span class="turn-label"><strong></strong><span class="turn-bar"></span></span>';
       b.querySelector('strong').textContent=title(name);
       objects.append(b);buttons.set(name,b);
+    }
+    const near=document.createElement('div');
+    near.className='nearby-turns';near.hidden=true;near.setAttribute('role','group');
+    near.setAttribute('aria-label','Nearby places for a turn');host.append(near);
+    for(const dest of orders.destinations){
+      const b=document.createElement('button');b.type='button';b.dataset.near=dest;
+      b.textContent=title(dest);b.setAttribute('aria-label','Move one turn to '+title(dest));
+      b.onclick=()=>{if(selected)transfer(selected,dest,'nearby_tap');};near.append(b);
+    }
+    function nearby(name,x,y){
+      near.hidden=!name||phase!=='move';
+      if(near.hidden)return;
+      const bar=buttons.get(name).querySelector('.turn-label').getBoundingClientRect();
+      const cx=x??(bar.left+bar.width/2),cy=y??bar.bottom;
+      const half=near.offsetWidth/2+6;
+      near.style.left=Math.max(half,Math.min(innerWidth-half,cx))+'px';
+      near.style.top=Math.max(6,Math.min(innerHeight-near.offsetHeight-8,cy+9))+'px';
+    }
+    function localTarget(x,y){
+      if(near.hidden)return null;
+      for(const b of near.children){
+        const r=b.getBoundingClientRect();
+        if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return b.dataset.near;
+      }
+      return null;
     }
     const world=Playground3D.mount(host,step.context,cast,orders);
     function totals(){
@@ -86,19 +119,18 @@ const RecessSquare=(()=>{
         }
       }
       if(phase==='intro'){
-        heading.textContent='Each block is one turn to play. In the time-out box, no one gets the turn.';
+        heading.textContent=lines.intro;
         actions([['Make a choice','next',()=>finish({prompt:heading.textContent})]]);
       }else if(phase==='move'){
-        heading.textContent=moves.length===2*initial?'You’ve moved all eight turns. You can undo a move or finish.':selected?'Tap '+victim+' or the time-out box. You can also choose the other child.':
-          'Drag a turn to '+victim+' or the time-out box. Or tap a child’s bar, then a place.';
+        heading.textContent=moves.length===2*initial?lines.all:selected?lines.selected:lines.move;
         actions([['Undo','undo',undo,!moves.length,true],['Done','check',()=>{
           phase='confirm';record('review');draw();heading.focus({preventScroll:true});
         }]]);
       }else{
-        heading.textContent=moves.length?'Keep the turns this way?':'Everyone keeps their turns. Finish this choice?';
+        heading.textContent=moves.length?lines.confirm:lines.keep;
         actions([['Change','revise',()=>{phase='move';record('revise');draw();},false,true],['Finish choice','finish',submit]]);
       }
-      world.update(selected,counts.unused);
+      world.update(selected,counts.unused);nearby(selected);
     }
     function select(name){
       if(phase!=='move'||!sources.includes(name)||totals()[name]<=0)return;
@@ -127,7 +159,7 @@ const RecessSquare=(()=>{
         unused:moves.filter(m=>m.from===name&&m.to==='unused').length
       }]));
       const donors=sources.filter(name=>given[name].removed);
-      finish({prompt:'Move recess turns to the injured child or the time-out box.',allocation_ui:'playground-v1',
+      finish({prompt:'Move recess turns to the injured child or the time-out box.',allocation_ui:'slide-deck-v2',
         donor:donors.length===2?'both':donors[0]||'neither',donors,
         source_role:donors.length===2?'both':donors[0]===builder?'hazard_creator':donors[0]===trigger?'triggering_actor':'neither',
         hazard_creator:builder,triggering_actor:trigger,victim,by_donor:given,
@@ -140,7 +172,7 @@ const RecessSquare=(()=>{
       if(drag.tile)drag.tile.remove();
       host.classList.remove('dragging');
       for(const b of buttons.values())b.classList.remove('drop-here');
-      drag=null;
+      drag=null;nearby(selected);
     }
     function under(x,y){
       // Disabled native buttons do not receive clicks before a source is picked.
@@ -163,13 +195,14 @@ const RecessSquare=(()=>{
         if(b.disabled||drag||e.button!==0)return;
         swallow=null;
         drag={name,id:e.pointerId,x:e.clientX,y:e.clientY,tile:null};b.setPointerCapture(e.pointerId);
+        nearby(name,e.clientX,e.clientY);
       };
       b.onpointermove=e=>{
         if(!drag||drag.id!==e.pointerId)return;
         if(!drag.tile&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
         if(!drag.tile){drag.tile=token();host.classList.add('dragging');}
         drag.tile.style.transform='translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,-50%)';
-        const target=under(e.clientX,e.clientY);
+        const target=localTarget(e.clientX,e.clientY)||under(e.clientX,e.clientY);
         for(const dest of destinations)buttons.get(dest).classList.toggle('drop-here',dest===target);
       };
       b.onpointerup=e=>{
@@ -177,15 +210,17 @@ const RecessSquare=(()=>{
         const tile=drag.tile;
         if(tile){
           swallow=name;
-          const to=under(e.clientX,e.clientY);
-          if(to&&transfer(name,to,'drag',{x:e.clientX,y:e.clientY},tile))drag.tile=null;
+          const nearTo=localTarget(e.clientX,e.clientY),to=nearTo||under(e.clientX,e.clientY);
+          if(to&&transfer(name,to,nearTo?'nearby_drag':'drag',{x:e.clientX,y:e.clientY},tile))drag.tile=null;
         }
         endDrag();
       };
       b.onpointercancel=endDrag;b.onlostpointercapture=endDrag;
     }
+    const reposition=()=>nearby(selected);
+    window.addEventListener('resize',reposition);
     draw();heading.focus({preventScroll:true});
-    return {stop(){endDrag();world.stop();},world};
+    return {stop(){endDrag();window.removeEventListener('resize',reposition);world.stop();},world};
   }
-  return {open};
+  return {open,lines};
 })();

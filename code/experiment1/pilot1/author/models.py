@@ -263,7 +263,7 @@ def make_person(name,skin,hair,shirt,pants,shoes):
                 def stripe(zz):
                     t=lim((zz-.08)/.25);return (zz,mix(.24,.205,t)+.003,mix(.17,.15,t)+.003,0)
                 form("Woven stripe",(0,0,0),[stripe(z),stripe(z+.034)],accent,body)
-    arms=[]; legs=[]
+    arms=[]; legs=[]; ankles=[]
     for s in (-1,1):
         arm=pivot(name+" shoulder "+str(s),(s*.212,0,.405),body)
         form("Sleeve",(s*.015,0,0),[(-.211,.067,.069,0),(-.202,.075,.076,0),(-.13,.081,.083,0),(-.056,.084,.086,0),(.013,.069,.074,0),(.038,.043,.052,0)],shirt,arm)
@@ -279,13 +279,16 @@ def make_person(name,skin,hair,shirt,pants,shoes):
         if name=="Sam":ell("Calf",(0,0,-.139),(.064,.071,.160),skin,knee)
         else:form("Lower trouser leg",(0,0,0),[(-.265,.071,.078,0),(-.249,.077,.085,0),(-.124,.083,.089,.008),(-.024,.085,.092,0),(.026,.076,.077,0)],pants,knee)
         ell("Sock",(0,0,-.244),(.079,.085,.057),"F8EDD5",knee)
-        shoe=ell("Sneaker",(0,-.046,-.323),(.09,.15,.077),shoes,knee)
-        ell("Sole",(0,-.052,-.367),(.094,.152,.026),"F0DFBF",knee)
-        for k in range(2):box("Lace",(0,-.114-k*.02,-.279-k*.01),(.080,.014,.009),"F9F0D6",knee,.003)
+        ankle=pivot(name+" ankle "+str(s),(0,0,-.32),knee)
+        ell("Sneaker",(0,-.046,-.003),(.09,.15,.077),shoes,ankle)
+        ell("Sole",(0,-.052,-.047),(.094,.152,.026),"F0DFBF",ankle)
+        for k in range(2):box("Lace",(0,-.114-k*.02,.041-k*.01),(.080,.014,.009),"F9F0D6",ankle,.003)
+        ankles.append(ankle)
         legs.append((hip,knee))
-    return dict(root=root,body=body,head=head,arms=arms,legs=legs)
+    return dict(root=root,body=body,head=head,arms=arms,legs=legs,ankles=ankles)
 
 def pose(person,loc,yaw,pitch=0,gaze=0,turn=0,stride=0,arms=None,legs=None,roll=0):
+    for ankle in person['ankles']:ankle.rotation_euler.x=0
     person['root'].location=loc;person['root'].rotation_euler.z=rad(yaw)
     person['body'].rotation_euler=(rad(pitch),rad(roll),0)
     person['head'].rotation_euler=(rad(gaze),0,rad(turn))
@@ -322,3 +325,40 @@ def curve(t,knots):
     for (a,x),(b,y) in zip(knots,knots[1:]):
         if t<=b:return mix(x,y,ease(a,b,t))
     return knots[-1][1]
+
+def travel(t, keys):
+    """Monotone cubic position with continuous speed across successive marks."""
+    if t <= keys[0][0]: return keys[0][1]
+    if t >= keys[-1][0]: return keys[-1][1]
+    slopes = [(y1-y0)/(t1-t0) for (t0,y0),(t1,y1) in zip(keys,keys[1:])]
+    tangents=[0.]
+    for a,b in zip(slopes,slopes[1:]):
+        tangents.append(2*a*b/(a+b) if a*b>0 else 0.)
+    tangents.append(0.)
+    for i,((a,x),(b,y)) in enumerate(zip(keys,keys[1:])):
+        if t<=b:
+            u=(t-a)/(b-a)
+            return mix(x,y,u*u*(3-2*u))+(b-a)*(tangents[i]*u*(1-u)**2-tangents[i+1]*u*u*(1-u))
+
+def foot_angles(forward, down):
+    upper, lower = .29, .32
+    distance=lim(math.hypot(forward,down),abs(upper-lower)+.001,upper+lower-.0002)
+    knee=math.acos(lim((distance*distance-upper*upper-lower*lower)/(2*upper*lower),-1,1))
+    hip=-math.atan2(forward,down)-math.atan2(lower*sin(knee),upper+lower*cos(knee))
+    return (math.degrees(hip),math.degrees(knee))
+
+def gait(distance,weight=1,grade=0,phase_offset=0):
+    """Place each ankle over a stationary footprint during its support phase."""
+    cycle=.89
+    phase=(distance/cycle+phase_offset)%1
+    hip_height=.653-.022*cos(4*pi*(phase-.045))
+    legs=[];ankles=[]
+    for side in (0,.5):
+        u=(phase+side)%1
+        swing=lim((u-.59)/.41)
+        fore=cycle*(.295-u+swing**3*(10-15*swing+6*swing*swing))
+        lift=.122*sin(pi*swing)**1.35
+        hip,knee=foot_angles(fore,hip_height-.073-fore*grade-lift)
+        legs.append((hip*weight,knee*weight))
+        ankles.append((-hip-knee+9*sin(2*pi*swing))*weight)
+    return (hip_height-.715)*weight,legs,ankles,27*sin(2*pi*phase)*weight

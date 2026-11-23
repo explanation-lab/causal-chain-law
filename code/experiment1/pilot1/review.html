@@ -1,4 +1,11 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>Review Maplewood</title>
-<script>const dest=new URL('index.html',location.href);dest.searchParams.set('review','1');const condition=new URLSearchParams(location.search).get('condition')||location.hash.slice(1);if(['careless','accidental','intentional'].includes(condition))dest.searchParams.set('condition',condition);const context=new URLSearchParams(location.search).get('context');if(['wagon','blocks','shelf'].includes(context))dest.searchParams.set('context',context);const step=new URLSearchParams(location.search).get('step');if(step)dest.searchParams.set('step',step);location.replace(dest.href);</script>
-<a href="index.html?review=1">Open the story reviewer</a></html>
+<html lang="en"><meta charset="utf-8"><title>Maplewood · Study reviewer</title>
+<script>
+const url=new URL('index.html',location.href),source=new URLSearchParams(location.search);
+const fragment=location.hash.slice(1);
+if(fragment.includes('=')){for(const [k,v] of new URLSearchParams(fragment))source.set(k,v);}
+else if(['careless','accidental','intentional'].includes(fragment))source.set('condition',fragment);
+url.searchParams.set('review','1');
+for(const key of ['context','condition','step','at','paused'])if(source.has(key))url.searchParams.set(key,source.get(key));
+location.replace(url.href);
+</script><a href="index.html?review=1">Open the study reviewer</a></html>

@@ -7,7 +7,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent
 FPS = 24
-SECONDS = 18
+SECONDS = 24
 CONDITIONS = ("Careless", "Accidental", "Intentional")
 rad = math.radians
 sin, cos, pi = math.sin, math.cos, math.pi
@@ -26,7 +26,7 @@ scene.world.color = (.50, .76, .95)
 import sys
 sys.path.insert(0,str(OUT))
 from models import (mat,objmesh,finish,pivot,ell,box,tube,form,lim,smooth,ease,mix,height,
-                    make_person,pose,transform,hand_point,reach,blend_angles,curve)
+                    make_person,pose,transform,hand_point,reach,blend_angles,curve,gait,travel,foot_angles)
 
 leo=make_person("Leo","DBA578","302927","147F78","293E53","A95631")
 maya=make_person("Maya","935D47","38282D","F0AE70","743E44","533855")
@@ -70,9 +70,12 @@ tube("Drawbar",(0,0,0),(-1.04,0,0),.032,"465054",tow)
 tube("Handle grip",(-1.04,-.135,0),(-1.04,.135,0),.045,"363D43",tow)
 # The road follows exactly the elevation sampled by wheels and feet.
 def ground(x,y):
-    return mix(height(x),.50,ease(4,21,y)) + ease(1.3,5.0,abs(y))*(.20*sin(.55*x+.74*y)+.20*cos(.57*y-.20*x))
+    return mix(height(x),.50,ease(4,21,y)) + ease(1.3,5.0,abs(y))*(.20*sin(.55*x+.74*y)+.20*cos(.57*y-.20*x)) - 4.5*ease(3,17,-y)
 def path_center(x): return .15+.16*sin(.52*x)
 land=pivot("Orchard and valley")
+# A low cloud lies in Sam's line of sight throughout the ensemble shot.
+for cx,cz,sx,sz in [(-.32,0,.37,.13),(0,.09,.38,.23),(.30,.025,.31,.15)]:
+    ell("Sam's cloud",(1.72+cx,-3.00,3.93+cz),(sx,.21,sz),"FAF1DA",land)
 xs=[-32+i*.38 for i in range(170)]
 ys=[-22+i*.8 for i in range(71)]
 def ribbon(name,grid,color):
@@ -289,145 +292,141 @@ for parent,items in groups.items():
     items[0].name=parent.name+" details" if parent else "Set details"
 
 # Each actor faces local -Y. All acting angles below are in degrees.
-def plant_feet(person,x,y):
-    # Place the lowest sole on the slope, accounting for the animated knee bend.
-    base=Vector(translate(x,y))
-    origin=person['root'].location.copy()
-    corrections=[]
-    for hip,knee in person['legs']:
-        for along in (-.10,.022):
-            toe=transform(knee) @ Vector((0,along,-.38))-origin+base
-            corrections.append(ground(toe.x,toe.y)+.026-toe.z)
-    base.z+=max(corrections)
-    return base
-def translate(x,y,lift=0):return (x,y,ground(x,y)+.025+lift)
-def roll_x(t):
-    if t<3.6:return mix(.82,-2.96,ease(0,3.6,t))
-    if t<12.25:return -2.96+.155*ease(4.35,5.13,t)-.035*ease(5.13,5.48,t)
-    if t<12.85:return mix(-2.84,-2.62,((t-12.25)/.6)**1.6)
-    if t<15.45:
-        q=(t-12.85)/2.6
-        return mix(-2.62,4.80,.20*q+.80*q*q)
-    return 4.80+.22*ease(15.45,15.73,t)-.035*ease(15.73,16.12,t)
+def translate(x,y,lift=0):
+    return (x,y,ground(x,y)+lift)
+
+def plant_ankles(p,angles):
+    for ankle,angle in zip(p['ankles'],angles):ankle.rotation_euler.x=rad(angle)
+
 def act(t,condition):
-    wx=roll_x(t); rear,front=height(wx-.56),height(wx+.56)
-    wagon.location=(wx,0,(rear+front)/2+.026)
-    wagon.rotation_euler.y=math.atan2(rear-front,1.12)
-    for wheel in wheels: wheel.rotation_euler.y=(wx-.82)/.272*1.055
-    # Solve the rigid towbar to Leo's visible trailing hand on the changing slope.
-    # The hand and the black grip meet through every frame of the uphill walk.
-    lwalk=(1-ease(3.0,3.55,t))+ease(3.97,4.42,t)
-    stride=sin((wx-.25)*10)*28*lwalk if t<4 else sin((t-4)*9)*28*lwalk
-    free=((stride*.65,-19,6),(-stride*.65,-15,5))
-    pulling=(free[0],(47,-14,4))
-    moving=ease(4.03,4.56,t)
-    pose(leo,(0,0,0),-79,-5,4,0,stride,blend_angles(pulling,free,moving))
+    # A single stage: the crest is at left, the waiting child is downhill at right.
+    release= ease(4.1,4.62,t)
+    pull=travel(t,[(0,.48),(.75,.08),(3.48,-2.43),(4.23,-2.89)])
+    drift=.12*ease(4.42,5.18,t)-.018*ease(5.18,5.49,t)
+    impulse=travel(t,[(15.77,0),(16.04,.25),(16.55,.81),(17.25,2.30),(18.17,5.69)])
+    wx=pull+drift+impulse+.22*ease(18.17,18.42,t)
+    wagon.location=(wx,0,(height(wx-.56)+height(wx+.56))/2+.027)
+    wagon.rotation_euler.y=math.atan2(height(wx-.56)-height(wx+.56),1.12)
+    for wheel in wheels:wheel.rotation_euler.y=(wx-.48)/.272
+    # Leo's travel after release is independent of the rolling wagon.
+    moving=(1-ease(3.75,4.32,t))*ease(0,.47,t)
+    turn=ease(4.35,5.17,t)
+    depart=travel(t,[(4.74,0),(5.22,.22),(6.72,1.65),(7.18,1.81)])
+    dx=-.49*depart;dy=.87*depart
+    grade=(height(pull-1.76)-height(pull-1.56))/.2
+    weight=moving+ease(4.74,5.12,t)*(1-ease(6.80,7.18,t))
+    pelvis,legs,ankles,swing=gait(.48-pull+depart,weight,grade*(1-turn))
+    yaw=-87-64*turn+115*ease(7.2,8.14,t)+68*ease(15.8,16.66,t)
+    arms=blend_angles(((swing*.64,-19,6),(43,-14,4)),((swing*.63,-16,6),(-swing*.63,-16,6)),release)
+    pose(leo,(0,0,0),yaw,4-3*turn,3,10*ease(16,17,t),0,arms,legs)
+    ly=.19+dy
+    attach=transform(wagon)@tow.location
     hand=hand_point(leo,1)
-    basis=transform(wagon)
-    attach=basis @ tow.location
-    foot_adjust=plant_feet(leo,wx-1.85,.14).z-translate(wx-1.85,.14)[2]
-    lo,hi=wx-3.2,wx-1.12
-    for _ in range(16):
+    lo,hi=pull-3.0,pull-.96
+    for _ in range(14):
         lx=(lo+hi)/2
-        palm=Vector(translate(lx,.14,foot_adjust))+hand
+        palm=Vector(translate(lx,.19,pelvis))+hand
         if (palm-attach).length>1.04:lo=lx
         else:hi=lx
-    leo['root'].location=translate(lx-4.7*ease(4.03,7.08,t),.14,foot_adjust)
-    v=basis.to_3x3().inverted() @ (palm-attach)
-    release=ease(4.03,4.55,t)
-    # Let the handle fall onto the far shoulder of the path, clear of Maya's feet.
+    # Carry the hand through release, then walk upstage to the side of the path.
+    lx=mix(lx,-4.62,release)+dx
+    leo['root'].location=translate(lx,ly,pelvis)
+    plant_ankles(leo,ankles)
+    v=transform(wagon).to_3x3().inverted()@(palm-attach)
     tow.rotation_euler=(0,mix(math.atan2(v.z,math.hypot(v.x,v.y)),rad(-29),release),
-        mix(math.atan2(-v.y,-v.x),rad(-46), release))
-    # The waiting child looks at a cloud. The recoil starts at the first contact.
-    fall=ease(15.45,16.24,t)
-    settle=ease(16.27,17.34,t)
-    sx=5.76+.45*fall
-    raised=((-48,-32,20),(-56,-26,24))
-    resting=((-26,-74,2),(-14,-42,4))
-    sa=blend_angles(((-2,-13,6),(4,-11,7)),raised,ease(15.45,15.70,t))
-    sa=blend_angles(sa,resting,settle)
-    seated=((-124,94),(-95,28))
-    pose(sam,translate(sx,-.03,-.535*fall),54+8*settle,-25*fall+49*settle,-24+22*fall+19*settle,6-48*ease(15.43,15.7,t),0,sa,blend_angles(((0,0),(0,0)),seated,fall))
-    mark=ease(15.68,15.84,t)
-    knee_mark.scale=(mark,mark,mark)
-    knee=transform(sam['legs'][0][1]) @ Vector((-.018,-.034,.04))
-    reach(sam,0,knee+Vector((-.025,-.015,.085)),settle)
-    reach(sam,1,knee+Vector((.038,-.025,.107)),settle)
-    # Maya enters only after Leo has left. Approach and dwell have matched timing.
-    start=-7.5; end=-4.18 if condition=="Accidental" else -4.06
-    approach=ease(7.62,12.05 if condition!="Intentional" else 11.15,t)
-    mx=mix(start,end,approach)
-    my=-.43
-    pace=sin(mx*9.8)*30*(ease(7.62,8.3,t)*(1-ease(11 if condition=="Intentional" else 11.68,11.96,t)))
-    ma=((pace*.65,-16,6),(-pace*.65,-16,6));ml=((-pace,max(0,-pace*.62)),(pace,max(0,pace*.62)))
-    pitch=2;gaze=-2;yaw=71;turn=0;roll=0;dip=0
-    if condition=="Careless":
-        a=ease(11.96,12.40,t); b=ease(12.48,13.15,t)
-        mx+=.145*a-.12*b
-        pitch=8+23*a-28*b
-        gaze=24-30*ease(12.30,12.60,t)
-        reading=((-30,-67,-10),(-31,-68,-10))
-        ma=blend_angles(reading,((-48,-28,4),(-45,-26,10)),a*.76)
-        ml=blend_angles(ml,((-16,24),(20,24)),a*(1-b))
-    elif condition=="Accidental":
-        a=ease(11.73,12.30,t); b=ease(12.33,12.74,t); recovery=ease(12.9,14.2,t)
-        mx+=.22*a+.07*b-.11*recovery
-        pitch=3+49*a+7*b-42*recovery
-        gaze=-4-23*a+9*recovery
-        dip=-.17*a-.26*b+.22*recovery
-        ma=blend_angles(ma,((-48,-12,15),(-60,-14,13)),a)
-        ml=blend_angles(ml,((-13,86),(25,84)),a)
-        roll=8*a-6*recovery
-    else:
-        study=ease(10.7,11.26,t); ready=ease(11.33,12.12,t); push=ease(12.12,12.59,t);release=ease(12.65,13.29,t)
-        mx+=.07*ready+.23*push
-        my=mix(-.43,-.045,study);yaw=mix(71,90,study);dip=-.12*ready+.055*push+.065*release
-        pitch=2+12*ready+9*push-19*release
-        gaze=2+12*study-13*push
-        turn=8*study
-        ma=blend_angles(ma,((-39,-52,3),(-42,-47,1)),ready)
-        ma=blend_angles(ma,((-81,-4,1),(-78,-5,1)),push)
-        ma=blend_angles(ma,((-11,-17,8),(-10,-17,8)),release)
-        ml=blend_angles(ml,((-22,27),(24,10)),ready*(1-.68*release))
-    pose(maya,translate(mx,my,dip+.014*abs(pace)/30),yaw,pitch,gaze,turn,pace,ma,ml,roll)
-    if t<11.68:
-        maya['root'].location=plant_feet(maya,mx,my)
-    if condition=="Careless":
-        for i,side in enumerate((-1,1)):
-            grip=transform(book) @ Vector((side*.209,-.016,.010))
-            reach(maya,i,grip,1)
+                         mix(math.atan2(-v.y,-v.x),rad(-49),release))
+
+    # Sam tracks a cloud, then loses balance exactly as the front lip meets his legs.
+    hit=ease(18.16,18.45,t);fall=ease(18.23,18.91,t);settle=ease(18.90,19.92,t)
+    sx=3.94+.34*fall
+    raised=blend_angles(((-2,-17,5),(3,-15,7)),((-55,-36,27),(-70,-22,28)),hit)
+    resting=blend_angles(raised,((-24,-70,4),(-16,-45,6)),settle)
+    pose(sam,translate(sx,-.10,-.52*fall),-38+12*settle,
+         -18*hit+7*fall+31*settle,-27+4*sin(.68*t)*(1-hit)+20*hit+26*settle,
+         7*sin(.44*t)-40*hit,0,resting,blend_angles(((0,0),(0,0)),((-123,93),(-97,33)),fall))
+    mark=ease(18.54,18.83,t);knee_mark.scale=(mark,)*3
+    knee=transform(sam['legs'][0][1])@Vector((0,-.035,.04))
+    for i,side in enumerate((-1,1)):reach(sam,i,knee+Vector((side*.03,-.028,.09)),settle)
+
+    # Maya keeps her walking speed through the toe catch. One leg trails in the
+    # air, then she catches her weight on the rim and takes a recovery step.
+    accident=condition=="Accidental"; reading=condition=="Careless"
     if condition=="Intentional":
-        for i,side in enumerate((-1,1)):
-            palm=transform(wagon) @ Vector((-.89,side*.185,.805))
-            reach(maya,i,palm,ready*(1-release))
-    # Props move below the set between takes, never along a participant-visible path.
-    rock.location=translate(-4.10,-.56,-.014) if condition=="Accidental" and t>=8.3 else (0,0,-20)
-    book.scale=(1,1,1) if condition=="Careless" else (.00001,)*3
-    return wx
-cam_data=bpy.data.cameras.new("Orchard lens")
-cam_data.lens=42;cam_data.sensor_width=36
-camera=bpy.data.objects.new("Story camera",cam_data);scene.collection.objects.link(camera);scene.camera=camera
-def frame_camera(t,wx):
-    if t<3.75:
-        cx=wx-.83
-        target=(cx,-.01,height(cx)+.79); offset=(-1.68,-7.5,1.32)
-    elif t<5.88:
-        cx=-3.03-.18*(1-ease(3.75,5.88,t))
-        target=(cx,0,height(cx)+.65);offset=(.52,-5.75,.98)
-    elif t<7.12:
-        target=(.48,0,2.48);offset=(.30,-15.1,1.98)
-    elif t<8.35:
-        target=(5.68,0,1.42);offset=(2.35,-5.15,.24)
-    elif t<12.92:
-        cx=mix(-5.17,-3.85,ease(8.35,11.4,t))
-        target=(cx,-.12,height(cx)+.91);offset=(1.42,-6.1,1.00)
-    elif t<15.05:
-        ahead=.80+.39*ease(13,15,t);cx=mix(-3.63,wx+ahead,ease(12.95,14.20,t))
-        target=(cx,0,height(wx)+.74);offset=(.50,-8.85,1.46)
+        mx=travel(t,[(8.90,-6.85),(9.7,-6.68),(13.35,-4.53),(14.0,-4.18),(14.48,-4.12),(15.39,-4.12),(15.98,-3.88),(16.68,-3.76)])
     else:
-        target=(5.26,-.05,1.0);offset=(.85,-6.23,.99)
-    camera.location=Vector(target)+Vector(offset)
-    camera.rotation_euler=(Vector(target)-camera.location).to_track_quat('-Z','Y').to_euler()
+        mx=travel(t,[(8.90,-6.85),(9.7,-6.68),(13.47,-5.36),(15.12,-4.57),
+                     (15.43,-4.35),(15.82,-3.94),(16.09,-3.71),(16.48,-3.61),(17.28,-3.51)])
+    progress=lim((mx+6.85)/2.65)
+    my=mix(-2.42,-.44,progress)
+    if condition=="Intentional":my=mix(my,-.07,ease(13.0,14.5,t))
+    yaw=mix(121,88,ease(12.8,15.15,t))
+    distance=math.hypot(mx+6.85,my+2.42)
+    weight=ease(8.9,9.65,t)*(1-ease(13.65 if condition=="Intentional" else 15.26,14.47 if condition=="Intentional" else 15.67,t))
+    pelvis,legs,ankles,swing=gait(distance,weight,phase_offset=.16)
+    pitch=4*weight;gaze=22 if reading else -2;turn=0;roll=0
+    arms=((.64*swing,-18,7),(-.64*swing,-15,5))
+    if reading:arms=((-31,-65,-9),(-32,-60,-8))
+    if condition!="Intentional":
+        catch=15.25 if accident else 15.51
+        u=t-catch
+        # Reaction order is toe, pelvis, shoulders, then hands.
+        pitch+=curve(u,[(-.04,0),(.16,14),(.39,48),(.57,69),(.83,50),(1.30,29),(2.16,5)])*(1 if accident else .76)
+        pelvis+=curve(u,[(0,0),(.21,-.045),(.55,-.245),(.78,-.354),(1.24,-.21),(2.16,-.028)])
+        roll=curve(u,[(0,0),(.46,-10),(.84,7),(1.48,-2),(2.16,0)])
+        gaze+=curve(u,[(0,0),(.25,-18),(.60,-27),(1.2,-10),(2.16,0)])
+        # On the obstacle, keep the forward shoe near its contact point while
+        # the hips travel past it. Let the trailing shoe lift behind the body.
+        trapped=lim((t-catch)/.41); release_toe=ease(.31,.70,u)
+        foot_x=-4.36 if accident else -3.95
+        hip_down=.715+pelvis-.09
+        caught=foot_angles(foot_x-mx,hip_down)
+        brace=blend_angles((caught,(34,69)),((-49,82),(52,51)),release_toe)
+        brace=blend_angles(brace,((-47,68),(-7,35)),ease(.70,1.28,u))
+        brace=blend_angles(brace,((-12,17),(7,10)),ease(1.28,2.16,u))
+        legs=blend_angles(legs,brace,ease(-.065,.12,u))
+        for i in range(2):ankles[i]=mix(ankles[i],-sum(legs[i])+(18 if i==1 else -8)*sin(pi*trapped),ease(-.06,.15,u))
+        catch_arms=((-80,-12,23),(-64,-26,18)) if accident else ((-52,-34,4),(-58,-31,14))
+        arms=blend_angles(arms,catch_arms,ease(.095,.44,u))
+        arms=blend_angles(arms,((-8,-18,8),(-13,-20,6)),ease(.85,2.18,u))
+    else:
+        ready=ease(14.28,15.36,t);push=ease(15.45,16.01,t);letgo=ease(16.08,16.74,t)
+        pelvis+=-.12*ready+.07*push+.05*letgo
+        pitch+=12*ready+13*push-20*letgo;gaze+=10*ready-13*push
+        legs=blend_angles(legs,((-23,36),(14,20)),ready*(1-.65*letgo))
+        arms=blend_angles(arms,((-46,-50,7),(-46,-50,7)),ready)
+        arms=blend_angles(arms,((-81,-8,5),(-79,-8,5)),push)
+        arms=blend_angles(arms,((-8,-18,5),(-8,-18,5)),letgo)
+    pose(maya,translate(mx,my,pelvis),yaw,pitch,gaze,turn,0,arms,legs,roll)
+    plant_ankles(maya,ankles)
+    if condition!="Intentional" and 15.38<t<17.65:
+        # The planted shoe cannot descend through the grass as her hips drop.
+        # Flex the supporting knee while leaving the trailing shoe free to lift.
+        for i,(hip,knee) in enumerate(maya['legs']):
+            sole=transform(maya['ankles'][i])@Vector((0,-.06,-.073))
+            floor=ground(sole.x,sole.y)+.009
+            if sole.z<floor:
+                a,b=hip.rotation_euler.x,knee.rotation_euler.x
+                forward=-.29*sin(a)-.32*sin(a+b)
+                down=(transform(hip).translation.z-floor)-.073
+                h,k=foot_angles(forward,down)
+                hip.rotation_euler.x=rad(h);knee.rotation_euler.x=rad(k)
+                maya['ankles'][i].rotation_euler.x=rad(-h-k)
+    if reading:
+        # The book follows the hands through the stumble, then lowers as she watches.
+        book.rotation_euler.x=rad(26-28*ease(15.58,16.16,t))
+        for i,side in enumerate((-1,1)):reach(maya,i,transform(book)@Vector((side*.205,-.02,.01)),1)
+    elif accident:
+        reach(maya,1,transform(wagon)@Vector((-.85,-.28,.86)),ease(15.52,15.77,t)*(1-ease(15.88,16.24,t)))
+    else:
+        for i,side in enumerate((-1,1)):reach(maya,i,transform(wagon)@Vector((-.86,side*.17,.84)),ready*(1-letgo))
+    rock.location=translate(-4.32,-.64,.052) if accident else (0,0,-20)
+    rock.scale=(.226,.163,.146)
+    book.scale=(1,)*3 if reading else (.00001,)*3
+
+cam_data=bpy.data.cameras.new("Orchard ensemble lens");cam_data.type='ORTHO';cam_data.ortho_scale=13.3
+camera=bpy.data.objects.new("Story camera",cam_data);scene.collection.objects.link(camera);scene.camera=camera
+target=Vector((-.95,-.16,2.58));camera.location=target+Vector((1.8,-16,4.0))
+camera.rotation_euler=(target-camera.location).to_track_quat('-Z','Y').to_euler()
 
 def light(name,location,energy,size):
     data=bpy.data.lights.new(name,'AREA');data.energy=energy;data.shape='DISK';data.size=size
@@ -436,23 +435,21 @@ def light(name,location,energy,size):
 light("Sunlit softbox",(-7,-10,15),2400,9)
 light("Sky fill",(4,4,12),1800,11)
 bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
-animated=[camera,wagon,tow,book,rock,knee_mark,*wheels]
+animated=[wagon,tow,book,rock,knee_mark,*wheels]
 for p in (leo,maya,sam):
-    animated.extend([p['root'],p['body'],p['head']])
+    animated.extend([p['root'],p['body'],p['head'],*p['ankles']])
     for pair in p['arms']+p['legs']:animated.extend(pair)
 # Store sparse linear transform curves. All three takes occupy the same set.
 # Key both sides of every cut, and both ends of every constant interval.
 last={}
-cuts=(3.75,5.88,7.12,8.35,12.92,15.05)
+
 for ci,condition in enumerate(CONDITIONS):
     start=ci*FPS*SECONDS
-    for sec,label in [(0,"Leo pulls"),(3.75,"Release"),(5.88,"Hill"),(7.12,"Sam"),(8.35,"Maya"),(12.25,"Contact"),(12.92,"Roll"),(15.45,"Sam falls")]:
+    for sec,label in [(0,"Leo pulls"),(4.1,"Release"),(8.9,"Maya walks"),(15.25,"Toe catch"),(15.77,"Contact"),(18.17,"Sam falls")]:
         scene.timeline_markers.new(condition+" | "+label,frame=start+round(sec*FPS))
     for f in range(FPS*SECONDS):
-        is_cut=any(f in (math.ceil(s*FPS)-1,math.ceil(s*FPS)) for s in cuts)
-        if f%2 and f!=FPS*SECONDS-1 and not is_cut:continue
         t=f/FPS;frame=start+f
-        wx=act(t,condition);frame_camera(t,wx)
+        act(t,condition)
         for ob in animated:
             for channel in ('location','rotation_euler','scale'):
                 value=tuple(round(v,6) for v in getattr(ob,channel));key=(ob,channel)

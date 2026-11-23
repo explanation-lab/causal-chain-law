@@ -11,10 +11,10 @@ h1,p{margin:0}h1:focus{outline:0}
 .pill{flex:none;border:3px solid #164b66;border-radius:999px;background:#fff;box-shadow:0 3px 0 #123f55;padding:8px clamp(17px,2vw,29px);min-height:48px;color:var(--navy);font-size:clamp(17px,1.7vw,25px);font-weight:850;line-height:1.22}
 .pill:active:enabled{translate:0 2px;box-shadow:0 1px 0 #123f55}.caption .next:disabled{visibility:hidden}.actions button:disabled{opacity:.42}
 @media(hover:hover){.pill:hover:enabled{border-color:#628fa3;background:#f0f7fa}}
-#display-mode,#review-tools{position:fixed;z-index:4;top:max(12px,env(safe-area-inset-top))}#display-mode{right:max(14px,env(safe-area-inset-right));text-align:right}#review-tools{left:max(14px,env(safe-area-inset-left))}
-#display-mode button,#review-tools button,#review-tools select{background:white;border:1px solid #b4c5ca;border-radius:10px;padding:7px 14px;font-size:16px;font-weight:760;box-shadow:0 2px 8px #102c401a}
-#display-mode p,#review-tools nav,.problem{background:#fff;border-radius:12px;padding:12px;margin-top:5px;box-shadow:0 3px 14px #193c5126}#display-mode p{font-size:15px;max-width:300px}
-#review-tools nav{display:grid;gap:9px;max-width:min(92vw,420px)}#review-tools label{display:grid;grid-template-columns:55px 1fr;align-items:center;gap:8px;font-size:15px}#review-tools select{min-width:0}#review-tools a{color:var(--navy);font-size:15px}.toolbar,.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+#display-mode{position:fixed;z-index:4;top:max(12px,env(safe-area-inset-top))}#display-mode{right:max(14px,env(safe-area-inset-right));text-align:right}
+#display-mode button{background:white;border:1px solid #b4c5ca;border-radius:10px;padding:7px 14px;font-size:16px;font-weight:760;box-shadow:0 2px 8px #102c401a}
+#display-mode p,.problem{background:#fff;border-radius:12px;padding:12px;margin-top:5px;box-shadow:0 3px 14px #193c5126}#display-mode p{font-size:15px;max-width:300px}
+.toolbar,.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
 .problem{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);text-align:center}.problem p{margin-bottom:8px}
 .square-screen{display:flex;align-items:flex-end;justify-content:center;padding:0 max(12px,3vw) max(12px,env(safe-area-inset-bottom))}
 .square-panel{width:min(1080px,100%);max-height:calc(100dvh - 66px);overflow:auto;background:white;border-radius:24px;box-shadow:0 4px 24px #123f5524;padding:clamp(16px,2.6vh,34px) clamp(13px,2.5vw,38px);text-align:center}
@@ -54,7 +54,7 @@ h1,p{margin:0}h1:focus{outline:0}
 .recess-world[data-layout=portrait] .world-actions .pill{min-height:39px;padding:5px 15px}
 @media(max-height:500px){.turn-label{gap:1px;padding:2px 6px 4px;border-radius:8px}.turn-label strong{font-size:14px}.turn-bar i{height:12px}.turn-bar{gap:2px}.world-footer h1{font-size:15px;padding:5px 9px}.world-footer{padding:5px 12px}.world-spot{min-width:55px}}
 @media(pointer:coarse) and (min-width:600px){
-  .pill,.world-actions .pill,.recess-world[data-layout=portrait] .world-actions .pill,#display-mode button,#review-tools button,#review-tools select{min-height:48px}
+  .pill,.world-actions .pill,.recess-world[data-layout=portrait] .world-actions .pill,#display-mode button{min-height:48px}
   .world-spot .turn-label{min-width:96px;padding:7px 11px 9px;gap:5px}
   .world-spot .turn-label strong{font-size:20px}
   .world-spot .turn-bar i{height:21px}
@@ -65,3 +65,7 @@ h1,p{margin:0}h1:focus{outline:0}
   .recess-world[data-layout=portrait] .world-actions .pill{font-size:21px;min-height:48px}
 }
 .world-spot[data-person=unused] .turn-label{max-width:none}
+.nearby-turns{position:fixed;z-index:3;transform:translateX(-50%);display:flex;gap:4px;border-radius:22px;padding:3px;background:#173d40ed;box-shadow:0 3px 9px #183b3d4d}
+.nearby-turns button{min-height:44px;padding:5px 11px;border:2px solid #f5e4a4;border-radius:20px;background:#fff9df;color:#193f43;font-size:clamp(15px,1.15vw,19px);font-weight:800;white-space:nowrap}
+.nearby-turns button:focus-visible{outline:3px solid #318ec5;outline-offset:1px}
+.recess-world[data-layout=portrait] .world-spot{width:18vw}

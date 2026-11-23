@@ -13,8 +13,8 @@ if room not in ("blocks","shelf"):raise ValueError("Choose blocks or shelf.")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sys.path.insert(0,str(OUT))
 from models import (box,ell,tube,pivot,make_person,pose,reach,transform,hand_point,
-                    blend_angles,ease,mix,lim,rad,curve)
-scene=bpy.context.scene; blocks=room=="blocks";fps=24;seconds=14
+                    blend_angles,ease,mix,lim,rad,curve,travel,gait,foot_angles)
+scene=bpy.context.scene; blocks=room=="blocks";fps=24;seconds=16
 scene.name="Maplewood School" if blocks else "Maplewood Library"
 scene.render.fps=fps;scene.frame_start=0;scene.frame_end=3*fps*seconds-1
 scene.render.resolution_x=1600;scene.render.resolution_y=900;scene.render.resolution_percentage=100
@@ -138,6 +138,9 @@ for parent,items in groups.items():
     bpy.context.view_layer.objects.active=items[0];bpy.ops.object.join()
     if parent:items[0].name=parent.name+" details"
 def place(p,x,y,z,yaw,**kwargs):pose(p,(x,y,z+.016),yaw,**kwargs)
+def ankle_pose(person, angles):
+    for joint,angle in zip(person['ankles'],angles):joint.rotation_euler.x=rad(angle)
+
 def victim_pose(t,x,y,hit):
     recoil=ease(hit,hit+.32,t);rest=ease(hit+.34,hit+.95,t)
     arms=blend_angles(((-2,-16,4),(2,-15,4)),((-47,-72,9),(-56,-48,13)),recoil)
@@ -148,8 +151,12 @@ def victim_pose(t,x,y,hit):
 def block_story(t,c):
     stack=ease(.65,2.85,t);leave=ease(3.23,5.1,t);fall=ease(9.66,10.79,t);scatter=ease(10.77,11.52,t)
     tx,ty=.04,.330
-    x=mix(-.45,-.19,ease(.2,2.18,t))-1.20*leave
-    place(builder,x,.33,.40*(1-ease(3.55,4.44,t)),50-49*leave,gaze=-9,pitch=5,arms=((-15,-35,5),(-42,-44,9)))
+    x=mix(-.45,-.19,ease(.2,2.18,t))-1.45*leave
+    pelvis,legs,ankles,swing=gait(2.13*leave,math.sin(math.pi*leave)**.45)
+    walking=ease(3.01,3.84,t)
+    arms=blend_angles(((-15,-35,5),(-42,-44,9)),((swing*.64,-17,5),(-swing*.64,-16,5)),walking)
+    place(builder,x,.33+1.58*leave,.40*(1-ease(3.55,4.44,t))+pelvis,50-180*walking+174*ease(4.60,5.56,t),gaze=-9+13*walking,pitch=5-4*walking,arms=arms,legs=legs)
+    ankle_pose(builder,ankles)
     for j,n in enumerate(tower):
         dx=.013*j + (-.018 if j%2 else .014)
         zz=(j+.5)*size
@@ -173,17 +180,24 @@ def block_story(t,c):
     pace=25*math.sin(ex*10)*(1-ease(8.0,8.65,t));tilt=2;gaze=1;yaw=75
     arms=None
     if c==0:
-        ex+=.63*ease(8.61,9.8,t)+.14*recovery
+        ex=travel(t,[(4.10,-3.10),(4.8,-2.91),(8.75,-.51),(9.67,.01),(10.11,.23),(10.65,.31)])
         gaze=24-14*recovery;tilt=8-4*recovery
         arms=((-34,-59,-7),(-33,-61,-6))
     elif c==1:
-        ey=.61;ex+=.29*contact-.15*recovery;tilt=-9*ease(8.80,9.14,t)+32*contact-16*recovery
+        ey=-.015;ex+=.21*contact-.15*recovery;tilt=-9*ease(8.80,9.14,t)+32*contact-16*recovery
         gaze=-18*ease(8.24,8.96,t)+19*contact
         arms=blend_angles(((-10,-18,5),(-8,-21,5)),((-72,-17,18),(-68,-14,10)),contact)
     else:
-        ey=.42;ex-=.15*approach;ex+=.17*contact-.10*recovery;tilt=3+17*contact-16*recovery
+        ey=.10;ex-=.15*approach;ex+=.17*contact-.10*recovery;tilt=3+17*contact-16*recovery
         arms=blend_angles(((-7,-16,5),(-6,-14,5)),((-62,-19,3),(-63,-16,4)),ease(8.4,9.35,t)*(1-recovery))
-    place(trigger,ex,ey,-.025*contact,yaw,pitch=tilt,gaze=gaze,stride=pace,arms=arms)
+    walk=ease(4.12,4.85,t)*(1-ease(9.92 if c==0 else 8.11,10.60 if c==0 else 8.68,t))
+    pelvis,legs,ankles,swing=gait(ex+3.1,walk)
+    if c==1:
+        flinch=ease(8.80,9.08,t)*(1-ease(9.72,10.39,t))
+        legs=blend_angles(legs,((-26,52),(15,27)),flinch)
+        pelvis-=.089*flinch
+    place(trigger,ex,ey,pelvis-.025*contact,yaw,pitch=tilt,gaze=gaze,stride=swing,legs=legs,arms=arms)
+    ankle_pose(trigger,ankles)
     book.scale=(1,)*3 if c==0 else (.00001,)*3
     if c==0:
         for i,s in enumerate((-1,1)):reach(trigger,i,transform(book)@Vector((s*.204,0,.015)),1)
@@ -193,7 +207,7 @@ def block_story(t,c):
         for i,s in enumerate((-1,1)):
             target=Vector((tx-.07+fall*.34,ty+s*.070,1.12+.03*s))
             reach(trigger,i,target,ease(8.40,9.43,t)*(1-recovery))
-    storm.scale=(1,)*3 if c==1 and t>=4.73 else (.00001,)*3
+    storm.scale=(1,)*3 if c==1 else (.00001,)*3
     light=ease(8.57,8.83,t)*(1-ease(9.08,9.33,t)) if c==1 else 0
     flash.scale=(max(.00001,light),)*3
 def shelf_story(t,c):
@@ -202,19 +216,24 @@ def shelf_story(t,c):
     release=ease(9.43,10.15,t);drop=ease(10.04,10.83,t);land=ease(10.85,11.49,t)
     wobble=math.sin((t-9.42)*12)*.036*(1-ease(9.42,10.43,t)) if t>=9.42 else 0
     unit.rotation_euler.y=wobble
-    parcel.location=(mix(1.30,.94,ease(1.14,2.63,t))+.21*release+.11*drop+.26*land,mix(-.30,.004,lift)-.07*drop-.23*land,
+    parcel.location=(mix(1.30,.94,ease(1.14,2.63,t))+.21*release+.11*drop+.26*land,mix(.38,.16,lift)-.15*drop-.23*land,
                      mix(1.52,2.013,ease(.36,1.62,t))-.050*ease(1.98,2.65,t)-.16*release-.25*drop-1.33*land)
     parcel.rotation_euler=(.09*drop,.11*math.sin((t-2.65)*7)*(1-ease(2.65,3.50,t)) if 2.65<=t<3.50 else .53*release+.36*drop+.55*land,0)
-    stool.location=(1.32,-.20,0) if t<4.75 else (2.46,1.05,0)
+    stool.location=(1.32,.61,0)
     stool.scale.z=1.46
-    place(builder,1.32+2.65*depart,-.21-.58*depart,.50*(1-ease(3.13,3.85,t)),-65+156*depart,gaze=-15+15*depart,pitch=-3,
-          stride=24*math.sin(depart*16)*math.sin(math.pi*depart))
+    pelvis,legs,ankles,swing=gait(2.11*depart,math.sin(math.pi*depart)**.45)
+    place(builder,1.32+1.44*depart,.55+1.15*depart,.50*(1-ease(3.13,3.85,t))+pelvis,
+          -65-142*ease(2.95,3.80,t)-101*ease(4.31,5.29,t),gaze=-15+15*depart,pitch=-3+4*depart,
+          stride=swing,legs=legs)
+    ankle_pose(builder,ankles)
     for i,s in enumerate((-1,1)):reach(builder,i,parcel.location+Vector((.096,s*.120,-.12)),1-ease(2.68,3.12,t))
     # Ben enters only after the box has been released.
     enter=ease(4.74,7.20,t);hit=10.66
-    victim_pose(t,mix(3.38,1.27,enter),-.16,hit)
+    victim_pose(t,mix(3.38,1.27,enter),-.31,hit)
     if t<hit:
-        place(victim,mix(3.38,1.27,enter),-.16,0,-67+26*enter,gaze=-15,turn=-4,stride=21*math.sin(enter*13)*math.sin(math.pi*enter))
+        pelvis,legs,ankles,swing=gait(2.15*enter,math.sin(math.pi*enter)**.45)
+        place(victim,mix(3.38,1.27,enter),-.72+.41*enter,pelvis,-78+37*enter,gaze=-15,turn=-4,stride=swing,legs=legs)
+        ankle_pose(victim,ankles)
     arrive=ease(4.62,8.16,t);hitwall=ease(8.78,9.52,t);after=ease(9.65,10.58,t)
     x=mix(-2.7,-1.26,arrive);y=-.082;z=0;pitch=2;gaze=-5;legs=None;arms=None
     if c==0:
@@ -224,41 +243,52 @@ def shelf_story(t,c):
         legs=blend_angles(((0,0),(0,0)),((-50,87),(-45,79)),hitwall)
         arms=blend_angles(((-7,-10,5),(-5,-16,6)),((-45,-18,0),(-52,-12,1)),hitwall)
     elif c==1:
-        yaw=79;x+=.41*hitwall-.13*after;z=-.24*hitwall-.23*after;pitch=63*hitwall-9*after;gaze=-18*hitwall
-        arms=blend_angles(((-6,-18,4),(-9,-20,5)),((-59,-11,9),(-63,-15,7)),hitwall)
-        legs=blend_angles(((0,0),(0,0)),((13,82),(-17,69)),hitwall)
+        x=travel(t,[(4.64,-2.86),(5.21,-2.72),(8.51,-1.69),(8.88,-1.47),(9.22,-1.25),(9.48,-1.12),(9.82,-1.08)])
+        u=t-8.85;y=-.165;yaw=79
+        z=curve(u,[(0,0),(.20,-.04),(.49,-.20),(.78,-.42),(1.15,-.47),(2.1,-.28),(3.12,-.07)])
+        pitch=curve(u,[(0,3),(.15,14),(.45,59),(.69,71),(.94,54),(1.8,31),(3.12,7)])
+        gaze=-22*ease(.12,.49,u)+20*ease(1.3,2.9,u)
+        arms=blend_angles(((-7,-20,8),(-13,-15,6)),((-76,-16,13),(-63,-13,8)),ease(.08,.48,u))
+        arms=blend_angles(arms,((-20,-30,5),(-9,-26,6)),ease(.94,2.78,u))
+        caught=foot_angles(-1.43-x,.64+z)
+        legs=blend_angles((caught,(35,52)),((-58,99),(13,104)),ease(.38,.82,u))
+        legs=blend_angles(legs,((-16,24),(8,14)),ease(1.18,3.08,u))
     else:
         yaw=87;y=.13;x-=.27*arrive;x+=.15*hitwall-.12*after;pitch=13*hitwall-11*after;gaze=-4+8*hitwall
         arms=blend_angles(((-4,-17,5),(-4,-17,5)),((-70,-14,3),(-69,-12,3)),ease(8.24,9.41,t)*(1-after))
-    place(trigger,x,y,z,yaw,pitch=pitch,gaze=gaze,stride=22*math.sin(arrive*15)*math.sin(math.pi*arrive),arms=arms,legs=legs)
+    walk=ease(4.62,5.31,t)*(1-ease(8.83 if c==1 else 7.62,9.20 if c==1 else 8.20,t))
+    pelvis,walking_legs,ankles,swing=gait(x+(2.86 if c==1 else 2.7),walk)
+    blend=ease(8.79,9.12,t) if c==1 else ease(8.17,9.0,t)
+    if legs is not None:walking_legs=blend_angles(walking_legs,legs,blend)
+    if c!=2:
+        ankles=[mix(a,-sum(l),blend) for a,l in zip(ankles,walking_legs)]
+    place(trigger,x,y,z+pelvis,yaw,pitch=pitch,gaze=gaze,stride=swing,arms=arms,legs=walking_legs)
+    ankle_pose(trigger,ankles)
+    if c==1:
+        reach(trigger,0,(-.934,.039,.95),ease(9.23,9.43,t)*(1-ease(9.70,10.30,t)))
     if c==2:
         for i,s in enumerate((-1,1)):reach(trigger,i,(-.944,.125+s*.11,1.03),ease(8.3,9.40,t)*(1-after))
 # One timeline for all three versions in each file.
 camdata=bpy.data.cameras.new("Story lens");camdata.lens=43
 cam=bpy.data.objects.new("Indoor camera",camdata);scene.collection.objects.link(cam);scene.camera=cam
-def compose(t):
-    if t<4.75:
-        target=Vector((-.04 if blocks else .65,.06,1.03 if blocks else 1.21));offset=Vector((-.25,-5.55,1.06))
-    elif t<10.60:
-        target=Vector((-.18 if blocks else -.06,0,.96 if blocks else 1.02));offset=Vector((1.75 if blocks else -.92,-6.06,1.35))
-    else:
-        target=Vector((.65 if blocks else .87,0,.96));offset=Vector((.28,-5.14,.78))
-    cam.location=target+offset;cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
+camdata.type='ORTHO';camdata.ortho_scale=6.15 if blocks else 7.8
+target=Vector((-.75 if blocks else .22,.45,1.02))
+cam.location=target+Vector((1.8 if blocks else -.25,-11,2.50))
+cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
 for n,loc,power in [('Window softbox',(-3,-4,6),750),('Ceiling bounce',(3,1,5),420)]:
     l=bpy.data.lights.new(n,'AREA');l.energy=power;l.shape='DISK';l.size=5
     ob=bpy.data.objects.new(n,l);scene.collection.objects.link(ob);ob.location=loc;ob.rotation_euler=(Vector((0,0,1))-ob.location).to_track_quat('-Z','Y').to_euler()
-tracked=[cam,*dynamic]
+tracked=[*dynamic]
 for person in people:
-    tracked.extend([person['root'],person['body'],person['head']])
+    tracked.extend([person['root'],person['body'],person['head'],*person['ankles']])
     for pair in person['arms']+person['legs']:tracked.extend(pair)
 bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
 for c,label in enumerate(('Careless','Accidental','Intentional')):
     start=c*fps*seconds
     for sec,beat in [(0,'Hazard'),(4.75,'Approach'),(8.10,'Contact'),(10.60,'Outcome')]:scene.timeline_markers.new(label+' | '+beat,frame=start+round(sec*fps))
     for frame in range(0,seconds*fps):
-        if frame%2 and frame not in (113,115,253,255,335):continue
         t=frame/fps
-        (block_story if blocks else shelf_story)(t,c);compose(t)
+        (block_story if blocks else shelf_story)(t,c)
         for ob in tracked:
             for prop in ('location','rotation_euler','scale'):ob.keyframe_insert(data_path=prop,frame=start+frame)
 scene.frame_set(0);bpy.context.preferences.filepaths.save_version=0

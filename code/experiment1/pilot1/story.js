@@ -2,47 +2,56 @@
 const OrchardStory = (() => {
   const conditions = ['careless','accidental','intentional'];
   const beats = [
-    {id:'pull', start:0, end:82, slides:[3,11,19], text:'Leo is dragging his wagon up the hill.'},
-    {id:'leave', start:82, end:104, slides:[4,12,20], text:'Leo leaves his wagon at the edge of the hill.'},
-    {id:'risk', start:104, end:171, slides:[5,13,21], text:'There is nothing to make sure the wagon does not roll.'},
-    {id:'approach', start:171, end:270, slides:[6,14,22], texts:[
+    {id:'pull',at:0, slides:[3,11,19], text:'Leo is dragging his wagon up the hill.'},
+    {id:'leave',at:3.75, slides:[4,12,20], text:'Leo leaves his wagon at the edge of the hill.'},
+    {id:'risk',at:5.9, slides:[5,13,21], text:'There is nothing to make sure the wagon does not roll.'},
+    {id:'approach',at:8.9, slides:[6,14,22], texts:[
       'Maya is walking while reading. She is not paying attention to her surroundings. Sam is standing at the bottom of the hill, looking at the clouds.',
       'Maya is walking. Sam is standing at the bottom of the hill, looking at the clouds.',
       'Maya is walking. Sam is standing at the bottom of the hill, looking at the clouds.']},
-    {id:'contact', start:270, end:310, slides:[7,15,23], texts:['Maya does not see the wagon and trips into it while she reads.',
+    {id:'contact',at:14.86, slides:[7,15,23], texts:['Maya does not see the wagon and trips into it while she reads.',
       'Oh no! Maya accidentally trips over a rock and pushes the wagon.','Maya sees the wagon and decides to push it down the hill.']},
-    {id:'roll', start:310, end:370, slides:[8,16,24], texts:['Oh no! The wagon is rolling down the hill!',
+    {id:'roll',at:16.67, slides:[8,16,24], texts:['Oh no! The wagon is rolling down the hill!',
       'Oh no! The wagon is rolling down the hill!','Maya watches the wagon roll down the hill.']},
-    {id:'impact', start:370, end:432, slides:[9,17,25], text:'Oh no! The wagon hit Sam! Sam falls and scrapes his knee.'}
+    {id:'impact',at:18.48, slides:[9,17,25], text:'Oh no! The wagon hit Sam! Sam falls and scrapes his knee.'}
   ];
   const cast=['Leo','Maya','Sam'];
   const contexts={
     wagon:{name:'Orchard Hill',cast,beats,out:'to-hill',back:'to-square'},
     blocks:{name:'Maplewood School',cast:['Nora','Eli','June'],out:'to-blocks',back:'from-blocks',beats:[
-      {id:'build',start:0,end:114,slides:[2,6,10],text:'Nora stacks her blocks very high. She doesn’t make the tower steady.'},
-      {id:'approach',start:114,end:194,slides:[3,7,11],texts:['Eli is walking while reading.','Eli comes over to watch Nora stack blocks.','Eli comes over to watch Nora stack blocks.']},
-      {id:'contact',start:194,end:255,slides:[4,8,12],texts:['Eli doesn’t see the tower and his bag bumps into it.','Eli hears thunder and he is startled. He bumps into the tower.','Eli intentionally pushes the blocks towards June.']},
-      {id:'outcome',perCondition:true,start:255,end:336,slides:[null,null,null],text:'The blocks hit June. Her shoulder hurts.'}]},
+      {id:'build',at:0,slides:[2,6,10],text:'Nora stacks her blocks very high. She doesn’t make the tower steady.'},
+      {id:'approach',at:4.4,slides:[3,7,11],texts:['Eli is walking while reading.','Eli comes over to watch Nora stack blocks.','Eli comes over to watch Nora stack blocks.']},
+      {id:'contact',at:8.45,slides:[4,8,12],texts:['Eli doesn’t see the tower and his bag bumps into it.','Eli hears thunder and he is startled. He bumps into the tower.','Eli intentionally pushes the blocks towards June.']},
+      {id:'outcome',at:10.77,slides:[null,null,null],text:'The blocks hit June. Her shoulder hurts.'}]},
     shelf:{name:'Maplewood Library',cast:['Ravi','Tess','Ben'],out:'to-shelf',back:'from-shelf',beats:[
-      {id:'place',start:0,end:114,slides:[2,7,12],text:'Ravi is placing a box at the top of the shelf.'},
-      {id:'approach',start:114,end:194,slides:[3,8,13],texts:['Ben comes in to look at the shelf. Tess sees the box on the edge and does not think it will fall.','Ben is looking at the shelf. Tess walks in.','Ben is looking at the shelf. Tess walks in.']},
-      {id:'contact',start:194,end:255,slides:[4,9,14],texts:['Tess bends down to tie her shoes. Oh no! The box is falling!','Oh no! Tess tripped and fell!','Tess intentionally pushes the shelf to cause the box to fall over.']},
-      {id:'outcome',perCondition:true,start:255,end:336,slides:[5,10,15],text:'Oh no! The box fell on Ben!'}]}
+      {id:'place',at:0,slides:[2,7,12],text:'Ravi is placing a box at the top of the shelf.'},
+      {id:'approach',at:4.43,slides:[3,8,13],texts:['Ben comes in to look at the shelf. Tess sees the box on the edge and does not think it will fall.','Ben is looking at the shelf. Tess walks in.','Ben is looking at the shelf. Tess walks in.']},
+      {id:'contact',at:8.65,slides:[4,9,14],texts:['Tess bends down to tie her shoes. Oh no! The box is falling!','Oh no! Tess tripped and fell!','Tess intentionally pushes the shelf to cause the box to fall over.']},
+      {id:'outcome',at:10.86,slides:[5,10,15],text:'Oh no! The box fell on Ben!'}]}
   };
-  const prefix=(ctx,asset)=>ctx==='wagon'?asset:ctx+'-'+asset;
-  function clip(ctx,b,c){return prefix(ctx,b.texts||b.perCondition?b.id+'-'+c:b.id);}
+  // Captions follow one uninterrupted take. Fractional seconds are on the
+  // film clock so seeking, replaying or rotating the tablet keeps them aligned.
+  const lengths={wagon:24,blocks:16,shelf:16};
+  const storyFile=(id,c)=>id+'-story-'+c;
+  const greetingFile=(id,name,c)=>id+'-hello-'+name.toLowerCase()+'-'+c;
+  function captions(id,condition){
+    const i=conditions.indexOf(condition);
+    return contexts[id].beats.map(b=>({at:b.at,text:b.text||b.texts[i],slide:b.slides[i]}));
+  }
   function makePlan(ids,shuffle){
     if(new Set(ids).size!==ids.length||!ids.length||ids.length%3!==0)throw Error('Choose distinct contexts in groups of three.');
     const assigned=shuffle(ids.map((_,i)=>conditions[i%3]));
     return shuffle(ids.map((id,i)=>({context:id,condition:assigned[i]})));
   }
   function visit(id,condition){
-    const ctx=contexts[id],i=conditions.indexOf(condition),names=ctx.cast;
+    const ctx=contexts[id],i=conditions.indexOf(condition);
     if(!ctx||i<0)throw Error('Unknown visit');
+    const names=ctx.cast,cues=captions(id,condition);
     const seq=[
-      {id:'travel',file:ctx.out,text:'Let’s visit '+ctx.name+'.',button:'Meet '+names[0],movie:true},
-      ...names.map((name,j)=>({id:'meet-'+name.toLowerCase(),text:'This is '+name+'.',button:j===2?'Watch first clip':'Meet '+names[j+1]})),
-      ...ctx.beats.map((b,j)=>({id:b.id,text:b.text||b.texts[i],slide:b.slides[i],movie:true,file:clip(id,b,condition),button:j===ctx.beats.length-1?'Back to Recess Square':'Watch next clip'})),
+      {id:'travel',file:ctx.out,text:'Let’s visit '+ctx.name+(id==='wagon'?' in Orchard Park':'')+'.',button:'Meet '+names[0],movie:true},
+      ...names.map((name,j)=>({id:'meet-'+name.toLowerCase(),file:greetingFile(id,name,condition),
+        text:'“Hi, I’m '+name+'!” Say hi to '+name+'!',button:j===2?'Watch the story':'Meet '+names[j+1],movie:true})),
+      {id:'story',file:storyFile(id,condition),text:cues[0].text,cues,movie:true,button:'Back to Recess Square'},
       {id:'return',file:ctx.back,text:'Let’s go back to Recess Square.',button:'See the recess bars',movie:true},
       {id:'bars'},{id:'decision'},{id:'recall'}
     ];
@@ -52,6 +61,6 @@ const OrchardStory = (() => {
     return [{id:'town',key:'town',text:'Welcome to Maplewood! This is Recess Square, where everyone comes to play.',button:'Start exploring'},
       ...plan.flatMap((p,i)=>visit(p.context,p.condition).map(s=>({...s,position:i+1}))),{id:'end',key:'end'}];
   }
-  return {conditions,beats,cast,contexts,clip,makePlan,visit,itinerary};
+  return {conditions,beats,cast,contexts,lengths,storyFile,greetingFile,captions,makePlan,visit,itinerary};
 })();
 if(typeof module!=='undefined')module.exports=OrchardStory;

@@ -55,99 +55,25 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
   });
   const mixer=new T.AnimationMixer(model.scene);
   const actions=model.animations.map(clip=>{const a=mixer.clipAction(clip);a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;a.play();return a;});
-  const filmCam=model.cameras[0],cam=new T.PerspectiveCamera(32,16/9,.05,190);
+  const cam=new T.PerspectiveCamera(32,16/9,.05,190);
   const names=['Leo','Maya','Sam'],cast=names.map(node),wagon=node('Red wagon'),stone=node('Loose stone');
   const sceneProps=[...cast,wagon,stone],conditions=['careless','accidental','intentional'];
   const aspect=()=>innerWidth/innerHeight;
   const ease=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
-  const ground=x=>.18+3.45*(1-ease(-3.65,4.5,x));
   function keyLight(x){sun.target.position.set(x,1,0);sun.position.set(x-4.6,11.2,7.5);}
   function size(){renderer.setSize(innerWidth,innerHeight);cam.aspect=aspect();cam.updateProjectionMatrix();}
-  function frame(pos,aim,fov,include=[]){
+  function frame(pos,aim,fov){
     cam.position.copy(pos);cam.lookAt(aim);cam.aspect=aspect();cam.fov=fov;cam.updateProjectionMatrix();
-    if(include.length){
-      cam.projectionMatrix.elements[9]=-.14;
-      for(let i=0;i<38;i++){
-        cam.updateMatrixWorld();
-        if(include.every(p=>{const q=p.clone().project(cam);return Math.abs(q.x)<.87&&q.y>-.46&&q.y<.9;}))break;
-        cam.translateZ(.22);
-      }
-    }
     renderer.render(scene,cam);
   }
   function timeAt(c,t){
     for(const a of actions)a.paused=false;
-    mixer.setTime(conditions.indexOf(c)*18+Math.min(18-1/24,Math.max(0,t)));
+    mixer.setTime(conditions.indexOf(c)*24+Math.min(24-1/24,Math.max(0,t)));
     model.scene.updateMatrixWorld(true);
   }
-  const world=o=>o.getWorldPosition(new T.Vector3());
-  window.drawPose=(c,t)=>{
-    timeAt(c,t);
-    const wx=world(wagon).x,aspectRatio=aspect();
-    keyLight(t<12.92?-3:wx);
-    filmCam.updateWorldMatrix(true,false);
-    if(aspectRatio<1){
-      const eye=V(0,0,0),aim=V(0,0,0);
-      let x,y,offset,fov;
-      if(t<3.75){x=wx-.76;y=ground(wx)+.73;offset=V(2.5,1.50,7.4);fov=45;}
-      else if(t<5.88){x=-3.46;y=ground(-3)+.54;offset=V(.7,1.40,7.35);fov=42;}
-      else if(t<7.12){x=.20;y=2.01;offset=V(10.9,5.9,7.7);fov=48;}
-      else if(t<8.35){x=5.7;y=1.00;offset=V(1.35,.93,4.4);fov=37;}
-      else if(t<12.92){x=T.MathUtils.lerp((world(cast[1]).x+wx)/2,-3.68,ease(9.8,11.4,t));y=ground(-3.7)+.62;offset=V(2.24,1.20,7.4);fov=41;}
-      else if(t<15.05){x=T.MathUtils.lerp(-3.63,wx+.56,ease(12.95,14.2,t));y=ground(x)+.52;offset=V(2.75,1.8,7.4);fov=43;}
-      else{x=5.24;y=.86;offset=V(1.34,1.05,6.85);fov=39;}
-      aim.set(x,y,0);eye.copy(aim).add(offset);
-      const include=[];
-      if(t<7.12||t>=8.35){
-        include.push(V(wx-.90,ground(wx)+.55,.50),V(wx+.90,ground(wx)+.55,.50));
-      }
-      if(t>=5.88&&t<8.35||t>=15.05){
-        const p=world(cast[2]);include.push(V(p.x+.30,ground(p.x)+.05,.12),V(p.x,ground(p.x)+1.60,0));
-      }
-      if(t<4.35||t>=8.35&&t<12.92){
-        const p=world(t<4.35?cast[0]:cast[1]);include.push(p.clone().add(V(0,1.58,0)),p.clone().add(V(0,.12,.10)));
-      }
-      frame(eye,aim,fov,include);return;
-    }
-    cam.position.copy(world(filmCam));filmCam.getWorldQuaternion(cam.quaternion);
-    cam.aspect=aspectRatio;cam.fov=filmCam.fov*(aspectRatio<1.5?1.14:1);
-    // Leave ground in the lower safe area for the read-aloud footer.
-    cam.translateY(-.18);cam.updateProjectionMatrix();renderer.render(scene,cam);
-  };
-  const book=node("Maya's open book"),mark=node("Sam's scraped knee");
-  function withNeutralCast(name,draw){
-    timeAt('intentional',10);
-    const saved=[],all=[...sceneProps,book,mark];
-    const actor=node(name);
-    actor.traverse(o=>{if(o!==actor&&!o.isMesh)all.push(o);});
-    for(const o of new Set(all))saved.push([o,o.position.clone(),o.quaternion.clone(),o.visible]);
-    for(const prop of sceneProps)prop.visible=prop===actor;
-    book.visible=mark.visible=false;
-    actor.position.set(-5.45,ground(-5.45)+.028,0);
-    actor.rotation.set(0,{Leo:-.24,Maya:.13,Sam:-.13}[name],0);
-    for(const [o] of saved){
-      const n=o.userData.name||o.name;
-      if(/ (hip|knee|shoulder|elbow|torso|head)( |$)/.test(n)&&o!==actor){
-        o.rotation.set(0,0,0);
-        if(n.includes('elbow'))o.rotation.x=-.25;
-        if(n.includes('shoulder'))o.rotation.z=n.endsWith('-1')?-.09:.09;
-      }
-    }
-    try{draw(actor);}finally{for(const [o,p,q,vis] of saved){o.position.copy(p);o.quaternion.copy(q);o.visible=vis;}model.scene.updateMatrixWorld(true);}
-  }
-  window.drawMeet=name=>withNeutralCast(name,actor=>{
-    const p=actor.position,portrait=aspect()<1;
-    keyLight(p.x);frame(p.clone().add(V(.68,1.10,4.10)),p.clone().add(V(0,portrait?.65:.72,0)),portrait?36:34);
-  });
-  window.castPortrait=name=>{
-    let jpg;
-    withNeutralCast(name,actor=>{
-      const p=actor.position;keyLight(p.x);renderer.setSize(450,450,false);
-      cam.aspect=1;cam.fov=25;cam.position.copy(p).add(V(.48,1.56,2.35));cam.lookAt(p.clone().add(V(0,1.32,0)));cam.updateProjectionMatrix();
-      renderer.render(scene,cam);jpg=renderer.domElement.toDataURL('image/jpeg',.95);
-    });
-    size();return jpg;
-  };
+  const ensemble=Ensemble.create('wagon',renderer,scene);
+  window.drawPose=(c,t)=>{timeAt(c,t);keyLight(-1.1);ensemble.draw();};
+  window.drawGreeting=(name,t,c)=>{timeAt(c,0);keyLight(-1.1);return ensemble.greet(node(name),name,t);};
   // A continuous camera path passes the school and follows the grass trail to the crest.
   const path=new T.CatmullRomCurve3([V(19.4,4.9,13.6),V(14.0,5.4,12.4),V(7.2,4.45,9.75),V(.7,5.35,9.15),V(-3.9,5.8,7.95)]);
   const sight=new T.CatmullRomCurve3([V(15.95,1.35,-1.85),V(11.3,1.30,-1.0),V(5.2,1.52,-.5),V(-1.0,3.45,-.25),V(-3.75,4.07,0)]);
@@ -188,6 +114,6 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
   select.onchange=()=>{t=0;start=performance.now();show();};
   button.onclick=()=>{playing=!playing;start=performance.now()-t*1000;button.textContent=playing?'Pause':'Play';};
   range.oninput=()=>{playing=false;button.textContent='Play';t=Number(range.value);show();};
-  renderer.setAnimationLoop(now=>{if(playing){t=(now-start)/1000%18;show();}});
+  renderer.setAnimationLoop(now=>{if(playing){t=(now-start)/1000%24;show();}});
 })();
 window.sceneReady?.catch(err=>{document.querySelector('nav').textContent=err.message;});

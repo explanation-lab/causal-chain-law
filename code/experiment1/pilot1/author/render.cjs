@@ -1,24 +1,24 @@
-// Render each distinct story beat once per framing; the two audiences share these files.
+// Both the participant and reviewer use these uninterrupted films and silent greetings.
 const {chromium}=require('playwright');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const os=require('node:os');
-const {spawn,spawnSync}=require('node:child_process');
+const {spawn}=require('node:child_process');
 const {once}=require('node:events');
-const {contexts,conditions,clip}=require('../story.js');
+const {contexts,conditions,lengths,storyFile,greetingFile}=require('../story.js');
 const set=process.argv.find(s=>s.startsWith('--set='))?.slice(6)||'wagon';
 if(!contexts[set])throw Error('Unknown set '+set);
-const {beats,cast}=contexts[set];
+const {cast}=contexts[set];
 const fps=24,media=path.resolve(__dirname,'../media');
 const sizes={wide:[1600,900],tablet:[1200,900],portrait:[900,1200]};
 const samples=process.argv.includes('--samples');
+const greetingsOnly=process.argv.includes('--greetings-only');
 const only=process.argv.find(s=>s.startsWith('--layout='))?.slice(9);
 const binary=process.env.FFMPEG_PATH||'ffmpeg';
 async function capture(page,task){
   const jpg=await page.evaluate(task=>{
-    if(task.kind==='portrait')return castPortrait(task.name);
-    if(task.kind==='meet')drawMeet(task.name);
-    else if(task.kind==='town')drawTown(task.id,task.frame/24);
+    if(task.kind==='greeting')return drawGreeting(task.name,task.frame/24,task.condition).toDataURL('image/jpeg',.92);
+    if(task.kind==='town')drawTown(task.id,task.frame/24);
     else drawPose(task.condition,task.frame/24);
     return document.querySelector('canvas').toDataURL('image/jpeg',.92);
   },task);
@@ -37,7 +37,7 @@ async function movie(page,dir,id,base,start,end){
       const bytes=await capture(page,{...base,frame});
       if(!ff.stdin.write(bytes))await once(ff.stdin,'drain');
       if(frame===start)await fs.writeFile(path.join(dir,id+'.jpg'),bytes);
-      if(id==='pull'&&frame===54&&path.basename(dir)==='wide')await fs.writeFile(path.join(media,'hill.jpg'),bytes);
+      if(id==='wagon-story-accidental'&&frame===77&&path.basename(dir)==='wide')await fs.writeFile(path.join(media,'hill.jpg'),bytes);
     }
     ff.stdin.end();
     const [status]=await close;if(status)throw Error('FFmpeg exit '+status);
@@ -57,32 +57,23 @@ async function main(){
     for(const [layout,[w,h]] of Object.entries(sizes)){
       if(only&&only!==layout)continue;
       await page.setViewportSize({width:samples?Math.round(w*.65):w,height:samples?Math.round(h*.65):h});
-      await page.goto(url.href);
-      try{await page.waitForFunction(()=>window.sceneReady instanceof Promise,null,{timeout:9000});}
-      catch{await page.reload();await page.waitForFunction(()=>window.sceneReady instanceof Promise);}
-      await page.evaluate(()=>window.sceneReady);
+      for(let attempt=1;attempt<=3;attempt++){
+        await page.goto(url.href);
+        try{
+          await page.waitForFunction(()=>window.sceneReady instanceof Promise,null,{timeout:9000});
+          await page.evaluate(()=>window.sceneReady);break;
+        }catch(err){if(attempt===3)throw err;}
+      }
       const dir=path.join(output,layout);await fs.mkdir(dir,{recursive:true});
-      if(set==='wagon')await fs.writeFile(path.join(dir,'town.jpg'),await capture(page,{kind:'town',id:'town',frame:0}));
-      for(const name of cast){
-        await fs.writeFile(path.join(dir,'meet-'+name.toLowerCase()+'.jpg'),await capture(page,{kind:'meet',name}));
-        if(layout==='wide'&&!samples)await fs.writeFile(path.join(media,name.toLowerCase()+'.jpg'),await capture(page,{kind:'portrait',name}));
+      if(process.argv.includes('--town')&&set==='wagon'){
+        await fs.writeFile(path.join(dir,'town.jpg'),await capture(page,{kind:'town',id:'town',frame:0}));
+        for(const id of ['to-hill','to-square','to-blocks','from-blocks','to-shelf','from-shelf'])await movie(page,dir,id,{kind:'town',id},0,fps*4);
       }
-      for(const id of set==='wagon'?['to-hill','to-square','to-blocks','from-blocks','to-shelf','from-shelf']:[])await movie(page,dir,id,{kind:'town',id},0,fps*4);
-      for(const b of beats){
-        for(const c of (b.texts||b.perCondition)?conditions:['careless']){
-          const id=clip(set,b,c);
-          await movie(page,dir,id,{kind:'story',condition:c},b.start,b.end);
-        }
-      }
-      if(layout==='wide'&&!samples&&set==='wagon'){
-        for(const c of conditions){
-          const list=beats.map(b=>"file '"+(b.texts?b.id+'-'+c:b.id)+".mp4'").join('\n');
-          const manifest=path.join(dir,c+'.concat');await fs.writeFile(manifest,list);
-          try{
-            const result=spawnSync(binary,['-loglevel','error','-y','-f','concat','-safe','0','-i',manifest,'-c','copy','-movflags','+faststart',path.join(media,c+'.mp4')],{stdio:'inherit'});
-            if(result.status!==0)throw Error('Cannot assemble '+c);
-          }finally{await fs.unlink(manifest);}
-        }
+      for(const condition of conditions){
+        const filename=storyFile(set,condition);
+        if(!greetingsOnly)await movie(page,dir,filename,{kind:'story',condition},0,lengths[set]*fps);
+        if(!greetingsOnly&&layout==='wide'&&!samples&&set==='wagon')await fs.copyFile(path.join(dir,filename+'.mp4'),path.join(media,condition+'.mp4'));
+        for(const name of cast)await movie(page,dir,greetingFile(set,name,condition),{kind:'greeting',name,condition},0,84);
       }
       console.log('Finished',layout);
     }

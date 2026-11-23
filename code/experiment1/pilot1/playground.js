@@ -5,7 +5,7 @@ const Playground3D = (() => {
   const casts = new Map();
   const loads = new Map();
   const packages = new Map();
-  let renderer, scene, camera, ground, box, pieces, sun;
+  let renderer, scene, camera, ground, box, pieces, sun, deck;
   let current = null;
 
   function register(context, data) { packages.set(context, data); }
@@ -38,7 +38,7 @@ const Playground3D = (() => {
               m.envMapIntensity = .75;
             }
             const label = o.userData.name || o.name;
-            if (!o.isMesh && / (hip|knee|shoulder|elbow|torso|head)( |$)/.test(label)) {
+            if (!o.isMesh && / (hip|knee|ankle|shoulder|elbow|torso|head)( |$)/.test(label)) {
               o.rotation.set(0, 0, 0);
               if (label.includes('elbow')) o.rotation.x = -.22;
               if (label.includes('shoulder')) o.rotation.z = label.endsWith('-1') ? -.075 : .075;
@@ -102,6 +102,40 @@ const Playground3D = (() => {
     return chest;
   }
 
+  // One low slide deck holds both source children. Its width follows their
+  // spacing when the viewport changes. The two recipients stay on the lawn.
+  function slideDeck(){
+    const T=THREE,group=new T.Group(),fixed=new T.Group(),middle=new T.Group(),left=new T.Group();
+    const teal=0x408e93,honey=0xe2b260,wood=0xc18e55;
+    function timber(parent,x,y,z,w,h,d,color){
+      const part=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,roughness:.70}));
+      part.position.set(x,y,z);part.castShadow=part.receiveShadow=true;parent.add(part);
+    }
+    timber(middle,0,.685,0,1,.11,1.12,wood);
+    for(const z of [-.45,-.15,.15,.45])timber(middle,0,.738,z,1,.025,.27,0xedc88f);
+    timber(middle,0,1.22,-.51,1,.055,.065,teal);
+    for(const side of [left,fixed]){
+      for(const z of [-.45,.45])timber(side,0,.34,z,.09,.68,.09,teal);
+      timber(side,0,.96,-.5,.08,.52,.08,teal);
+    }
+    for(let j=0;j<3;j++)timber(left,-.21*(3-j),.08+.105*j,0,.24,.16+.21*j,.74,honey);
+    const track=new T.CatmullRomCurve3([[0,.74,0],[.22,.73,0],[.48,.55,0],[.87,.18,0],[1.14,.11,0]].map(p=>new T.Vector3(...p)));
+    const points=track.getPoints(18),verts=[],indices=[];
+    for(const [i,p] of points.entries()){
+      for(const dz of [-.32,.32])verts.push(p.x,p.y,p.z+dz);
+      if(i){const n=i*2;indices.push(n-2,n-1,n,n,n-1,n+1);}
+    }
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
+    const chute=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x58aab1,side:T.DoubleSide}));fixed.add(chute);
+    for(const dz of [-.32,.32]){
+      const edge=new T.CatmullRomCurve3(points.map(p=>p.clone().add(new T.Vector3(0,.045,dz))));
+      fixed.add(new T.Mesh(new T.TubeGeometry(edge,18,.037,7,false),new T.MeshStandardMaterial({color:0x9ed7d2})));
+    }
+    group.add(middle,left,fixed);
+    return {group,place(a,b){const width=b.x-a.x+.78;group.position.set((a.x+b.x)/2,0,a.z);
+      middle.scale.x=width;left.position.x=-width/2;fixed.position.x=width/2;}};
+  }
+
   function init() {
     if (renderer) return;
     const T = THREE;
@@ -131,15 +165,15 @@ const Playground3D = (() => {
     ground=new T.Mesh(new T.PlaneGeometry(160,160), new T.ShadowMaterial({opacity:.20,depthWrite:false}));
     ground.rotation.x=-Math.PI/2;
     ground.receiveShadow=true;
-    box=makeBox();
-    scene.add(sun,sun.target,rim,ground,box);
+    box=makeBox();deck=slideDeck();
+    scene.add(sun,sun.target,rim,ground,box,deck.group);
   }
 
   function layout(width,height) {
     const ratio=width/height;
-    if (ratio<.97) return {name:'portrait',height:7.5,feet:[[.255,.458],[.745,.458],[.255,.815],[.745,.815]]};
-    return {name:ratio<1.55?'tablet':'wide',height:ratio<1.55?4.75:4.25,
-      feet:[[.145,.778],[.365,.778],[.636,.778],[.855,.778]]};
+    if(ratio<.97)return {name:'portrait',height:7.8,feet:[[.38,.477],[.62,.477],[.385,.783],[.615,.783]]};
+    return {name:ratio<1.55?'tablet':'wide',height:5.95,
+      feet:[[.394,.508],[.606,.508],[.425,.815],[.575,.815]]};
   }
 
   function mount(host, context, cast, orders) {
@@ -151,6 +185,7 @@ const Playground3D = (() => {
     const fallback=host.querySelector('.world-plate');
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     const plane = new THREE.Plane(new THREE.Vector3(0,1,0),0);
+    const platformPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-.75);
     function resize() {
       if (!active || !host.isConnected) return;
       const w=host.clientWidth,h=host.clientHeight;
@@ -188,12 +223,12 @@ const Playground3D = (() => {
         const ray=new THREE.Raycaster();
         ray.setFromCamera({x:x*2-1,y:1-y*2},camera);
         const position=new THREE.Vector3();
-        ray.ray.intersectPlane(plane,position);
+        ray.ray.intersectPlane(i<2?platformPlane:plane,position);
         const object=boxSlot?box:models.get(name).group;
         object.position.copy(position);
         object.rotation.y=boxSlot?-.19:(.5-x)*.34;
       });
-      if(models)renderer.render(scene,camera);
+      if(models){deck.place(models.get(slots[0]).group.position,models.get(slots[1]).group.position);renderer.render(scene,camera);}
     }
     function idle(time) {
       if(!active||!models)return;
