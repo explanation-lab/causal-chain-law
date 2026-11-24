@@ -65,7 +65,7 @@ const OrchardStory = (() => {
   function itinerary(plan){
     return [{id:'town',key:'town',file:'square-arrive',movie:true,text:'Welcome to Maplewood! First, let’s meet some kids at the playground. We’ll see how the slides work. Then we’ll visit some other places in town.',button:'Meet the kids'},
       ...['playground-kids','ride','instead-demo','empty-demo','your-turn','give-try','miss-try','keep-demo','keep-try'].map(id=>({id,key:id,practice:true})),
-      {id:'explore',key:'explore',file:'square-explore',movie:true,text:'Thanks! Let’s go meet some more kids.',button:'Explore the town'},
+      {id:'explore',key:'explore',file:'square-explore',movie:true,text:'Thanks! Let’s go meet some more kids.',autoAdvance:true},
       ...plan.flatMap((p,i)=>visit(p.context,p.condition).map(s=>({...s,position:i+1,lastVisit:i===plan.length-1}))),{id:'end',key:'end'}];
   }
   return {conditions,beats,cast,contexts,lengths,storyFile,greetingFile,journeyFile,captions,makePlan,visit,itinerary};

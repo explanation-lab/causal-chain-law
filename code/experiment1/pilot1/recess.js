@@ -1,18 +1,18 @@
 const RecessSquare=(()=>{
   const capacities=4,practice=['Jo','Kit','Pip'];
   const resetLine='Let’s try again. Everyone has four turns.';
-  const signReminder='When you’re all done choosing, tap the town sign.';
-  const question='Are you all done choosing?',allDecided='All the turns are decided.';
+  const signReminder='When you’re all done choosing turns, tap the town sign.';
+  const question='Are you all done?',allDecided='All the turns are decided.';
   const lessons={
     'playground-kids':['This is Jo. Say hi to Jo!','This is Kit. Say hi to Kit!','This is Pip. Say hi to Pip!'],
-    ride:['Jo and Kit each get four turns.','See these green lights? Each green light is one turn down the slide.','Kit has four turns, too.','Look! It’s Jo’s turn.','Jo used one turn.','See? Jo has three turns left.','Pip has four turns, too.'],
-    'instead-demo':['Watch me give one of Jo’s turns to Pip.','First I tap Jo.','Then I tap Pip.','Pip goes down Jo’s slide.','Jo missed that turn. I gave Jo’s turn to Pip.','See? Pip got an extra turn.'],
+    ride:['Jo and Kit each get four turns.','Each green dot is one turn down the slide.','Kit has four turns, too.','Look! It’s Jo’s turn.','Jo used one turn.','See? Jo has three turns left.','Pip has four turns, too.'],
+    'instead-demo':['Watch me give one of Jo’s turns to Pip.','First I tap Jo.','Then I tap Pip.','Pip goes down Jo’s slide.','Jo missed that turn. I gave Jo’s turn to Pip.','See? Pip got one extra turn.'],
     'empty-demo':[resetLine,'Watch me have Jo miss one turn.','First I tap Jo.','Then I tap Jo’s footprints.','Jo waits beside the slide.','Jo missed one turn. Nobody else got that turn.'],
     'your-turn':['Now it’s your turn.'],
     'give-try':[resetLine,'Give one of Kit’s turns to Pip.'],
     'miss-try':[resetLine,'Have Jo miss one turn so nobody goes down.'],
-    'keep-demo':[resetLine,'You can leave everyone’s turns the way they are.',signReminder,question,'To go back to the slides, I tap “Keep choosing.”','Here are the slides again. I’ll tap the town sign.',question,'To go on to the town, I tap “Finish.”','Now we’re back in the town square.'],
-    'keep-try':[resetLine,'Let’s leave the turns just like this. Now you try. Tap the town sign.',question]
+    'keep-demo':[resetLine,signReminder,question,'I want to choose some more, so I tap thumbs-down.'],
+    'keep-try':['Now you try. Let’s leave everyone’s turns just like this. Tap the town sign.',question,'If you’re all done, tap thumbs-up. If you want to keep choosing, tap thumbs-down.']
   };
   const ids=Object.keys(lessons);
   const challenges={'give-try':['Kit','other','instead-demo'],'miss-try':['Jo','empty','empty-demo'],'keep-try':[null,'sign','keep-demo']};
@@ -50,7 +50,7 @@ const RecessSquare=(()=>{
     let moves=isTest?[...(saved?.moves||[])]:[],events=isTest?[...(saved?.events||[])]:[];
     let selected=isTest?saved?.selected||null:null,pending=isTest?saved?.pending||null:null;
     let confirmation=isTest?saved?.confirmation||null:null,asking=isTest&&!!saved?.asking;
-    let joUsed=0,townMovie=null;
+    let joUsed=0;
     let yard,pointer,pose=null,greeting=null,cue=null,accept=false,stopped=false,beat=0;
     let pausedAt=null,pausedTotal=0,timer=0,frame=0,deadline=0,afterTimer=null;
     const now=()=>(pausedAt??performance.now())-pausedTotal;
@@ -95,7 +95,7 @@ const RecessSquare=(()=>{
       yard?.update({counts,selected,cue,pickable,canAct:accept&&!!selected,coachFirstTap:accept&&challenge&&step.id!=='keep-try',animation:pose,greeting});
     }
     function screen(phase,text){
-      sign.hidden=true;sign.onclick=null;actions.replaceChildren();tools.replaceChildren();navigation.replaceChildren();
+      sign.hidden=true;sign.onclick=null;host.querySelector('.thumb-caption')?.remove();actions.replaceChildren();tools.replaceChildren();navigation.replaceChildren();
       host.dataset.phase=phase;heading.textContent=text;accept=false;state();
     }
     const next=fn=>button(actions,'Continue','continue',fn);
@@ -115,7 +115,7 @@ const RecessSquare=(()=>{
       else if(!selected){cue=challenge[0];aim=person(cue);}
       else if(challenge[1]==='other'){cue=guest;aim=person(guest);}
       else{cue='spot-'+selected;aim=footprints(selected);}
-      heading.textContent=message||(selected?coachLines[step.id].hint:step.id==='keep-try'?lines[1]:'Tap '+challenge[0]+'.');
+      heading.textContent=message||(selected?coachLines[step.id].hint:step.id==='keep-try'?lines[0]:'Tap '+challenge[0]+'.');
       state();pointer.point(aim,animate);
     }
     function choose(name){
@@ -126,7 +126,7 @@ const RecessSquare=(()=>{
     function free(){
       stopClock();pointer.hide();cue=null;
       const spent=donors.every(n=>!left(n));
-      const text=isTest?(selected?ask(selected,guest):(spent?allDecided:decisionLine(cast))+' '+signReminder):lines[1];
+      const text=isTest?(selected?ask(selected,guest):(spent?allDecided:decisionLine(cast))+' '+signReminder):(step.id==='keep-try'?lines[0]:lines[1]);
       screen(selected?'selected':'ready',text);accept=true;state();
       if(isTest||step.id==='keep-try')showSign(openSign);
       if(challenge){
@@ -136,17 +136,22 @@ const RecessSquare=(()=>{
     }
     function signChoices(back,go){
       const pair=document.createElement('div');pair.className='sign-choices';actions.append(pair);
-      for(const [text,id,pic,fn] of [['Keep choosing','back','equipment',back],['Finish','finish','town-sign',go]]){
-        const b=button(pair,text,id,fn);b.disabled=true;
-        const img=new Image();img.src='media/playground/rides/'+pic+'.png';img.alt='';b.prepend(img);
+      for(const [id,label,fn] of [['back','Thumbs-down. Keep choosing.',back],['finish','Thumbs-up. All done.',go]]){
+        const b=button(pair,'',id,fn);b.disabled=true;b.setAttribute('aria-label',label);
+        b.append(makeThumbPicture(id==='finish'));
       }
       return [...pair.children];
+    }
+    function thumbCaption(text){
+      const caption=document.createElement('p');caption.className='thumb-caption';caption.textContent=text;
+      actions.before(caption);
     }
     function openSign(){
       if(!isTest&&step.id!=='keep-try')return;
       stopClock();pointer.hide();cue=null;
       if(!asking){asking=true;record('open_town_sign');persist();}
       screen('sign-confirm',question);
+      if(!isTest)thumbCaption(lines[2]);
       const buttons=signChoices(()=>{
         asking=false;record('keep_choosing');persist();free();
       },()=>{
@@ -159,9 +164,7 @@ const RecessSquare=(()=>{
         persist();finish(confirmation);
       });
       // The sign is away from both actions; a second tap requires a fresh press.
-      later(()=>{for(const b of buttons)b.disabled=false;
-        if(!isTest)later(()=>pointer.point(buttons[1],animate),6000);
-      },600);
+      later(()=>{for(const b of buttons)b.disabled=false;},600);
     }
     // Use one clock for both test outcomes, starting on the second tap. All
     // pose sheets are decoded before anyone can select a rider.
@@ -200,20 +203,20 @@ const RecessSquare=(()=>{
       next(()=>{stopClock();if(++beat<practice.length)greet();else finish({});});
       animate(1850,ms=>{greeting={name,time:ms/1000};state();},()=>{});
     }
-    function lamps(name,first,last){
+    function dots(name,first,last){
       return [...person(name).querySelectorAll('.ride-marks i')].slice(first,last+1);
     }
-    function pointLights(name,first,last,text,done){
+    function pointDots(name,first,last,text,done){
       heading.textContent=text;cue=null;state();
-      pointer.point(lamps(name,first,last),animate,done);
+      pointer.point(dots(name,first,last),animate,done);
     }
     function ordinary(){
       clean();joUsed=0;screen('lesson',lines[0]);
       button(actions,'Watch','watch',()=>{
         screen('counting',lines[0]);
-        pointLights('Jo',0,3,lines[0],()=>pointLights('Jo',0,0,lines[1],()=>pointLights('Kit',0,3,lines[2],()=>{
+        pointDots('Jo',0,3,lines[0],()=>pointDots('Jo',0,0,lines[1],()=>pointDots('Kit',0,3,lines[2],()=>{
           perform('Jo','self',lines[3],()=>{
-            pointLights('Jo',3,3,lines[4],()=>pointLights('Jo',0,2,lines[5],()=>pointLights('Pip',0,3,lines[6],()=>{
+            pointDots('Jo',3,3,lines[4],()=>pointDots('Jo',0,2,lines[5],()=>pointDots('Pip',0,3,lines[6],()=>{
               pointer.hide();screen('complete',lines[6]);next(()=>finish({}));
               button(tools,'Watch again','watch-again',ordinary);
             })));
@@ -221,37 +224,23 @@ const RecessSquare=(()=>{
         })));
       });
     }
-    function backToTown(fn){
-      clean();screen('town-preview',lessons['keep-demo'][8]);
-      townMovie=document.createElement('video');townMovie.className='town-preview';townMovie.muted=true;townMovie.playsInline=true;
-      const ratio=host.clientWidth/host.clientHeight,layout=ratio<.97?'portrait':ratio<1.55?'tablet':'wide';
-      townMovie.poster='media/visits/'+layout+'/square-explore.jpg';townMovie.src='media/visits/'+layout+'/square-explore.mp4';
-      host.prepend(townMovie);
-      function ready(){actions.replaceChildren();next(()=>{townMovie.remove();townMovie=null;fn();});}
-      townMovie.onended=ready;townMovie.onerror=ready;townMovie.play().catch(ready);
-    }
     function signDemo(returnToTry){
       const words=lessons['keep-demo'];
-      function enter(){
-        clean();screen('lesson',words[1]);
-        const watch=()=>{
-          screen('demonstrating',words[1]);showSign(null);
-          const touch=(el,text,after)=>{heading.textContent=text;pointer.tap(el,animate,()=>{},after);};
-          function confirmDemo(second){
-            pointer.hide();screen('sign-demo-confirm',question);
-            const [back,go]=signChoices(null,null);
-            later(()=>touch(second?go:back,words[second?7:4],()=>{
-              if(second){backToTown(()=>returnToTry?resetExample(free):finish({}));return;}
-              pointer.hide();screen('demonstrating',words[5]);showSign(null);
-              later(()=>touch(sign,words[5],()=>confirmDemo(true)),1400);
-            }),1800);
-          }
-          later(()=>touch(sign,signReminder,()=>confirmDemo(false)),1800);
-        };
-        button(actions,'Watch','watch',watch);
-        if(returnToTry)watch();
-      }
-      resetExample(enter);
+      clean();joUsed=0;screen('reset',resetLine);
+      later(()=>{
+        screen('demonstrating',signReminder);showSign(null);
+        later(()=>pointer.tap(sign,animate,()=>{},()=>{
+          pointer.hide();screen('sign-demo-confirm',question);
+          const [down]=signChoices(null,null);
+          later(()=>{
+            thumbCaption(words[3]);
+            later(()=>pointer.tap(down,animate,()=>{},()=>{
+              pointer.hide();screen('back-at-slides','');showSign(null);
+              later(()=>returnToTry?free():finish({}),550);
+            }),850);
+          },1700);
+        }),1800);
+      },1500);
     }
     function demo(id,returnToTry=false){
       if(id==='keep-demo'){signDemo(returnToTry);return;}
@@ -268,8 +257,10 @@ const RecessSquare=(()=>{
         later(()=>tap(person('Jo'),'Jo',words[offset+1],()=>{selected='Jo';state();},()=>{
           tap(giving?person('Pip'):footprints('Jo'),giving?'Pip':'spot-Jo',words[offset+2],()=>{},()=>{
             perform('Jo',giving?'other':'empty',words[offset+3],()=>{
-              pointLights('Jo',giving?2:3,giving?2:3,words[offset+4],()=>{
-                if(giving)pointLights('Pip',4,4,words[5],complete);else complete();
+              pointDots('Jo',giving?2:3,giving?2:3,words[offset+4],()=>{
+                if(giving){
+                  pointer.hide();later(()=>pointDots('Pip',4,4,words[5],complete),450);
+                }else complete();
               });
             });
           });
@@ -281,7 +272,7 @@ const RecessSquare=(()=>{
       }
       if(!giving){resetExample(enter);return;}
       if(returnToTry){enter();return;}
-      // Continue the preceding example with the three lights already visible.
+      // Continue the preceding example with the three dots already visible.
       // Bring Jo from the exit back to the deck for the next turn.
       screen('returning-rider',words[0]);
       animate(650,ms=>{pose={name:'Jo',outcome:'self',time:4.25,accounted:true,backToDeck:ms/650};state();},()=>{pose=null;enter();});
@@ -293,7 +284,8 @@ const RecessSquare=(()=>{
         if(stopped)return;yard=SlideYard.mount(host,assets,names,choose,move);
         if(isTest){
           if(confirmation)finish(confirmation);else if(pending)playPending();else if(asking)openSign();else{persist();free();}
-        }else if(challenge)resetExample(free);
+        }else if(step.id==='keep-try')free();
+        else if(challenge)resetExample(free);
         else if(step.id.endsWith('-demo'))demo(step.id);
         else if(step.id==='playground-kids')greet();
         else if(step.id==='ride')ordinary();
@@ -310,10 +302,10 @@ const RecessSquare=(()=>{
     }
     start();return {
       suspend(value){
-        if(value&&pausedAt===null){townMovie?.pause();pausedAt=performance.now();clearTimeout(timer);}
-        if(!value&&pausedAt!==null){pausedTotal+=performance.now()-pausedAt;pausedAt=null;if(townMovie&&!townMovie.ended)townMovie.play().catch(()=>{});arm();}
+        if(value&&pausedAt===null){pausedAt=performance.now();clearTimeout(timer);}
+        if(!value&&pausedAt!==null){pausedTotal+=performance.now()-pausedAt;pausedAt=null;arm();}
       },
-      stop(){stopped=true;stopClock();if(townMovie){townMovie.onended=townMovie.onerror=null;townMovie.pause();}yard?.stop();}
+      stop(){stopped=true;stopClock();yard?.stop();}
     };
   }
   return {ids,lessons,explanation,decisionLine,ask,outcomeLine,coachLines,resetLine,signReminder,question,allDecided,summary,open};

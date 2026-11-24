@@ -41,7 +41,6 @@ for(const [id,ctx] of Object.entries(S.contexts)){
  for(const line of RecessSquare.explanation(ctx.cast))add(section,'p',line);
  add(section,'p',RecessSquare.decisionLine(ctx.cast));
  add(section,'p',RecessSquare.signReminder);add(section,'p',RecessSquare.question);
- add(section,'p','Keep choosing / Finish');
  add(section,'p',RecessSquare.allDecided);
  for(const name of ctx.cast.slice(0,2)){
   add(section,'p',RecessSquare.ask(name,ctx.cast[2]));

@@ -58,8 +58,8 @@ For the first animation pass, keep the camera on the source of contact long enou
 
 ## Town-square slides
 
-Jo and Kit start at their own slides. Pip waits below. The hand points beside the green lights as Jo uses one turn and then gives one to Pip. Each fresh practice starts with four lights per child. Children try giving, missing, and using the town sign to leave all four turns in place. A wrong practice tap leaves all counts alone and cues the pending action.
+Jo and Kit start at their own slides. Pip waits below. The hand points beside the green dots as Jo uses one turn and then gives one to Pip. Each fresh practice starts with four dots per child. Children try giving, missing, and using the town sign to leave all four turns in place. A wrong practice tap leaves all counts alone and cues the pending action.
 
 Across the three test visits, the hazard creator appears on one side twice and the other side once. The majority side and the order are randomized. Both riders and the hurt child start each visit with four turns. Selecting a rider allows switching or deselecting. The next tap gives a turn to the hurt child or sends the rider to the waiting spot. Each outcome lasts three seconds.
 
-The town sign opens a confirmation after zero to eight changes. **Keep choosing** restores the playground, including the current rider selection. **Finish** records the decision and advances to the next visit or the ending. Each rider’s counts identify turns kept, given to the hurt child, left empty, and lost. The export distinguishes explicitly keeping all turns from an unfinished visit. Practice uses its own cast and never contributes to these counts.
+The town sign opens a confirmation after zero to eight changes. Thumbs-down restores the playground, including the current rider selection. Thumbs-up records the decision and advances to the next visit or the ending. Each rider’s counts identify turns kept, given to the hurt child, left empty, and lost. The export distinguishes explicitly keeping all turns from an unfinished visit. Practice uses its own cast and never contributes to these counts.

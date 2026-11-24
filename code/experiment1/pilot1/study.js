@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const review=params.get('review')==='1';
   const engine=initJsPsych({display_element:$('#study')});
-  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v12', key=version+'.active';
+  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v13', key=version+'.active';
   const ids=Object.keys(contexts);
   function read(){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}}
   function save(){if(!review)try{sessionStorage.setItem(key,JSON.stringify(run));}catch{/* Export remains available in this tab. */}}
@@ -209,9 +209,10 @@
     if(step.text){
       display.innerHTML='<section class="screen"><footer class="caption"><h1 tabindex="-1"></h1><button class="pill next" disabled></button></footer></section>';
       const b=display.querySelector('.next'),h=display.querySelector('h1');
-      h.textContent=step.text;h.focus({preventScroll:true});b.textContent=step.button;
+      h.textContent=step.text;h.focus({preventScroll:true});
+      if(step.autoAdvance)b.remove();else b.textContent=step.button;
       b.onclick=()=>{if(step.id==='town')enter();complete();};
-      present(step,display,()=>{ready();b.disabled=false;});
+      present(step,display,()=>{ready();if(step.autoAdvance)complete();else b.disabled=false;});
     }else{
       display.innerHTML='<section class="screen square-screen"></section>';
       const panel=display.querySelector('.square-screen');

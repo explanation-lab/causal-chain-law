@@ -164,8 +164,15 @@ const SlideYard=(()=>{
         b.classList.toggle('emphasis',glowing(n));b.disabled=isGuest?!(state.canAct||state.coachFirstTap):!state.pickable.includes(n);
         if(!isGuest)b.setAttribute('aria-pressed',String(state.selected===n));
         const marks=b.querySelector('.ride-marks'),count=state.counts[n]??4;
-        if(marks.dataset.count!==String(count)){const before=Number(marks.dataset.count);marks.dataset.count=count;marks.replaceChildren();
-          for(let i=0;i<(isGuest?count:4);i++){const m=document.createElement('i');if(i>=count)m.className='spent';if(isGuest&&i>=4&&i>=before&&before>=4)m.classList.add('new-light');marks.append(m);}
+        if(marks.dataset.count!==String(count)){
+          const before=Number(marks.dataset.count);marks.dataset.count=count;marks.replaceChildren();
+          for(let i=0;i<(isGuest?count:4);i++){
+            const dot=document.createElement('i');
+            if(i>=count)dot.className='spent';
+            const changed=isGuest?count===before+1&&i===before:count===before-1&&i===count;
+            if(changed)dot.classList.add('changed-dot');
+            marks.append(dot);
+          }
         }
         b.setAttribute('aria-label',n+', '+count+(isGuest?' turns'+(state.canAct?'. Tap to give '+n+' this turn.':''):' turns left'));
       }
