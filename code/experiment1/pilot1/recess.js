@@ -299,7 +299,11 @@ const RecessSquare=(()=>{
         else if(step.id==='ride')ordinary();
         else{
           const prompts=lines||explanation(cast);
-          function line(){screen('lesson',prompts[beat]);next(()=>{if(++beat<prompts.length)line();else finish({});});}
+          function line(){
+            screen('lesson',prompts[beat]);
+            if(prompts[beat]===signReminder)showSign(null);
+            next(()=>{if(++beat<prompts.length)line();else finish({});});
+          }
           line();
         }
       }).catch(e=>{if(stopped)return;console.error(e);screen('error','The slides could not load.');button(actions,'Try again','retry',start);});

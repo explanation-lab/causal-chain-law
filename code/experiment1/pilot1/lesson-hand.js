@@ -19,8 +19,7 @@ function makeLessonHand(host){
     hand.dataset.gesture='tap';
     const picture=target.querySelector('img');
     const aim=picture||target;
-    // Aim at the portraits on the keep response. Approach from above-left
-    // so the hand stays on screen and the words remain readable.
+    // Approach pictures near the footer from above to keep their labels clear.
     const angle=picture&&target.getBoundingClientRect().top>box.height*.73?150:0;
     let didPress=false;hand.hidden=false;
     if(picture)target.classList.add('demo-target');
@@ -43,12 +42,25 @@ function makeLessonHand(host){
     animate(3000,ms=>{
       const boxes=nodes.map(el=>el.getBoundingClientRect());
       const left=Math.min(...boxes.map(b=>b.left))-box.left,right=Math.max(...boxes.map(b=>b.right))-box.left;
-      const mirror=right>box.width*.80;
-      const x=mirror?left-4:right+4,y=(boxes[0].top+boxes[0].bottom)/2-box.top;
+      let mirror=right>box.width*.80,angle=-40,above=false;
+      const first=nodes[0],lights=first.parentElement;
+      if(lights.classList.contains('ride-marks')){
+        const index=[...lights.children].indexOf(first),col=index%4;
+        if(nodes.length===1){
+          const last=first===lights.lastElementChild||col===3;
+          mirror=col===0&&!last;
+          // An interior socket has neighbours on both sides. Point just
+          // above it so the hand leaves the other lights visible.
+          above=col>0&&!last;
+          if(above)angle=-110;
+        }else if(nodes.length<4){mirror=col===0;}
+      }else if(first.dataset.spot){mirror=(left+right)/2<box.width/2;}
+      const x=above?(left+right)/2:mirror?left-4:right+4;
+      const y=above?boxes[0].top-box.top-3:(boxes[0].top+boxes[0].bottom)/2-box.top;
       const u=Math.min(1,ms/780),mix=u*u*(3-2*u);
       const px=start.x+(x-start.x)*mix,py=start.y+(y-start.y)*mix;
       hand.style.left=px+'px';hand.style.top=py+'px';
-      hand.style.transform='translate(-22%,-7%) scaleX('+(mirror?-1:1)+') rotate(-40deg)';
+      hand.style.transform='translate(-22%,-7%) scaleX('+(mirror?-1:1)+') rotate('+angle+'deg)';
       last={x:px,y:py};
     },done);
   }

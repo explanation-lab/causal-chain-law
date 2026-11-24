@@ -103,7 +103,7 @@ const SlideYard=(()=>{
       const pad=ctx.createLinearGradient(0,my-.90*k,0,my+.94*k);pad.addColorStop(0,'#7cb6a1');pad.addColorStop(1,'#90c6ac');
       ctx.beginPath();ctx.ellipse(mx,my,(solo?3.02:4.47)*k,1.14*k,0,0,2*Math.PI);ctx.fillStyle=pad;ctx.fill();
       ctx.lineWidth=3;ctx.strokeStyle='#558e7c';ctx.stroke();
-      const validHover=state.pickable.includes(hover)||state.canAct&&(hover===guest||hover==='spot-'+state.selected);
+      const validHover=state.pickable.includes(hover)||(state.coachFirstTap&&hover===guest)||state.canAct&&(hover===guest||hover==='spot-'+state.selected);
       const focus=pressed||state.cue||(anim?null:(validHover?hover:null)||state.selected);
       const destinations=state.canAct&&!state.cue;
       const glowing=n=>focus===n||destinations&&(n===guest||n==='spot-'+state.selected);
@@ -154,8 +154,10 @@ const SlideYard=(()=>{
         const landed=riding&&p.clip!=='ground'&&anim.time>=2.47;
         if(landed){
           const center=project(l,offset[0]/1000,offset[1]/1000);
-          const side=1;
-          x=center[0]-l.side*k*.66*side;badgeTop=center[1]-bodyH*(1-.31*side);
+          // Keep the nearest edge of even a three-row panel clear of the
+          // landed child's face. Mirror the panel toward the open lawn.
+          const halfPanel=b.querySelector('.yard-badge').offsetWidth/2;
+          x=center[0]-l.side*(k*.49+halfPanel);badgeTop=center[1]-bodyH*.69;
         }
         Object.assign(b.style,{left:x+'px',top:badgeTop+'px',width:Math.max(56,k*1.00)+'px',height:(bodyH+k*.16)+'px'});
         b.classList.toggle('performing',riding&&p.clip!=='ground'&&!landed);
