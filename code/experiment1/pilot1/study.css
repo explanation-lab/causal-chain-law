@@ -53,11 +53,11 @@ div.yard-person,.yard-person:disabled{pointer-events:none}
 .town-sign::before{content:"";position:absolute;bottom:4%;left:9%;width:81%;height:8%;border-radius:50%;background:#36503050;filter:blur(3px)}
 .town-sign:is(:hover:enabled,:focus-visible,.demo-target,.demo-touch) img{filter:drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 3px #7623d4)}
 .sign-choices{display:flex;gap:clamp(18px,4vw,48px);justify-content:center}
-.ride-yard .sign-choices button{width:clamp(96px,12vw,130px);height:clamp(84px,11vh,116px);display:grid;place-items:center;padding:3px;border-radius:19px;background:#fffcf5;border:3px solid #343635;box-shadow:0 3px 0 #343635}
-.sign-choices canvas{width:auto;height:100%;max-width:100%;display:block;pointer-events:none}
+.ride-yard .sign-choices button{--thumb-size:clamp(88px,min(14vw,12.5vh),118px);width:var(--thumb-size);height:var(--thumb-size);display:flex;align-items:center;justify-content:center;padding:4px;border-radius:19px;background:#fffcf5;border:3px solid #343635;box-shadow:0 3px 0 #343635}
+.sign-choices canvas{width:100%;height:100%;min-width:0;min-height:0;display:block;pointer-events:none}
 .sign-choices button:is(.demo-touch,:hover:enabled,:focus-visible){outline:3px solid white;box-shadow:0 0 0 6px #7623d4}
 .thumb-caption{margin:0;padding:6px 12px;border-radius:11px;background:#fffcf5;color:#152f3b;font-weight:750;font-size:clamp(17px,1.7vw,24px);line-height:1.2;text-align:center}
 .ride-footer h1:empty{display:none}
-.ride-yard[data-phase=sign-confirm] .ride-footer,.ride-yard[data-phase=sign-demo-confirm] .ride-footer{bottom:6%}
+.ride-yard[data-phase=sign-confirm] .ride-footer,.ride-yard[data-phase=sign-demo-confirm] .ride-footer{bottom:4.5%}
 @media(orientation:portrait){.town-sign{bottom:23%;width:clamp(108px,16vw,145px)}}
 @media(orientation:portrait){.ride-yard .ride-footer,.ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:92%;bottom:max(7.5vh,env(safe-area-inset-bottom))}}
