@@ -35,6 +35,10 @@ knee_mark=pivot("Sam's scraped knee",(0,-.075,-.005),sam['legs'][0][1])
 ell("Scuff",(0,0,0),(.032,.013,.020),"C58371",knee_mark)
 from models import handheld_screen
 phone=handheld_screen("Maya's phone",maya)
+# Hold the lower corners. The top of the portrait screen stays above both
+# thumbs, angled between Maya and the visitor as she walks.
+phone.location=(-.067,-.349,.365)
+phone.rotation_euler.z=math.radians(45)
 rock=ell("Loose stone",(0,0,0),(.21,.16,.115),"697887",facets=True)
 # A hollow enameled wagon. The two brass bolts on each wheel expose rotation.
 wagon=pivot("Red wagon")
@@ -465,7 +469,7 @@ def act(t,condition):
     distance=math.hypot(mx+6.85,my+2.42)
     weight=ease(8.9,9.65,t)*(1-ease(13.65 if condition=="Intentional" else 15.26,14.47 if condition=="Intentional" else 15.67,t))
     pelvis,legs,ankles,swing=gait(distance,weight,phase_offset=.16)
-    pitch=4*weight;gaze=28 if using_phone else -2;turn=0;roll=0
+    pitch=4*weight;gaze=33 if using_phone else -2;turn=0;roll=0
     arms=((.64*swing,-18,7),(-.64*swing,-15,5))
     if using_phone:arms=((-31,-65,-9),(-32,-60,-8))
     if condition!="Intentional":
@@ -525,9 +529,9 @@ def act(t,condition):
                 hip.rotation_euler.x=rad(h);knee.rotation_euler.x=rad(k)
                 maya['ankles'][i].rotation_euler.x=rad(-h-k)
     if using_phone:
-        phone.rotation_euler.x=rad(-48+12*ease(15.79,16.32,t))
+        phone.rotation_euler.x=rad(-61+9*ease(15.79,16.32,t))
         for i,side in enumerate((-1,1)):
-            reach(maya,i,transform(phone)@Vector((side*.073,-.045-.016*i,.005)),1)
+            reach(maya,i,transform(phone)@Vector((side*.071,.089-.014*i,-.006)),1)
     elif accident:
         reach(maya,1,transform(wagon)@Vector((-.85,-.28,.86)),ease(15.52,15.77,t)*(1-ease(15.88,16.24,t)))
     else:
