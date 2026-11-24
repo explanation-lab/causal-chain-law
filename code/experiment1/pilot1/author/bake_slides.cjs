@@ -7,8 +7,10 @@ async function bake(page,folder,id){
   const info=await page.evaluate(()=>Playground3D.info()),frames={};
   const write=(name,uri)=>fs.writeFile(path.join(folder,name),Buffer.from(uri.slice(uri.indexOf(',')+1),'base64'));
   if(id==='practice'){
+    await write('town-sign.png',await page.evaluate(()=>Playground3D.townSign()));
     await write('equipment.png',await page.evaluate(()=>Playground3D.slide()));
     await write('equipment-dim.png',await page.evaluate(()=>Playground3D.slide(false,true)));
+    await write('equipment-cue.png',await page.evaluate(()=>Playground3D.slide(false,false,true)));
     await write('equipment-mask.png',await page.evaluate(()=>Playground3D.slide(true)));
   }
   for(const [i,name] of cast.entries()){

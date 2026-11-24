@@ -13,14 +13,15 @@ function makeLessonHand(host){
   g.beginPath();g.moveTo(52,100);g.lineTo(82,88);g.lineTo(89,101);g.lineTo(59,111);g.closePath();
   g.fillStyle='#4686ab';g.fill();g.stroke();
   let last=null;
-  function hide(){hand.hidden=true;last=null;host.querySelector('.demo-touch')?.classList.remove('demo-touch');}
+  function hide(){hand.hidden=true;last=null;delete hand.dataset.gesture;host.querySelector('.demo-touch')?.classList.remove('demo-touch');}
   function tap(target,animate,press,lift){
     const box=host.getBoundingClientRect(),start=last||{x:box.width*.47,y:box.height*.72};
-    const picture=target.querySelector('canvas');
+    hand.dataset.gesture='tap';
+    const picture=target.querySelector('img');
     const aim=picture||target;
     // Aim at the portraits on the keep response. Approach from above-left
     // so the hand stays on screen and the words remain readable.
-    const angle=picture?150:0;
+    const angle=picture&&target.getBoundingClientRect().top>box.height*.73?150:0;
     let didPress=false;hand.hidden=false;
     if(picture)target.classList.add('demo-target');
     animate(2450,ms=>{
@@ -35,5 +36,21 @@ function makeLessonHand(host){
       last={x:px,y:py};
     },()=>{target.classList.remove('demo-touch','demo-target');lift();});
   }
-  return {tap,hide};
+  function point(target,animate,done=()=>{}){
+    const nodes=Array.isArray(target)?target:[target];
+    const box=host.getBoundingClientRect(),start=last||{x:box.width*.46,y:box.height*.62};
+    hand.dataset.gesture='point';hand.hidden=false;
+    animate(3000,ms=>{
+      const boxes=nodes.map(el=>el.getBoundingClientRect());
+      const left=Math.min(...boxes.map(b=>b.left))-box.left,right=Math.max(...boxes.map(b=>b.right))-box.left;
+      const mirror=right>box.width*.80;
+      const x=mirror?left-4:right+4,y=(boxes[0].top+boxes[0].bottom)/2-box.top;
+      const u=Math.min(1,ms/780),mix=u*u*(3-2*u);
+      const px=start.x+(x-start.x)*mix,py=start.y+(y-start.y)*mix;
+      hand.style.left=px+'px';hand.style.top=py+'px';
+      hand.style.transform='translate(-22%,-7%) scaleX('+(mirror?-1:1)+') rotate(-40deg)';
+      last={x:px,y:py};
+    },done);
+  }
+  return {tap,point,hide};
 }

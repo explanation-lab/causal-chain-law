@@ -14,15 +14,15 @@ add(main,'h2','Welcome to Maplewood');add(main,'p',S.itinerary([])[0].text);
 for(const step of S.itinerary([]).slice(1,-1)){
  const lesson=RecessSquare.lessons[step.id];
  if(lesson){
-   const block=add(main,'ol');for(const [i,line] of lesson.entries()){
-     if(i===lesson.length-1&&step.id==='instead-demo')add(block,'li','Pip goes down Jo’s slide.');
-     if(i===lesson.length-1&&step.id==='empty-demo')add(block,'li','Jo waits beside the slide.');
-     add(block,'li',line);
-   }
-   if(step.id==='keep-try'){
-     add(main,'h3','After a practice choice');
-     for(const n of ['Jo','Kit'])for(const result of ['other','empty'])add(main,'p',RecessSquare.outcomeLine(n,'Pip',result));
-     add(main,'p',RecessSquare.keptLine(['Jo','Kit'],[]));
+   const block=add(main,'ol');
+   for(const line of lesson)add(block,'li',line);
+   if(RecessSquare.coachLines[step.id]){
+     add(main,'h3','Help during this practice');
+     const coaching=RecessSquare.coachLines[step.id];
+     for(const line of [coaching.rider,coaching.destination,coaching.hint])add(main,'p',line);
+     const giving=step.id==='give-try',rider=giving?'Kit':'Jo';
+     add(main,'p','Tap '+rider+'.');
+     add(main,'p',RecessSquare.outcomeLine(rider,'Pip',giving?'other':'empty'));
    }
  }
  else add(main,'p',step.text);
@@ -40,7 +40,8 @@ for(const [id,ctx] of Object.entries(S.contexts)){
  add(section,'p',visit.find(s=>s.id==='return').text);
  for(const line of RecessSquare.explanation(ctx.cast))add(section,'p',line);
  add(section,'p',RecessSquare.decisionLine(ctx.cast));
- add(section,'p',RecessSquare.keptLine(ctx.cast,[]));add(section,'p',RecessSquare.keptLine(ctx.cast,[{}]));
+ add(section,'p',RecessSquare.signReminder);add(section,'p',RecessSquare.question);
+ add(section,'p','Keep choosing / Finish');
  add(section,'p',RecessSquare.allDecided);
  for(const name of ctx.cast.slice(0,2)){
   add(section,'p',RecessSquare.ask(name,ctx.cast[2]));

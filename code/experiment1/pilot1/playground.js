@@ -25,7 +25,7 @@ const SlideYard=(()=>{
       return pool.loading.get(file);
     }
     const personFile=(name,clip,part)=>name+'-'+clip+'-'+part+'.webp';
-    await Promise.all([load('equipment.png'),load('equipment-dim.png'),...names.map((n,i)=>load(personFile(n,i===names.length-1?'ground':'deck',0)))]);
+    await Promise.all([load('equipment.png'),load('equipment-dim.png'),load('equipment-cue.png'),...names.map((n,i)=>load(personFile(n,i===names.length-1?'ground':'deck',0)))]);
     if(outcomes||greetings||ordinary){
       const per=info.tile.cols*info.tile.rows,requests=[];
       for(const [i,name] of names.entries()){
@@ -45,7 +45,7 @@ const SlideYard=(()=>{
     const {img,sx,sy,w,h}=sprite,make=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
     const mask=make(),m=mask.getContext('2d'),dest=make(),d=dest.getContext('2d');
     m.drawImage(silhouette,sx,sy,w,h,0,0,w,h);m.globalCompositeOperation='source-in';
-    for(const [r,color] of [[7,'#fff'],[4,'#123c66']]){
+    for(const [r,color] of [[8,'#fff'],[5,'#7623d4']]){
       m.fillStyle=color;m.fillRect(0,0,w,h);
       for(let i=0;i<12;i++)d.drawImage(mask,r*Math.cos(i*Math.PI/6),r*Math.sin(i*Math.PI/6));
     }
@@ -56,10 +56,12 @@ const SlideYard=(()=>{
     const ground=host.querySelector('.ride-ground'),c=host.querySelector('.yard-art'),ctx=c.getContext('2d'),layer=host.querySelector('.ride-names');
     const labels=new Map(),spots=new Map(),guest=names.at(-1),donors=names.slice(0,-1),solo=donors.length===1;
     const gap=-info.home[0],lanes=donors.map((name,i)=>({name,x:solo?.69:(i?gap:-gap),side:solo||i?1:-1}));
-    let state=null,hover=null,lastLayout='',running=true,cameraFrame=0,view=0,zoom=0,cameraTime=0;
+    let state=null,hover=null,pressed=null,lastLayout='',running=true,cameraFrame=0,view=0,zoom=0,cameraTime=0;
     function target(id,label,click){
       const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.onclick=click;
       b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!b.disabled){hover=id;draw();}};
+      b.onpointerdown=()=>{if(!b.disabled){pressed=id;draw();}};
+      b.onpointerup=b.onpointercancel=()=>{pressed=null;draw();};
       b.onpointerleave=()=>{if(hover===id){hover=null;draw();}};
       b.onfocus=()=>{if(b.matches(':focus-visible')){hover=id;draw();}};
       b.onblur=()=>{if(hover===id){hover=null;draw();}};
@@ -102,7 +104,7 @@ const SlideYard=(()=>{
       ctx.beginPath();ctx.ellipse(mx,my,(solo?3.02:4.47)*k,1.14*k,0,0,2*Math.PI);ctx.fillStyle=pad;ctx.fill();
       ctx.lineWidth=3;ctx.strokeStyle='#558e7c';ctx.stroke();
       const validHover=state.pickable.includes(hover)||state.canAct&&(hover===guest||hover==='spot-'+state.selected);
-      const focus=state.cue||(anim?null:(validHover?hover:null)||state.selected);
+      const focus=pressed||state.cue||(anim?null:(validHover?hover:null)||state.selected);
       const destinations=state.canAct&&!state.cue;
       const glowing=n=>focus===n||destinations&&(n===guest||n==='spot-'+state.selected);
       function stamp(sp,l,u,v,ox,oy){
@@ -115,9 +117,14 @@ const SlideYard=(()=>{
         stamp(equipment,l,0,0,stage.ox,stage.oy);
         const [px,py]=project(l,...info.bay),spot=spots.get(l.name);
         spot.disabled=!state.canAct||l.name!==state.selected;
-        Object.assign(spot.style,{left:px+'px',top:py+'px',width:Math.max(68,k*.96)+'px',height:Math.max(60,k*.58)+'px'});
+        Object.assign(spot.style,{left:px+'px',top:py+'px',width:Math.max(62,k*.98)+'px',height:Math.max(60,k*.64)+'px'});
         if(glowing('spot-'+l.name)){
-          ctx.beginPath();ctx.ellipse(px,py,k*.48,k*.25,-l.side*.045,0,2*Math.PI);ctx.lineWidth=7;ctx.strokeStyle='#fff';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#143e64';ctx.stroke();
+          const pulse=state.cue==='spot-'+l.name;
+          ctx.save();ctx.beginPath();ctx.rect(px-k*.70,py-k*.42,k*1.4,k*.84);ctx.clip();
+          ctx.globalAlpha=pulse?.74+.26*Math.sin(now*Math.PI/760):1;
+          stamp({...eq,img:pool.images.get('equipment-cue.png')},l,0,0,stage.ox,stage.oy);
+          ctx.restore();
+          if(pulse&&!cameraFrame)cameraFrame=requestAnimationFrame(()=>{cameraFrame=0;draw();});
         }
       }
       function actor(n,l,p,isGuest,opacity=1,badge=true){
@@ -132,7 +139,7 @@ const SlideYard=(()=>{
           light.addColorStop(0,'rgba(255,248,201,.75)');light.addColorStop(1,'rgba(255,248,201,0)');
           ctx.fillStyle=light;ctx.fillRect(x-k,y-k,2*k,2*k);
         }
-        ctx.globalAlpha=opacity;stamp(glowing(n)&&!state.greeting?outlined(sp,n+':'+p.clip+idx,pool.outlines):sp,l,offset[0]/1000,offset[1]/1000,tile.ox,tile.oy);ctx.globalAlpha=1;
+        ctx.globalAlpha=opacity;stamp(glowing(n)?outlined(sp,n+':'+p.clip+idx,pool.outlines):sp,l,offset[0]/1000,offset[1]/1000,tile.ox,tile.oy);ctx.globalAlpha=1;
         if(!badge)return;
         const b=labels.get(n),anchor=isGuest?info.home:info.entry;
         let [x,feet]=project(l,...anchor);const bodyH=k*info.height;
@@ -150,20 +157,20 @@ const SlideYard=(()=>{
           const side=1;
           x=center[0]-l.side*k*.66*side;badgeTop=center[1]-bodyH*(1-.31*side);
         }
-        Object.assign(b.style,{left:x+'px',top:badgeTop+'px',width:(k*.83)+'px',height:bodyH+'px'});
+        Object.assign(b.style,{left:x+'px',top:badgeTop+'px',width:Math.max(56,k*1.00)+'px',height:(bodyH+k*.16)+'px'});
         b.classList.toggle('performing',riding&&p.clip!=='ground'&&!landed);
-        b.classList.toggle('emphasis',glowing(n));b.disabled=isGuest?!state.canAct:!state.pickable.includes(n);
+        b.classList.toggle('emphasis',glowing(n));b.disabled=isGuest?!(state.canAct||state.coachFirstTap):!state.pickable.includes(n);
         if(!isGuest)b.setAttribute('aria-pressed',String(state.selected===n));
         const marks=b.querySelector('.ride-marks'),count=state.counts[n]??4;
-        if(marks.dataset.count!==String(count)){marks.dataset.count=count;marks.replaceChildren();
-          for(let i=0;i<(isGuest?count:4);i++){const m=document.createElement('i');if(i>=count)m.className='spent';if(i>=4)m.className='extra';marks.append(m);}
+        if(marks.dataset.count!==String(count)){const before=Number(marks.dataset.count);marks.dataset.count=count;marks.replaceChildren();
+          for(let i=0;i<(isGuest?count:4);i++){const m=document.createElement('i');if(i>=count)m.className='spent';if(isGuest&&i>=4&&i>=before&&before>=4)m.classList.add('new-light');marks.append(m);}
         }
         b.setAttribute('aria-label',n+', '+count+(isGuest?' turns'+(state.canAct?'. Tap to give '+n+' this turn.':''):' turns left'));
       }
       const homeLane=solo?lanes[0]:lanes[1],guestLane=anim?.outcome==='other'?focused:homeLane;
       // Finish on the next decision's tableau without snapping a landed child
       // across the playground. The dissolve belongs to the three-second shot.
-      const reset=anim?.reset?Math.min(1,Math.max(0,(anim.time-2.80)/.20)):0;
+      const reset=anim?.backToDeck??(anim?.reset?Math.min(1,Math.max(0,(anim.time-2.80)/.20)):0);
       for(const l of lanes){
         const acting=anim&&(anim.name===l.name||anim.both);
         const rest=state.greeting?.name===l.name?pose('hello',state.greeting.time):pose('deck');
@@ -178,10 +185,7 @@ const SlideYard=(()=>{
       if(reset)actor(guest,homeLane,pose('ground'),true,reset,reset>=.5);
     }
     const observer=new ResizeObserver(draw);observer.observe(host);
-    return {update(next){state=next;draw();},picture(canvas){
-      const d=canvas.getContext('2d');
-      donors.forEach((n,i)=>d.drawImage(pool.images.get(personFile(n,'deck',0)),49,36,132,139,2+i*62,0,65,68));
-    },
+    return {update(next){state=next;draw();},
       stop(){running=false;cancelAnimationFrame(cameraFrame);observer.disconnect();}};
   }
   return {prepare,mount,register};

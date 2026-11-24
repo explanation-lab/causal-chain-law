@@ -29,10 +29,12 @@ h1,p{margin:0}h1:focus{outline:0}
 div.yard-person,.yard-person:disabled{pointer-events:none}
 .yard-badge{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;font-size:clamp(17px,1.55vw,24px);line-height:1.1;white-space:nowrap}
 .yard-badge strong{color:#000;background:white;border:2px solid #193d57;padding:2px 13px;border-radius:9px;box-shadow:0 2px 4px #143b4538}
-.emphasis .yard-badge strong,.yard-person:focus-visible .yard-badge strong{border-color:#123c66;outline:3px solid white;box-shadow:0 0 0 6px #123c66}
-.ride-marks{display:flex;gap:3px;background:#193d50;padding:3px 5px;border-radius:12px}
-.ride-marks i{width:clamp(13px,1.5vw,22px);height:clamp(13px,1.5vw,22px);border-radius:50%;background:#ffd169;border:2px solid #fff2ce;box-shadow:inset 0 -2px #d38e30}
-.ride-marks i.spent{background:transparent;border:0;box-shadow:inset 0 0 0 1px #9eacb5}
+.emphasis .yard-badge strong,.yard-person:focus-visible .yard-badge strong{border-color:#7623d4;outline:3px solid white;box-shadow:0 0 0 6px #7623d4}
+.ride-marks{display:grid;grid-template-columns:repeat(4,auto);gap:4px;background:#c7eaff;padding:4px 6px;border:1.5px solid #47738c;border-radius:10px;pointer-events:none}
+.ride-marks i{width:clamp(17px,1.9vw,24px);height:clamp(17px,1.9vw,24px);border-radius:50%;background:radial-gradient(circle at 35% 28%,#87ec9c 0%,#36c967 40%,#12a44c 95%);border:2px solid #13482e;box-shadow:inset 0 -1px 1px #157e49}
+.ride-marks i.spent{background:#e6f4fc;border:2px solid #496775;box-shadow:inset 0 2px 2px #7598ad}
+.ride-marks i.new-light{animation:light-arrives .65s ease-in-out 2}
+@keyframes light-arrives{50%{transform:scale(1.19);box-shadow:0 0 0 3px white,0 0 0 5px #209455}}
 .yard-person.performing .yard-badge{opacity:0}
 .ride-footer{position:absolute;left:50%;bottom:max(13px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:95%;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1vh,14px);z-index:1}
 .ride-footer h1{padding:8px 16px;border-radius:14px;background:#fff;color:#152f3b;text-align:center;font-weight:790;font-size:clamp(18px,1.8vw,27px);line-height:1.22;box-shadow:0 2px 9px #20383426;text-wrap:balance}
@@ -41,17 +43,23 @@ div.yard-person,.yard-person:disabled{pointer-events:none}
 .ride-yard[data-step=decision] .ride-actions .pill{font-size:18px;padding:6px 19px;min-height:44px}
 .wait-hit{position:absolute;transform:translate(-50%,-50%);padding:0;background:transparent;border:0;border-radius:40%;pointer-events:auto;touch-action:manipulation;outline:none!important}
 .wait-hit:disabled{pointer-events:none}
-.ride-marks{display:grid;grid-template-columns:repeat(4,1fr)}
-.ride-marks .extra{background-color:#dbf7fb}
 @media(orientation:portrait){.ride-footer{bottom:max(3.5vh,env(safe-area-inset-bottom));width:94%;gap:12px}.yard-badge strong{font-size:20px}}
 .lesson-hand{position:absolute;z-index:4;pointer-events:none;width:clamp(80px,8vw,110px);height:auto;transform-origin:22% 7%;filter:drop-shadow(1px 3px 3px #14334975)}
-.ride-yard .keep-response{display:inline-flex;align-items:center;gap:8px;min-height:51px;padding:3px 17px 3px 10px;color:#163c52}
-.keep-response canvas{width:62px;height:34px}
-.keep-response:disabled{opacity:1}
 .lesson-tools,.turn-navigation{position:absolute;z-index:2;bottom:max(14px,env(safe-area-inset-bottom))}
 .lesson-tools{left:16px}.turn-navigation{right:16px}
 .lesson-tools .pill,.turn-navigation .pill{font-size:17px;min-height:44px}
 .ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:calc(100% - 300px)}
-.yard-person.demo-touch .yard-badge strong,.keep-response.demo-touch,.keep-response.demo-target{outline:4px solid white;box-shadow:0 0 0 7px #164a72}
-.wait-hit.demo-touch{box-shadow:0 0 0 3px white,0 0 0 6px #164a72}
+.yard-person.demo-touch .yard-badge strong{outline:3px solid white;box-shadow:0 0 0 6px #7623d4}
+.town-sign{position:absolute;left:2.8%;bottom:18%;width:clamp(112px,12vw,167px);padding:0;background:transparent;border:0;z-index:1;touch-action:manipulation}
+.town-sign img{width:100%;display:block;filter:drop-shadow(1px 3px 2px #22423770)}
+.town-sign::before{content:"";position:absolute;bottom:4%;left:9%;width:81%;height:8%;border-radius:50%;background:#36503050;filter:blur(3px)}
+.town-sign:is(:hover:enabled,:focus-visible,.demo-target,.demo-touch) img{filter:drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 3px #7623d4)}
+.sign-choices{display:flex;gap:clamp(18px,4vw,48px);justify-content:center}
+.sign-choices button{min-width:138px;display:grid;justify-items:center;gap:2px;padding:5px 15px 7px;border-radius:17px;background:#fff}
+.sign-choices img{height:56px;width:80px;object-fit:contain}
+.sign-choices button.demo-touch{box-shadow:0 0 0 4px #7623d4}
+.ride-yard[data-phase=sign-confirm] .ride-footer,.ride-yard[data-phase=sign-demo-confirm] .ride-footer{bottom:6%}
+@media(orientation:portrait){.town-sign{bottom:23%;width:clamp(108px,16vw,145px)}}
 @media(orientation:portrait){.ride-yard .ride-footer,.ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:92%;bottom:max(7.5vh,env(safe-area-inset-bottom))}}
+.town-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.ride-yard[data-phase=town-preview] .ride-footer{z-index:2}

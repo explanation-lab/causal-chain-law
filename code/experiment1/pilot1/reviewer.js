@@ -41,7 +41,7 @@ const MapleReview=(()=>{
     const steps=itinerary(ids.map(context=>({context,condition})));
     for(const step of steps){
       const area=step.context||(step.id==='end'?'end':'start');
-      const labels={...Object.fromEntries(Object.entries(RecessSquare.lessons).map(([id,lines])=>[id,lines[0]])),town:'Welcome to Maplewood',travel:'Journey to the location',story:'Watch the full story',return:'Return to the town-square slide',
+      const labels={...Object.fromEntries(Object.entries(RecessSquare.lessons).map(([id,lines])=>[id,lines[0]===RecessSquare.resetLine?lines[1]:lines[0]])),town:'Welcome to Maplewood',travel:'Journey to the location',story:'Watch the full story',return:'Return to the town-square slide',
         explore:'Explore the town',bars:'Whose turns can you change?',decision:'Choose what happens on the slides',end:'Thank you'};
       const meet=step.id.startsWith('meet-');
       const group=meet?'Meet the children':step.id==='story'?'Story':(['return','bars','decision'].includes(step.id)?'Recess Square':'Visit');
