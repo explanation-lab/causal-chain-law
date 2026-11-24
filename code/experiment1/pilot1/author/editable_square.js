@@ -53,5 +53,5 @@ async function editableSquare(kit,motion){
     }
   }
   return {objects,geometries,materials,animations:Object.fromEntries(Object.entries(animations).map(([id,row])=>[id,bytes(Float32Array.from(row))])),
-    frames:Math.ceil(end*24)+1,markers:[[1,'Leo steps aside'],[Math.round(3.75*24),'Sam climbs the treads'],[Math.round(L.climb*24)+1,'Sam sits at the chute'],[Math.round((L.climb+3.40)*24),'Sam plants both shoes'],[Math.round(mayaStart*24)+1,'Maya steps back'],[Math.round((mayaStart+L.back+.35)*24),'Maya waits beside the empty slide']]};
+    frames:Math.ceil(end*24)+1,markers:[[1,'Leo steps aside'],[Math.round(L.approach*24)+1,'Sam reaches the first stair'],[Math.round(L.climb*24)+1,'Sam sits at the chute'],[Math.round((L.climb+3.40)*24),'Sam plants both shoes'],[Math.round(mayaStart*24)+1,'Maya steps back'],[Math.round((mayaStart+L.back+.35)*24),'Maya waits beside the empty slide']]};
 }

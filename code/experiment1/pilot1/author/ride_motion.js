@@ -42,9 +42,10 @@ const SlideMotion=(()=>{
   const homeward=sequence(exit,[
     [.29,-1,[.84,0,3.08,-.10]],[.33,1,[.77,0,3.13,-.66]],
     [.39,-1,[.49,0,3.22,-1.18]],[.43,1,[.06,0,3.25,-1.57]],
-    [.43,-1,[-.42,0,3.19,-1.70]],[.43,1,[-.88,0,3.07,-1.80]],
-    [.43,-1,[-1.35,0,2.94,-1.88]],[.42,1,[-1.77,0,2.75,-2.0]],
-    [.39,-1,[-2.13,0,2.53,-1.85]],[.34,1,[-2.23,0,2.43,-.86]],
+    [.43,-1,[-.40,0,2.89,-2.03]],[.43,1,[-.86,0,2.62,-2.12]],
+    [.43,-1,[-1.31,0,2.28,-2.21]],[.42,1,[-1.72,0,1.90,-2.29]],
+    [.39,-1,[-2.10,0,1.52,-2.34]],[.37,1,[-2.43,0,1.10,-2.35]],
+    [.32,-1,[-2.59,0,.87,-2.23]],[.27,1,[-2.64,0,.78,-1.02]],
     [.33,-1,home],[.28,1,home]
   ]);
   const length={deck:0,ground:0,hello:1.85,back:aside.duration,wait:1.6,approach:approach.duration,climb:climber.duration,ride:4.25,return:homeward.duration};
@@ -150,7 +151,7 @@ const SlideMotion=(()=>{
       j.head.rotation.x=(clip==='climb'?.105:.045)*envelope;
       if(clip==='climb'){
         const x=model.group.position.x;
-        const grip=smooth((t-3.0)/.46)*(1-smooth((t-5.81)/.55));
+        const grip=smooth((t-.83)/.35)*(1-smooth((t-2.95)/.52));
         if(grip>0){
           const arm=j['shoulder -1'],elbow=j['elbow -1'],old=arm.quaternion.clone(),old2=elbow.quaternion.clone();
           const handX=Math.min(-.50,x+.17),railY=.85+(handX+2.28)*(height/1.82);

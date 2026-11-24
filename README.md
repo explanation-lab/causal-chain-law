@@ -8,7 +8,7 @@ Experiment 1, Pilot 1 opens in Recess Square in the town of Maplewood. Participa
 
 ## Review the materials
 
-Watch the square lesson or jump straight to the story action. [Turn dots, practice correction and the town sign](code/experiment1/pilot1/previews/turn-practice-handoff.mp4) · [Full playground lesson](code/experiment1/pilot1/previews/slide-lesson.mp4) · [Leo and Sam on the slide](code/experiment1/pilot1/previews/leo-and-sam.mp4) · [A rider waits on the landing](code/experiment1/pilot1/previews/waiting-on-the-landing.mp4) · [Sam’s landing](code/experiment1/pilot1/previews/orchard-hill-landing.mp4) · [Tess bumps the shelf](code/experiment1/pilot1/previews/library-shoulder-contact.mp4)
+Watch the square lesson or jump straight to the story action. [Turn dots, practice correction and the town sign](code/experiment1/pilot1/previews/turn-practice-handoff.mp4) · [Full playground lesson](code/experiment1/pilot1/previews/slide-lesson.mp4) · [Sam takes a turn on each slide](code/experiment1/pilot1/previews/leo-and-sam.mp4) · [A rider waits on the landing](code/experiment1/pilot1/previews/waiting-on-the-landing.mp4) · [Sam’s landing](code/experiment1/pilot1/previews/orchard-hill-landing.mp4) · [Tess reads as her shoulder brushes the shelf](code/experiment1/pilot1/previews/library-shoulder-contact.mp4)
 
 These archived v13 tablet recordings include the warm-up, all three stories, the returns to the square and the ending. The interactive entry and reviewer include six visits and the current return instructions. [Landscape recording](code/experiment1/pilot1/previews/participant-landscape.mp4) · [Portrait recording](code/experiment1/pilot1/previews/participant-portrait.mp4)
 
