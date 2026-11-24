@@ -160,6 +160,12 @@ const SlideYard=(()=>{
         if(!badge)return;
         const b=labels.get(n),anchor=isGuest?info.home:info.entry;
         let [x,feet]=project(l,...anchor);const bodyH=k*info.height;
+        // Keep the name and the spent mark with the child who steps aside.
+        // Otherwise the replacement rider sits under the first child's name.
+        if(!isGuest&&(p.clip==='back'||p.clip==='wait')){
+          const rest=frames[n].deck[0];
+          x+=l.side*k*(offset[0]-rest[0])/1000;feet+=k*(offset[1]-rest[1])/1000;
+        }
         let badgeTop=feet-bodyH;
         const riding=isGuest&&anim?.outcome==='other';
         const landed=riding&&p.clip!=='ground'&&anim.time>=markedAt('other',anim.test);
