@@ -6,6 +6,6 @@ const fragment=location.hash.slice(1);
 if(fragment.includes('=')){for(const [k,v] of new URLSearchParams(fragment))source.set(k,v);}
 else if(['careless','accidental','intentional'].includes(fragment))source.set('condition',fragment);
 url.searchParams.set('review','1');
-for(const key of ['context','condition','step','at','paused','controls'])if(source.has(key))url.searchParams.set(key,source.get(key));
+for(const key of ['context','condition','step','return','at','paused','controls'])if(source.has(key))url.searchParams.set(key,source.get(key));
 location.replace(url.href);
 </script><a href="index.html?review=1">Open the study reviewer</a></html>
