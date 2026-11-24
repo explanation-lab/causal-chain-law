@@ -66,6 +66,11 @@ const Ensemble = (() => {
           const widen=ease(t,9.18,12.65);
           aim=new T.Vector3(.69-.92*widen,1.10+.07*widen,-.27);
           height=T.MathUtils.lerp(Math.max(2.62,2.86/aspect),Math.max(2.95,3.80/aspect),widen);
+          if(aspect>=1){
+            const reader=ease(t,7.8,10.15);
+            aim.y-=.41*reader;
+            height+=.16*reader;
+          }
           view=new T.Vector3(1.45+11.05*widen,1.88+3.12*widen,10);
         }else if(id==='puddle'){
           const spill=1-ease(t,5.18,8.25);
