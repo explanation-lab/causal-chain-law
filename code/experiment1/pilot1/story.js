@@ -29,10 +29,10 @@ const OrchardStory = (() => {
       {id:'place',at:0,slides:[2,7,12],text:'Ravi lifts his box up high.'},
       {id:'lower',at:1.33,slides:[2,7,12],text:'He sets it on top.'},
       {id:'risk',at:2.69,slides:[2,7,12],text:'The box hangs over the edge.'},
-      {id:'approach',at:4.5,slides:[3,8,13],texts:['Ben is standing beside the shelf.','Ben looks at the shelf. Tess walks in.','Ben looks at the shelf. Tess walks in.']},
+      {id:'approach',at:4.5,slides:[3,8,13],text:'Ben is sitting on the floor, reading his book.'},
       {id:'book',at:7.36,slides:[4,null,null],texts:['Tess walks by, reading her book.',null,null]},
       {id:'contact',at:[8.93,8.33,8.30],slides:[4,9,14],texts:['As she walks, her shoulder brushes the shelf.','Tess trips and falls against the shelf.','Tess pushes the shelf on purpose.']},
-      {id:'outcome',at:10.59,slides:[5,10,15],text:'The box hits Ben.'},
+      {id:'outcome',at:10.59,slides:[5,10,15],text:'The box falls and bumps Ben on the head.'},
       {id:'notice',at:12.38,slides:[null,null,null],text:'Tess stops and looks at Ben.'}]}
   };
   // The three town visits share one 24-second sequence from placing the

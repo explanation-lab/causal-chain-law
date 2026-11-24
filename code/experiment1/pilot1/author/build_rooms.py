@@ -119,13 +119,16 @@ if blocks:
     dynamic+=[storm,flash,held,table]
 else:
     unit=pivot("Freestanding shelf",(0,.25,0));shelves("Oak shelf",0,0,1.84,1.75,unit)
+    ben_x,ben_y=1.49,-.64
+    ell("Oval reading mat",(ben_x+.065,ben_y-.23,.004),(.62,.49,.012),"568983",interior)
+    reader_book=open_book(victim,"Ben’s picture book","A34A60",picture=True)
     parcel=pivot("Overhanging box")
     box("Storage box",(0,0,0),(.64,.41,.34),"ED8C26",parcel,.028)
     box("Lid",(0,0,.168),(.676,.438,.051),"FFB748",parcel,.018)
     box("Handle",(0,-.209,.050),(.121,.012,.035),"916B43",parcel,.012)
     stool=pivot("Library step")
     for j in range(2):box("Step",(0,.085*j,.105+.15*j),(.83-.085*j,.73-.080*j,.19),"699B9C",stool,.025)
-    dynamic+=[unit,parcel,stool,held]
+    dynamic+=[unit,parcel,stool,held,reader_book]
 # Batch geometry by the pivot it follows, preserving independent hands, joints and props.
 bpy.context.view_layer.update()
 groups={}
@@ -141,13 +144,23 @@ def place(p,x,y,z,yaw,**kwargs):pose(p,(x,y,z+.004),yaw,**kwargs)
 def ankle_pose(person, angles):
     for joint,angle in zip(person['ankles'],angles):joint.rotation_euler.x=rad(angle)
 
-def victim_pose(t,x,y,hit):
-    recoil=ease(hit,hit+.32,t);rest=ease(hit+.34,hit+.95,t)
-    arms=blend_angles(((-2,-16,4),(2,-15,4)),((-47,-72,9),(-56,-48,13)),recoil)
-    place(victim,x+.14*recoil,y,-.032-.06*recoil,-43+17*rest,
-          pitch=-16*recoil+23*rest,gaze=-8+22*rest,turn=-16+15*rest,arms=arms,
-          legs=blend_angles(((0,0),(0,0)),((-21,34),(-12,23)),recoil))
-    if rest:reach(victim,1,transform(victim['body'])@Vector((-.057,-.17,.31)),rest)
+def seated_reader(t):
+    flinch=ease(10.58,10.82,t);settle=ease(10.86,11.58,t)
+    legs=((-109,56),(-106,50))
+    pose(victim,(ben_x,ben_y,-.525),18,pitch=5+10*flinch-13*settle,
+         roll=9*flinch-4*settle,gaze=30+4*flinch-20*settle,turn=-5*settle,legs=legs)
+    for (hip,knee),ankle,angles,spread in zip(victim['legs'],victim['ankles'],legs,(-28,39)):
+        hip.rotation_euler.z=rad(spread);knee.rotation_euler.z=rad(-.52*spread)
+        ankle.rotation_euler.x=rad(-sum(angles))
+    reader_book.location=(.05*settle,-.31-.03*flinch,.30-.09*settle)
+    reader_book.rotation_euler=(rad(-9-5*settle),rad(6*settle),rad(5*settle))
+    guard=ease(10.85,11.65,t)
+    for i,side in enumerate((-1,1)):
+        page=transform(reader_book)@Vector((side*.179,.025,.043))
+        if i==0:
+            temple=transform(victim['head'])@Vector((-.203,-.033,.22))
+            page=page.lerp(temple,guard)
+        reach(victim,i,page,1,elbow_pole=(side*.90,-.52,-.55))
 def falling_course(j,t,at_rest):
     # Lower courses skid, while the top four separate in the air. Only the
     # green block reaches June. Each landing follows its own flight and spin.
@@ -272,7 +285,7 @@ def block_story(t,c):
 def shelf_story(t,c):
     depart=ease(3.16,4.80,t)
     # The parcel sits beyond the right-hand edge before Tess enters the room.
-    release=ease(9.57 if c==0 else 9.43,10.05,t);drop=ease(9.98,10.61,t);land=ease(10.61,11.34,t)
+    release=ease(9.57 if c==0 else 9.43,10.05,t);drop=ease(9.98,10.58,t)
     rock_start=9.24 if c==0 else 9.42
     shake=max(0,t-rock_start)
     wobble=.078*math.sin(10.5*shake)*math.exp(-3.0*shake)
@@ -284,17 +297,21 @@ def shelf_story(t,c):
     dx,dz=.015,.171
     px=lip+dx*math.cos(tilt)+dz*math.sin(tilt)
     pz=1.791+dz*math.cos(tilt)-dx*math.sin(tilt)
-    airborne=lim((t-10.04)/.57)
+    airborne=lim((t-10.04)/.54)
     px+=.17*airborne
-    pz-=.39*airborne**2
+    pz-=.49*airborne**2
     raised=ease(.28,1.18,t);across=ease(1.30,2.08,t);lower=ease(2.17,2.64,t)
     if t<2.64:
         # Even the widest part of the lid clears the end before translating left.
         px=mix(1.368,lip+dx,across)
         pz=1.57+.469*raised-.077*lower
-    floorTime=lim((t-10.61)/.72)
-    parcel.location=(px-.35*land,.085-.50*airborne-.030*land,
-                     mix(pz,.19,floorTime**2)+.052*math.exp(-9*max(0,t-11.33))*abs(math.sin(18*max(0,t-11.33))))
+    # Clip the edge of Ben's crown, then glance off beside his reading mat.
+    # The rebound carries the box to the side, leaving his face and book clear.
+    fall=lim((t-10.58)/.66)
+    land=ease(10.58,11.24,t)
+    bounce=max(0,t-11.24)
+    parcel.location=(px-.64*(1-(1-fall)**2),.085-.59*airborne-.14*fall,
+                     mix(pz,.194,fall**2)+.052*math.exp(-9*bounce)*abs(math.sin(18*bounce)))
     shelf_motion=wobble*(1-airborne)
     parcel.location.x+=1.79*math.sin(shelf_motion)
     parcel.location.z-=lip*math.sin(shelf_motion)
@@ -321,16 +338,7 @@ def shelf_story(t,c):
     for i,side in enumerate((-1,1)):
         grip=parcel.location+Vector((.308,-side*.164,-.156))
         reach(builder,i,grip,1-ease(2.68,3.12,t),elbow_pole=(side,-.3,-1))
-    # Ben enters only after the box has been released.
-    enter=ease(4.74,7.20,t);hit=10.60
-    # His whole approach follows the open aisle in front of Ravi’s step.
-    # The box falls toward the front corner and meets him in that same spot.
-    ben_y=mix(-.85,-.76,enter)
-    victim_pose(t,mix(3.38,1.65,enter),ben_y,hit)
-    if t<hit:
-        pelvis,legs,ankles,swing=gait(2.01*enter,math.sin(math.pi*enter)**.45)
-        place(victim,mix(3.38,1.65,enter),ben_y,pelvis,-78+37*enter,gaze=-15,turn=-4,stride=swing,legs=legs)
-        ankle_pose(victim,ankles)
+    seated_reader(t)
     arrive=ease(4.62,8.16,t);hitwall=ease(8.78,9.52,t);after=ease(9.65,10.58,t)
     x=mix(-2.7,-1.26,arrive);y=-.082;z=0;pitch=2;gaze=-5;legs=None;arms=None
     if c==0:
@@ -364,11 +372,11 @@ def shelf_story(t,c):
     if c==0:tilt=2.5*ease(8.5,9.25,t)*(1-ease(9.28,9.77,t))
     notice=ease(10.65,11.29,t)
     # A common quiet look toward Ben after impact. The book lowers in her hands.
-    angle=math.degrees(math.atan2(1.79-x,-(ben_y-y)))
+    angle=math.degrees(math.atan2(ben_x-x,-(ben_y-y)))
     turn=(angle-yaw+180)%360-180
     held.location=(0,-.335-.015*notice,.285-.17*notice)
     held.rotation_euler.x=rad(22-24*notice)
-    place(trigger,x,y,z+pelvis,yaw,pitch=mix(pitch,3,notice),gaze=mix(gaze,4,notice),turn=turn*notice,roll=tilt,stride=swing,arms=arms,legs=walking_legs)
+    place(trigger,x,y,z+pelvis,yaw,pitch=mix(pitch,3,notice),gaze=mix(gaze,15,notice),turn=turn*notice,roll=tilt,stride=swing,arms=arms,legs=walking_legs)
     ankle_pose(trigger,ankles)
     held.scale=(1,)*3 if c==0 else (.00001,)*3
     if c==0:

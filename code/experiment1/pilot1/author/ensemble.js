@@ -40,15 +40,13 @@ const Ensemble = (() => {
       const master=frame(),aspect=master.right/master.top;
       let aim,height,weight,view;
       if(id==='shelf'){
-        const opening=1-ease(t,3.30,4.78);
-        weight=Math.max(opening,ease(t,4.9,7.55)*(1-ease(t,13.2,15.85)));
-        if(opening>0){
-          aim=new T.Vector3(1.15,1.37,-.03);height=Math.max(2.97,2.48/aspect);
-          view=new T.Vector3(2.8,2.2,11);
-        }else{
-          aim=new T.Vector3(.06,1.05,.06);height=Math.max(3.10,4.42/aspect);
-          view=condition==='careless'?new T.Vector3(-3.5,2.45,12):new T.Vector3(-1.05,1.75,12);
-        }
+        const reader=ease(t,3.04,4.50),approach=ease(t,4.90,7.52);
+        weight=1-ease(t,13.2,15.85);
+        // Follow Ravi's placement down to the seated reader, then widen to Tess.
+        aim=new T.Vector3(1.15,1.20-.29*reader,-.03+.24*reader);
+        aim.lerp(new T.Vector3(.45,.99,.11),approach);
+        height=T.MathUtils.lerp(Math.max(3.14,2.62/aspect),Math.max(3.10,4.46/aspect),approach);
+        view=new T.Vector3(2.8,2.2,11).lerp(condition==='careless'?new T.Vector3(-3.5,2.45,12):new T.Vector3(-1.05,1.75,12),approach);
       }else if(id==='wagon'){
         weight=ease(t,8.9,13.4)*(1-ease(t,20.3,23.95));
         const p=wagon.getWorldPosition(new T.Vector3());
@@ -160,7 +158,7 @@ const Ensemble = (() => {
       const joint=key=>actor.getObjectByName(T.PropertyBinding.sanitizeNodeName(name+' '+key));
       const eye=camera.getWorldDirection(new T.Vector3()).negate();
       const turn=ease(t,0,.53)*(1-ease(t,2.85,3.46));
-      const reading=name==='Zoe'||(['Maya','Eli','Tess'].includes(name)&&condition==='careless');
+      const reading=['Zoe','Ben'].includes(name)||(['Maya','Eli','Tess'].includes(name)&&condition==='careless');
       const holding=reading||['Ravi','Leo','Ava','Omar','Lina','Milo'].includes(name);
       const face=keep(joint('head'));
       const front=new T.Vector3(0,0,1).applyQuaternion(actor.getWorldQuaternion(new T.Quaternion()));

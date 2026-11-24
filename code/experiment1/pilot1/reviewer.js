@@ -25,10 +25,10 @@ const MapleReview=(()=>{
       ['jolt','Table moves under the tower',9.62],['fall','Blocks separate',10.17],['outcome','Green block bumps June’s shoulder',10.64],['after','June touches her shoulder',11.49]
     ],
     shelf:[
-      ['lift','Ravi lifts the box clear',1.21],['across','Box crosses above the shelf end',1.75],['place','Box settles onto the top',2.64],['risk','Ravi withdraws his hands',3.09],['approach','Tess and Ben approach',4.75],
+      ['lift','Ravi lifts the box clear',1.21],['across','Box crosses above the shelf end',1.75],['place','Box settles onto the top',2.64],['risk','Ravi withdraws his hands',3.09],['approach','Ben reads on the floor',4.75],
       ['book',['Tess walks by reading',null,null],8.10],['trip',[null,'Tess trips',null],8.91],
       ['contact',['Tess’s shoulder bumps the shelf','Tess falls against the shelf','Tess pushes the shelf on purpose.'],[9.24,9.42,9.40]],
-      ['rock','Shelf rocks',[9.32,9.51,9.51]],['tip','Orange box tips',[9.80,9.70,9.70]],['outcome','Box hits Ben',10.60],['notice','Tess stops and looks toward Ben',11.37]
+      ['rock','Shelf rocks',[9.32,9.51,9.51]],['tip','Orange box tips',[9.80,9.70,9.70]],['outcome','Box bumps Ben on the head',10.58],['notice','Tess stops and looks toward Ben',11.37]
     ]
   };
   function state(){
