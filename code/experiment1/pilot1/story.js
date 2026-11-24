@@ -4,12 +4,12 @@ const OrchardStory = (() => {
   const beats = [
     {id:'pull',at:0, slides:[3,11,19], text:'Leo is dragging his wagon up the hill.'},
     {id:'leave',at:3.75, slides:[4,12,20], text:'Leo leaves his wagon at the edge of the hill.'},
-    {id:'risk',at:5.9, slides:[5,13,21], text:'There is nothing to make sure the wagon does not roll.'},
+    {id:'risk',at:5.9, slides:[5,13,21], text:'Nothing is holding the wagon in place.'},
     {id:'approach',at:8.9, slides:[6,14,22], texts:[
-      'Maya is walking while reading. She is not paying attention to her surroundings. Sam is standing at the bottom of the hill, looking at the clouds.',
+      'Maya is reading as she walks. She isn’t looking where she’s going. Sam is standing at the bottom of the hill, looking at the clouds.',
       'Maya is walking. Sam is standing at the bottom of the hill, looking at the clouds.',
       'Maya is walking. Sam is standing at the bottom of the hill, looking at the clouds.']},
-    {id:'contact',at:14.86, slides:[7,15,23], texts:['Maya does not see the wagon and trips into it while she reads.',
+    {id:'contact',at:14.86, slides:[7,15,23], texts:['Maya doesn’t see the wagon. She trips into it while she’s reading.',
       'Oh no! Maya accidentally trips over a rock and pushes the wagon.','Maya pushes the wagon on purpose.']},
     {id:'roll',at:16.67, slides:[8,16,24], texts:['Oh no! The wagon is rolling down the hill!',
       'Oh no! The wagon is rolling down the hill!','Maya watches the wagon roll down the hill.']},
@@ -24,8 +24,8 @@ const OrchardStory = (() => {
       {id:'contact',at:8.45,slides:[4,8,12],texts:['Eli doesn’t see the tower and his bag bumps into it.','Eli hears thunder and he is startled. He bumps into the tower.','Eli pushes the block tower on purpose.']},
       {id:'outcome',at:10.77,slides:[null,null,null],text:'The blocks hit June. Her shoulder hurts.'}]},
     shelf:{name:'Maplewood Library',cast:['Ravi','Tess','Ben'],out:'to-shelf',back:'from-shelf',beats:[
-      {id:'place',at:0,slides:[2,7,12],text:'Ravi is placing a box at the top of the shelf.'},
-      {id:'approach',at:4.43,slides:[3,8,13],texts:['Ben comes in to look at the shelf. Tess sees the box on the edge and does not think it will fall.','Ben is looking at the shelf. Tess walks in.','Ben is looking at the shelf. Tess walks in.']},
+      {id:'place',at:0,slides:[2,7,12],text:'Ravi puts a box on the top shelf.'},
+      {id:'approach',at:4.43,slides:[3,8,13],texts:['Ben comes in to look at the shelf. Tess sees the box on the edge. She thinks it will stay there.','Ben is looking at the shelf. Tess walks in.','Ben is looking at the shelf. Tess walks in.']},
       {id:'contact',at:8.65,slides:[4,9,14],texts:['As Tess bends down to tie her shoe, her shoulder bumps the shelf.','Oh no! Tess tripped and fell!','Tess pushes the shelf on purpose.']},
       {id:'outcome',at:10.86,slides:[5,10,15],text:'Oh no! The box fell on Ben!'}]}
   };

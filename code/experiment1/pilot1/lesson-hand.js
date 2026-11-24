@@ -16,18 +16,24 @@ function makeLessonHand(host){
   function hide(){hand.hidden=true;last=null;host.querySelector('.demo-touch')?.classList.remove('demo-touch');}
   function tap(target,animate,press,lift){
     const box=host.getBoundingClientRect(),start=last||{x:box.width*.47,y:box.height*.72};
+    const picture=target.querySelector('canvas');
+    const aim=picture||target;
+    // Aim at the portraits on the keep response. Approach from above-left
+    // so the hand stays on screen and the words remain readable.
+    const angle=picture?150:0;
     let didPress=false;hand.hidden=false;
+    if(picture)target.classList.add('demo-target');
     animate(2450,ms=>{
-      const rect=target.getBoundingClientRect(),x=rect.left-box.left+rect.width*.50,y=rect.top-box.top+rect.height*.48;
+      const rect=aim.getBoundingClientRect(),x=rect.left-box.left+rect.width*.50,y=rect.top-box.top+rect.height*.48;
       const u=Math.min(1,ms/1080),ease=u*u*(3-2*u);
       const px=start.x+(x-start.x)*ease,py=start.y+(y-start.y)*ease;
       const down=Math.max(0,Math.min(1,(ms-1470)/190,(2160-ms)/240));
       hand.style.left=px+'px';hand.style.top=py+'px';
-      hand.style.transform='translate(-22%,-7%) scale('+(1-.20*down)+')';
+      hand.style.transform='translate(-22%,-7%) rotate('+angle+'deg) scale('+(1-.20*down)+')';
       if(ms>=1630&&!didPress){didPress=true;target.classList.add('demo-touch');press();}
       if(ms>=2120)target.classList.remove('demo-touch');
       last={x:px,y:py};
-    },()=>{target.classList.remove('demo-touch');lift();});
+    },()=>{target.classList.remove('demo-touch','demo-target');lift();});
   }
   return {tap,hide};
 }

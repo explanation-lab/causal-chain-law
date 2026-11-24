@@ -52,6 +52,6 @@ div.yard-person,.yard-person:disabled{pointer-events:none}
 .lesson-tools{left:16px}.turn-navigation{right:16px}
 .lesson-tools .pill,.turn-navigation .pill{font-size:17px;min-height:44px}
 .ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:calc(100% - 300px)}
-.yard-person.demo-touch .yard-badge strong,.keep-response.demo-touch{outline:4px solid white;box-shadow:0 0 0 7px #164a72}
+.yard-person.demo-touch .yard-badge strong,.keep-response.demo-touch,.keep-response.demo-target{outline:4px solid white;box-shadow:0 0 0 7px #164a72}
 .wait-hit.demo-touch{box-shadow:0 0 0 3px white,0 0 0 6px #164a72}
-@media(orientation:portrait){.ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:92%;bottom:82px}}
+@media(orientation:portrait){.ride-yard .ride-footer,.ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:92%;bottom:max(7.5vh,env(safe-area-inset-bottom))}}
