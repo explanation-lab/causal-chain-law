@@ -97,7 +97,7 @@ def open_book(person):
         box("Paper",(s*.108,0,.020),(.208,.226,.030),"FFF2D2",page,.009)
         for j in range(4):box("Print",(s*.11,.06-j*.033,.036),(.139,.005,.002),"77888A",page,.001)
     return book
-book=open_book(trigger) if blocks else None
+book=open_book(trigger)
 dynamic=[];count=8;basez=.64;size=.155
 if blocks:
     bag=pivot("Canvas bag",(-.237,.115,.035),trigger['body'])
@@ -136,7 +136,7 @@ else:
     box("Handle",(0,-.209,.050),(.121,.012,.035),"916B43",parcel,.012)
     stool=pivot("Library step")
     for j in range(2):box("Step",(0,.085*j,.105+.15*j),(.60,.49-.105*j,.19),"699B9C",stool,.025)
-    dynamic+=[unit,parcel,stool]
+    dynamic+=[unit,parcel,stool,book]
 # Batch geometry by the pivot it follows, preserving independent hands, joints and props.
 bpy.context.view_layer.update()
 groups={}
@@ -177,6 +177,11 @@ def block_story(t,c):
         z=(j+.5)*size
         upper=max(0,z-2.5*size)
         tip=math.radians(68)*fall
+        # The bag rocks the second course first. The upper blocks follow
+        # the new bearing before the tower comes down onto June.
+        struck=(rad(10)*ease(9.57,9.72,t)*(1-ease(9.84,10.17,t))) if c==0 else 0
+        lead=struck*(1 if j==1 else .42 if j>1 else 0)
+        tip+=lead
         lean=rocking if j>=3 else 0
         ox=offsets[j]+upper*math.sin(lean)
         px=tx+ox*math.cos(tip)+z*math.sin(tip)
@@ -285,15 +290,11 @@ def shelf_story(t,c):
     arrive=ease(4.62,8.16,t);hitwall=ease(8.78,9.52,t);after=ease(9.65,10.58,t)
     x=mix(-2.7,-1.26,arrive);y=-.082;z=0;pitch=2;gaze=-5;legs=None;arms=None
     if c==0:
-        # Her feet stay planted at the near upright. A weight shift toward
-        # her right shoe brings her right sleeve against the wood once.
-        bend=ease(7.82,9.12,t);rise=ease(10.12,11.52,t)
-        tie=bend*(1-rise);yaw=76-88*ease(7.04,8.01,t)
-        weight=ease(8.82,9.24,t)*(1-ease(9.30,9.63,t))
-        x=mix(-2.70,-1.259,arrive)+.034*weight;y=.40
-        z=-.414*tie;pitch=49*tie;gaze=23*tie
-        legs=[foot_angles(f,mix(.61,.195,tie)) for f in (-.107*tie,.265*tie)]
-        arms=((-15,-34,9),(-20,-33,10))
+        # Walk past the leading corner in profile. The near sleeve clears
+        # the upright immediately after brushing it; both hands hold the pages.
+        x=travel(t,[(4.62,-2.81),(5.4,-2.62),(8.3,-1.48),(9.28,-.96),(10.26,-.40),(12.46,.66)])
+        y=-.252+.04*ease(8.31,9.25,t)-.25*ease(9.29,10.24,t)
+        yaw=82-14*ease(9.28,10.13,t);pitch=4;gaze=31
     elif c==1:
         x=travel(t,[(4.64,-2.86),(5.21,-2.72),(8.51,-1.69),(8.88,-1.47),(9.22,-1.25),(9.48,-1.12),(9.82,-1.08)])
         u=t-8.85;y=-.165;yaw=79
@@ -309,22 +310,19 @@ def shelf_story(t,c):
         yaw=87;y=.13;x-=.27*arrive;x+=.15*hitwall-.12*after;pitch=13*hitwall-11*after;gaze=-4+8*hitwall
         arms=blend_angles(((-4,-17,5),(-4,-17,5)),((-70,-14,3),(-69,-12,3)),ease(8.24,9.41,t)*(1-after))
     walk=ease(4.62,5.31,t)*(1-ease(8.83 if c==1 else 7.62,9.20 if c==1 else 8.20,t))
+    if c==0:walk=ease(4.62,5.32,t)*(1-ease(11.93,12.46,t))
     pelvis,walking_legs,ankles,swing=gait(x+(2.86 if c==1 else 2.7),walk)
     blend=ease(7.76,8.5,t) if c==0 else ease(8.79,9.12,t) if c==1 else ease(8.17,9.0,t)
     if legs is not None:walking_legs=blend_angles(walking_legs,legs,blend)
-    if c!=2:
+    if c==1:
         ankles=[mix(a,-sum(l),blend) for a,l in zip(ankles,walking_legs)]
     tilt=0
-    if c==0:
-        tilt=19*ease(8.55,9.28,t)*(1-ease(9.30,9.69,t))
+    if c==0:tilt=2.5*ease(8.5,9.25,t)*(1-ease(9.28,9.77,t))
     place(trigger,x,y,z+pelvis,yaw,pitch=pitch,gaze=gaze,roll=tilt,stride=swing,arms=arms,legs=walking_legs)
     ankle_pose(trigger,ankles)
+    book.scale=(1,)*3 if c==0 else (.00001,)*3
     if c==0:
-        shoe=transform(trigger['ankles'][1])@Vector((0,-.12,.05))
-        # Her hands draw the two laces apart before the shoulder meets the upright.
-        pull=.024*math.sin(math.pi*ease(8.51,9.15,t))
-        for i,side in enumerate((-1,1)):
-            reach(trigger,i,shoe+Vector((side*(.028+pull),-.018,.018+pull*.35)),ease(7.92,8.90,t)*(1-rise),elbow_pole=(side,-.45,-1))
+        for i,side in enumerate((-1,1)):reach(trigger,i,transform(book)@Vector((side*.204,0,.015)),1)
     if c==1:
         reach(trigger,0,(-.934,.039,.95),ease(9.23,9.43,t)*(1-ease(9.70,10.30,t)))
     if c==2:

@@ -22,7 +22,7 @@ casts = {
 }
 title = {"picnic":"Picnic Green","puddle":"School Hallway","steps":"Garden Steps"}[place]
 bpy.ops.wm.read_factory_settings(use_empty=True)
-from models import (box, ell, tube, pivot, objmesh, finish, mat, make_person, pose, reach,
+from models import (box, ell, tube, pivot, objmesh, finish, mat, form, make_person, pose, reach,
                     travel, gait, foot_angles, expression, transform, ease, mix, lim, rad, blend_angles)
 
 scene=bpy.context.scene
@@ -74,6 +74,10 @@ def framed_panel(name,loc,w,h,base,trim):
 def outfit(person,index):
     # Accessories stay attached to the same skeleton in the films and on the slides.
     name=person["root"].name
+    if name=="Finn":
+        for arm,elbow in person['arms']:
+            form("Long blue sleeve",(0,0,0),[(-.159,.058,.057,0),(-.14,.066,.063,0),(-.04,.070,.066,0),(.024,.063,.062,0)],"187EAF",elbow)
+            form("Folded overshirt cuff",(0,0,-.156),[(0,.067,.064,0),(.039,.073,.067,0)],"A4D5DD",elbow)
     if name in ("Max","Ava"):
         for side in (-1,1):
             pts=[(side*.094+.073*math.cos(j*math.pi/8),-.202+.011*abs(math.cos(j*math.pi/8)),.185+.057*math.sin(j*math.pi/8)) for j in range(17)]
@@ -159,12 +163,28 @@ if place=='picnic':
         tube("Table brace",(x,-.35,.28),(x,.61,.28),.047,"91A08A",fixed)
     block("Far picnic bench",(-.53,.82,.42),(2.19,.28,.08),"DEAB74",.03)
     for x in (-1.30,.24):block("Bench leg",(x,.81,.21),(.11,.14,.42),"627F71")
-    cloth=make_cloth();lunch=moving("Coral lunchbox")
-    box("Insulated lunchbox",(0,0,0),(.41,.29,.215),"D94D48",lunch,.055)
-    box("Lunchbox lid",(0,0,.102),(.42,.30,.035),"F28056",lunch,.018)
-    box("Zip seam",(0,0,.072),(.418,.298,.016),"FFD994",lunch,.008)
-    box_handle(lunch,(0,0,.112),.18,.079,"4C505B")
-    ell("Apple decal",(0,-.148,-.004),(.043,.005,.04),"FFF0B9",lunch)
+    cloth=make_cloth();basket=moving("Ava's wicker picnic basket")
+    # Rounded willow body with a flared lip, alternating woven courses,
+    # upright staves, a two-piece hinged lid and an arched bentwood handle.
+    box("Woven basket body",(0,0,0),(.475,.304,.258),"B97A42",basket,.063)
+    for j in range(6):
+        z=-.111+j*.041
+        box("Willow course",(0,0,z),(.477+.002*j,.308+.001*j,.027),
+            ["DBA465","CE9255"][j%2],basket,.015)
+    for side in (-1,1):
+        for j in range(10):
+            x=-.204+j*.045
+            for row in range((j+1)%2,6,2):
+                box("Woven crossing",(x,side*.158,-.112+row*.041),(.016,.011,.038),"EFBD7C",basket,.005)
+    box("Bound upper rim",(0,0,.126),(.512,.337,.044),"9B6037",basket,.021)
+    for side in (-1,1):
+        box("Hinged wooden lid",(side*.124,0,.152),(.238,.314,.028),"E3AB69",basket,.013)
+        box("Lid hinge",(side*.013,.088,.171),(.021,.049,.012),"875238",basket,.005)
+    for j in range(20):
+        a,b=j*math.pi/20,(j+1)*math.pi/20
+        pt=lambda u:(.213*math.cos(u),0,.139+.190*math.sin(u))
+        tube("Bent willow handle",pt(a),pt(b),.017,"865027",basket)
+    for side in (-1,1):ell("Brass handle stud",(side*.218,-.006,.137),(.025,.020,.024),"F0BF62",basket)
     kite=moving("Yellow diamond kite")
     k=finish(objmesh("Kite",[(0,0,.40),(-.28,0,.06),(0,0,-.38),(.28,0,.06)],[(0,1,2),(0,2,3)]),"Kite",(0,0,0),"F4BF38",kite,False)
     k.data.materials.append(mat("EC6655"));k.data.polygons[1].material_index=1
@@ -173,15 +193,30 @@ if place=='picnic':
     block("Park plaque",(-2.04,3.53,.92),(1.23,.09,.35),"357A71")
     lettering("Picnic Green",-2.04,3.472,.92,.143,"FFF0C4")
 elif place=='puddle':
-    block("Hall floor",(0,1,-.096),(17,12,.18),"D1C6A6")
+    block("Hall floor",(0,-9,-.096),(60,46,.18),"D1C6A6")
     for i in range(-7,8):
-        for j in range(-3,4):block("Terrazzo tile",(i*.85,j*.85,-.017),(.843,.843,.034),"D8D4BC" if (i+j)%2 else "E2DBC7",.009)
-    block("Hall back wall",(0,2.23,2),(18,.17,4),"FFE2A4")
+        for j in range(-9,4):block("Terrazzo tile",(i*.85,j*.85,-.017),(.843,.843,.034),"D8D4BC" if (i+j)%2 else "E2DBC7",.009)
+    block("Hall back wall",(0,2.23,4.8),(50,.17,9.6),"FFE2A4")
     block("Hall dado",(0,2.10,.56),(17,.09,1.12),"65AFA6");block("Hall rail",(0,2.02,1.1),(17,.06,.07),"FFF2CF")
-    block("Corner return",(-2.72,1.42,1.36),(.19,1.55,2.72),"A4C9B2")
-    block("Corner guard",(-2.72,.62,1.03),(.23,.075,2.04),"4B9695")
-    block("Intersecting corridor wall",(-4.05,.72,1.36),(2.57,.17,2.72),"FFE2A4")
-    block("Return wall dado",(-4.05,.623,.54),(2.57,.05,1.08),"65AFA6")
+    # The side room opens onto the same corridor in every take. The wall
+    # between Ivy and the spill is continuous up to the door jamb.
+    for x,w in [(-4.82,3.40),(-1.78,.32)]:
+        block("Classroom front wall",(x,.69,1.52),(w,.18,3.04),"FFE2A4")
+        block("Classroom wainscot",(x,.585,.54),(w,.05,1.08),"65AFA6")
+        block("Wall cap",(x,.55,1.06),(w,.046,.065),"FFF1CF")
+    for x in (-3.08,-1.98):block("Door jamb",(x,.68,1.09),(.10,.24,2.18),"417D7D")
+    block("Door lintel",(-2.53,.69,2.22),(1.20,.24,.13),"417D7D")
+    block("Wall above door",(-2.53,.69,2.67),(1.21,.18,.77),"FFE2A4")
+    block("Classroom side wall",(-1.69,1.47,1.52),(.15,1.62,3.04),"F2D99D")
+    block("Open classroom door",(-3.02,1.19,1.07),(.07,.94,2.14),"67A69A")
+    framed_panel("Sailboat picture",(-3.60,.53,1.65),.86,.69,"77BDCF","A4754C")
+    def paper(n,xz,col):
+        pts=[(a,.439,b) for a,b in xz]
+        finish(objmesh(n,pts,[tuple(reversed(range(len(pts))))]),n,(0,0,0),col,fixed,False)
+    paper("Blue sea",[(-3.95,1.46),(-3.26,1.46),(-3.26,1.40),(-3.95,1.40)],"288EAA")
+    paper("Boat hull",[(-3.85,1.53),(-3.37,1.53),(-3.46,1.44),(-3.76,1.44)],"A14F36")
+    paper("Red sail",[(-3.62,1.55),(-3.62,1.88),(-3.80,1.55)],"C4513E")
+    paper("Cream sail",[(-3.59,1.55),(-3.59,1.83),(-3.40,1.55)],"FFF0C2")
     for i in range(5):
         x=.54+i*.46;framed_panel("Locker",(x,2.015,1.12),.45,1.77,["69A9B4","80B9B9"][i%2],"44818C")
         for j in range(3):block("Locker vent",(x,1.92,1.76-j*.041),(.21,.012,.012),"397582",.005)
@@ -203,112 +238,155 @@ else:
         edge=.05+i*.46;h=.22*(3-i);left=-3.14
         block("Stone course",((left+edge)/2,.32,h/2),(edge-left,1.65,h),"A8A888",.015)
         block("Sandstone tread",((left+edge)/2,.32,h-.021),(edge-left+.01,1.68,.043),"E3C99A",.015)
-    block("Raised garden terrace",(-1.82,1.85,.33),(1.87,1.54,.66),"C6B796")
-    for x in (-2.52,-1.43):block("Garden doorpost",(x,1.04,1.67),(.13,.16,2.03),"4F8373")
-    block("Header",(-1.98,1.04,2.65),(1.24,.17,.16),"4D8171")
-    block("Threshold",(-1.99,1.01,.681),(1.10,.26,.055),"BC996F",.013)
-    for x in (-3.73,-.81):block("Garden wall",(x,1.09,1.41),(1.17,.20,1.47),"DCC9A2")
-    for j in range(8):block("Painted door plank",(-2.49,1.15+j*.11,1.66),(.056,.108,1.91),"74A69B",.013)
-    for i in range(4):
-        x=.16+i*.34;h=.67-.124*i
-        tube("Back step railing",(x,1.03,h),(x,1.03,h+.56),.027,"4E8077",fixed)
-    tube("Sloping handrail",(.06,1.03,1.28),(1.28,1.03,.81),.047,"5D897A",fixed)
+    block("Pavilion foundation",(-1.98,2.08,.31),(3.98,2.40,.62),"BCAB87")
+    block("Interior floor",(-1.98,2.08,.637),(3.98,2.40,.046),"DAAD77")
+    for x,w in [(-2.80,2.34),(-.28,.61)]:
+        block("Garden pavilion front",(x,1.13,1.80),(w,.18,2.28),"E9D9B7")
+        block("Wall base",(x,1.02,.89),(w,.074,.43),"91AB91")
+    for x in (-1.59,-.62):block("Garden doorpost",(x,1.10,1.66),(.115,.23,2.0),"427B6D")
+    block("Header",(-1.105,1.10,2.67),(1.09,.23,.15),"427B6D")
+    block("Wall over doorway",(-1.105,1.14,2.85),(1.10,.18,.21),"E9D9B7")
+    block("Threshold",(-1.105,1.035,.686),(1.02,.27,.052),"AA7A4E",.014)
+    block("Pavilion rear wall",(-1.98,3.20,1.80),(3.98,.17,2.28),"ABD2BF")
+    for x in (-3.91,-.05):block("Pavilion return",(x,2.10,1.80),(.16,2.20,2.28),"E5D3AB")
+    block("Pavilion roof",(-1.98,2.14,3.00),(4.20,2.62,.17),"507A67",.035)
+    for j in range(8):block("Open garden door",(-1.55,1.28+j*.10,1.62),(.065,.106,1.89),"508D7D",.012)
+    framed_panel("Interior window",(-1.10,3.08,1.88),1.18,.74,"85CAD8","F1DEAE")
+    block("Window muntin",(-1.10,2.96,1.88),(.049,.036,.65),"F6E7C8")
+    # Each post begins on its own tread, all top joints meet the same rail.
+    for x,floor in [(-.10,.66),(.26,.44),(.72,.22),(1.16,0)]:
+        z=1.34-(x+.10)*.46
+        block("Rail post shoe",(x,.83,floor+.024),(.117,.117,.047),"52756D",.012)
+        tube("Baluster",(x,.83,floor+.035),(x,.83,z),.033,"508676",fixed)
+    tube("Continuous step rail",(-.18,.83,1.377),(1.25,.83,.719),.05,"518273",fixed)
+    # A pinwheel just outside the doorway gives the distracted walker a
+    # specific visible target behind and to the side of the ball.
+    tube("Pinwheel stick",(-1.89,.74,.66),(-1.89,.74,1.96),.017,"AE754B",fixed)
+    rotor=moving("Turning pinwheel",(-1.89,.73,1.95))
+    for j,col in enumerate(("F08D45","C84A63","3EABB0","F3C24D")):
+        a=j*math.pi/2
+        def blade(x,z):return (x*math.cos(a)-z*math.sin(a),-.015,x*math.sin(a)+z*math.cos(a))
+        finish(objmesh("Folded pinwheel blade",[blade(0,0),blade(.23,.07),blade(.23,.23),blade(.07,.23)],[(0,1,2),(0,2,3)]),"Folded pinwheel blade",(0,0,0),col,rotor,False)
+    ell("Pinwheel hub",(0,-.041,0),(.040,.031,.04),"FFDA64",rotor)
     ball=moving("Striped playground ball");ell("Ball shell",(0,0,0),(.237,.237,.237),"F4B132",ball)
     for lat in (-.70,-.57,.57,.70):
         z=.237*math.sin(lat);r=.237*math.cos(lat)
         for j in range(36):
             a,b=j*math.pi/18,(j+1)*math.pi/18
             tube("Ball stripe",(r*math.cos(a),r*math.sin(a),z),(r*math.cos(b),r*math.sin(b),z),.007,"257E98",ball)
-    block("Garden sign",(-.77,.97,1.77),(.95,.075,.29),"477C70")
-    lettering("Garden Steps",-.77,.921,1.77,.113,"FFF2CD")
+    block("Garden sign",(-2.73,1.005,1.95),(1.14,.075,.29),"477C70")
+    lettering("Garden Steps",-2.73,.956,1.95,.135,"FFF2CD")
 
 def picnic_story(t,c):
-    lift=ease(.5,3.65,t);pull=ease(17.56,18.78,t)
+    carry=ease(.15,2.33,t);lift=ease(1.31,3.48,t);pull=ease(17.58,18.72,t)
     cloth.value=pull
-    if t<=17.56:
-        lunch.location=(mix(.09,.415,lift),mix(.36,-.01,lift),mix(1.06,.889,lift)+.083*math.sin(lift*math.pi))
-        lunch.rotation_euler=(0,rad(4)*math.sin(lift*math.pi),-.08)
-    else:
-        u=ease(17.73,18.84,t);v=lim((t-18.84)/.66);land=ease(19.50,20.17,t)
-        lunch.location=(.415+.287*u+.29*v-.07*land,-.01-.064*u-.041*v-.27*land,.889-.081*u-.47*v*v-.123*land)
-        lunch.rotation_euler=(.11*v,mix(0,.39,u)+.66*v+.52*land,-.08)
-    # Her fingers release only once the case rests on the cloth.
+    # Carry on the outside of the left leg. Lift above the near edge before
+    # moving inward; the handle and the palm share one world-space landmark.
     if t<4.25:
-        pose(maker,(.15,.48,-.032),12+22*lift,pitch=(5+14*lift)*(1-ease(3.68,4.25,t)),gaze=17-6*ease(3.68,4.25,t),legs=((-5,10),(-5,10)))
-        grip=lunch.location+Vector((-.03,0,.188))
-        reach(maker,1,grip,1-ease(3.68,4.16,t))
-    else:departed(t,.15,.48,0,34)
-    look=ease(12.20,14.23,t)*(1-ease(17.66,18.72,t))
-    ax=travel(t,[(10.9,-2.03),(13.2,-1.56),(15.50,-.38),(16.76,.14),(17.60,.48),(18.77,.94),(19.52,1.02)])
-    weight=ease(10.9,11.9,t)*(1-ease(18.60,19.52,t))
-    # The unintentional catch happens in stride. The stumble dips the
-    # shoulders and throws the arms out. The tug starts from planted feet.
-    trip=ease(14.98,16.14,t)*(1-ease(18.33,19.56,t)) if c==1 else 0
-    if c==2:
-        ax=travel(t,[(11.8,-2.03),(13.45,-1.68),(15.75,.14),(16.30,.33),(17.52,.33),(18.77,.67),(19.42,.74)])
-        weight=ease(11.8,12.52,t)*(1-ease(15.7,16.4,t))
-    bend=(.16*look if c==0 else trip if c==1 else ease(15.62,17.25,t)*(1-ease(18.66,19.64,t)))
-    away=ease(18.36,19.66,t)
-    near=ease(14.7,17.08,t)
-    # Swing the right shoulder toward the visitor as Finn rounds the corner.
-    # The fabric, fingers and box remain visible beside his silhouette.
-    ax-=(.34 if c!=2 else .18)*near
-    dx=-.035*trip;ay=-.56+.075*trip-.72*away
-    ax-=.03*away
-    weight=max(weight,math.sin(math.pi*away)**.65)
-    pelvis,legs,ankles,swing=gait(ax+2.03+.79*away,weight)
-    if c==1:legs=blend_angles(legs,((-39,67),(18,45)),trip)
-    if c==2:legs=blend_angles(legs,((-22,40),(10,20)),bend)
-    pose(actor,(ax+dx,ay,pelvis-.13*bend-(.057*near if c==0 else 0)),78-42*near-13*away,pitch=3+32*bend+7*near,gaze=(-30*look if c==0 else 13*bend),
-         turn=(min(88,45+42*near)*look if c==0 else 12*bend),roll=8*near*(1-away),legs=legs,stride=swing,
-         arms=blend_angles(((swing*.6,-15,6),(-swing*.6,-17,7)),((-64,-23,15),(-37,-23,15)),trip))
-    for a,q in zip(actor['ankles'],ankles):a.rotation_euler.x=rad(q)
-    # The near wrist catches a fold in the trailing corner. For the careless take
-    # it swings past the corner; the head stays turned to the kite.
-    grip=cloth_vertex(23,2,0).lerp(cloth_vertex(23,2,1),pull)
-    reach(actor,1,grip,ease(16.60 if c else 17.08,17.55,t)*(1-ease(18.47,18.91,t)))
+        x=-.94+1.16*carry;y=-.745+.226*ease(1.54,2.88,t)
+        yaw=77+84*ease(1.38,2.83,t)
+        walk(maker,x,y,0,yaw,1.18*carry,math.sin(math.pi*carry)**.55,
+             pitch=3+13*lift*(1-ease(3.52,4.25,t)),gaze=9+10*lift)
+        home=transform(maker['root'])@Vector((-.382,-.038,.747))
+        grip=home.lerp(Vector((.501,-.172,1.240)),lift)
+        grip.z+=.096*math.sin(lift*math.pi)
+        basket.location=grip-Vector((0,0,.329));basket.rotation_euler=(0,0,0)
+        reach(maker,0,grip,1-ease(3.55,4.13,t),elbow_pole=(-1,-.25,-1))
+    else:
+        leave=ease(4.25,7.23,t)
+        walk(maker,.22-2.26*leave,-.519+.15*leave,0,161+111*ease(4.25,4.92,t)+55*ease(6.56,7.44,t),
+             2.27*leave,math.sin(math.pi*leave)**.55)
+        u=ease(17.78,18.84,t);v=lim((t-18.84)/.66);land=ease(19.50,20.24,t)
+        basket.location=(.501+.258*u+.239*v-.20*land,-.172+.06*u-.022*v-.30*land,
+                         .911-.10*u-.424*v*v-.151*land)
+        basket.rotation_euler=(.10*v,.41*u+.65*v+.46*land,-.05*land)
+    # Finn waits around the bend in the path until Ava has left.
+    if c==0:
+        x=travel(t,[(9.25,-5.25),(12.07,-3.35),(15.29,-1.10),(17.58,.34),(18.72,.88),(20.01,1.36),(21.18,1.60)])
+        away=ease(18.18,20.69,t)
+        y=-.68-.98*away
+        weight=ease(9.25,9.96,t)*(1-ease(20.06,21.18,t))
+        # The cuff carries the corner past the lip during an ordinary arm
+        # swing. Both hands stay loose, and his eyes follow the kite.
+        walk(actor,x,y,0,80-53*away,x+5.25+.13*away,weight,
+             pitch=3,gaze=-35*ease(11.32,13.1,t)*(1-ease(19.26,20.45,t)),
+             turn=65*ease(11.25,13.10,t)*(1-ease(19.28,20.6,t)))
+    elif c==1:
+        stumble=ease(15.39,16.27,t);recover=ease(18.63,20.12,t)
+        x=travel(t,[(9.25,-5.25),(13.22,-2.60),(15.44,-.86),(15.85,-.76),(16.55,-.19),(17.60,.21),(18.75,.77),(20.14,.88)])
+        y=-.715-.54*recover
+        w=ease(9.25,10,t)*(1-ease(16.55,17.18,t))
+        pelvis,legs,ankles,swing=gait(x+5.25,w)
+        off=stumble*(1-recover)
+        legs=blend_angles(legs,((-32,58),(29,49)),off)
+        pose(actor,(x,y,pelvis-.142*off),76-30*stumble,pitch=4+37*off,gaze=-8*off,
+             roll=12*off,legs=legs,arms=blend_angles(((swing*.6,-18,5),(-swing*.6,-19,6)),
+             ((-55,-31,32),(-48,-25,19)),off))
+        for a,q,l in zip(actor['ankles'],ankles,legs):a.rotation_euler.x=rad(mix(q,-sum(l),off))
+        grip=cloth_vertex(23,2,0).lerp(cloth_vertex(23,2,1),pull)
+        reach(actor,1,grip,ease(16.8,17.56,t)*(1-ease(18.64,19.03,t)))
+    else:
+        arrive=ease(9.25,15.8,t);plant=ease(14.93,15.96,t)
+        x=mix(-5.25,.70,arrive);y=-.66
+        ready=ease(16.08,17.23,t)*(1-ease(18.83,19.86,t))
+        pelvis,legs,ankles,swing=gait(x+5.25,math.sin(math.pi*arrive)**.53)
+        feet=[foot_angles(v,.608-.124*ready) for v in (-.059,.087)]
+        legs=blend_angles(legs,feet,plant)
+        pose(actor,(x,y,mix(pelvis,-.032-.124*ready,plant)),78+97*plant,
+             pitch=4+32*ready,gaze=27*plant-7*pull,roll=-10*pull*ready,
+             stride=swing,legs=legs)
+        for a,q,l in zip(actor['ankles'],ankles,legs):a.rotation_euler.x=rad(mix(q,-sum(l),plant))
+        grip=cloth_vertex(23,2,0).lerp(cloth_vertex(23,2,1),pull)
+        reach(actor,0,grip,ease(16.20,17.15,t)*(1-ease(18.76,19.28,t)))
     hit=ease(19.45,19.79,t);settle=ease(19.79,20.82,t)
     sitting(hurt,1.31,.04,0,-73,-3-10*hit+31*settle,4+13*settle,-9+8*hit,settle)
-    kite.location=(1.70+.10*math.sin(.7*t),1.88,2.47+.08*math.sin(.64*t))
+    kite.location=(.99+.10*math.sin(.7*t),1.13,2.39+.08*math.sin(.64*t))
     kite.rotation_euler.y=.12*math.sin(.78*t)
 def hallway_story(t,c):
-    spill=ease(1.12,2.48,t);depart=ease(5.05,7.80,t)
-    x=-.18+2.57*depart;y=.43+.97*depart
-    walk(maker,x,y,0,9+120*ease(4.6,5.58,t)-159*ease(7.1,8.13,t),2.73*depart,
-         math.sin(math.pi*depart)**.5,pitch=9*spill*(1-depart),gaze=27*ease(2.55,3.43,t)*(1-depart))
-    tip=ease(.53,1.53,t)*(1-ease(2.89,3.62,t))
-    grip=transform(maker['body'])@Vector((.23,-.243,.164))
-    cup.location=grip;cup.rotation_euler=(1.79*tip,0,.05)
-    reach(maker,1,grip,1)
+    spill=ease(1.37,2.58,t);depart=ease(5.05,7.80,t)
+    x=-.28+2.67*depart;y=.40+.97*depart
+    drop=lim((t-.91)/.48);notice=ease(1.08,1.83,t)*(1-depart)
+    walk(maker,x,y,0,11+120*ease(4.6,5.58,t)-159*ease(7.1,8.13,t),2.85*depart,
+         math.sin(math.pi*depart)**.5,pitch=11*notice,gaze=33*notice)
+    # His fingers lose the bottle. It hits the tiles and rolls onto its
+    # side before the water spreads. His later departure is a separate beat.
+    grip=Vector((-.015,.115,.974));grip.z+=.022*math.sin(math.pi*ease(.44,.92,t))
+    cup.location=grip.lerp(Vector((.082,-.02,.081)),drop*drop)
+    cup.location.x+=.105*ease(1.39,1.90,t)
+    cup.rotation_euler=(1.68*ease(.91,1.51,t)-.09*ease(1.54,1.90,t),0,.04)
+    reach(maker,1,grip+Vector((-.03,-.05,-.15*notice)),1-ease(1.61,2.47,t))
     nozzle=transform(cup)@Vector((0,0,.155));stream.location=(nozzle.x,nozzle.y,.014)
-    f=ease(1.19,1.44,t)*(1-ease(2.51,2.89,t))
+    f=ease(1.28,1.40,t)*(1-ease(2.11,2.48,t))
     stream.scale=(max(.001,f),max(.001,f),max(.001,(nozzle.z-.014)/.8*f))
-    wet.location=(0,-.12,0);wet.scale=(max(.001,spill),max(.001,spill),max(.001,spill))
-    if c==0:
-        route=[(11.7,-2.13),(13.85,-2.13),(14.75,-1.93),(16.45,-.68),(17.33,-.32),(18.42,.26),(19.14,.74)]
-    else:route=[(11.75,-2.13),(13.45,-1.99),(15.33,-1.34),(16.65,-.84),(17.31,-.56),(18.44,.16),(19.14,.74)]
-    ax=travel(t,route);ay=mix(.85,-.125,ease(11.6,15.62,t))
-    skating=ease(16.23 if c==0 else 16.55,17.64,t)*(1-ease(19.18,20.80,t))
-    energy=ease(11.6,13.32,t)*(1-ease(16.4,17.55,t))
-    dist=(ax+2.13)+(.85-ay)
-    pelvis,legs,ankles,swing=gait(dist*(1.45 if c==0 else 1),energy)
-    if c==0:
-        running=ease(13.75,14.65,t)*(1-ease(16.53,17.20,t))
-        pulse=math.sin(dist*11.2)
-        pelvis+=.074*abs(pulse)*running
-        legs=[(hip-6*running,knee+max(0,side*pulse)*38*running) for (hip,knee),side in zip(legs,(-1,1))]
-        swing*=1+.55*running
-    lunge=((-59,47),(17,33)) if c!=2 else ((-34,34),(-16,37))
+    wet.location=(0,-.18,0);wet.scale=(max(.001,spill),max(.001,spill),max(.001,spill))
+    # Initially inside the side room, with a wall across her line of sight.
+    ax=travel(t,[(10.9,-3.66),(12.16,-2.54),(13.57,-2.52),(14.65,-2.05),(16.36,-1.00),(16.69,-.85),(17.30,-.53),(18.53,.25),(19.14,.60),(19.79,.49)])
+    ay=travel(t,[(10.9,1.68),(12.16,1.30),(13.57,.25),(14.65,-.26),(16.36,-.265),(19.18,-.28)])
+    skating=ease(16.40 if c==0 else 16.55,17.35,t)*(1-ease(19.19,20.62,t))
+    energy=ease(10.9,11.54,t)*(1-ease(16.45,17.43,t))
+    dist=(ax+3.66)+(1.68-ay)
+    pelvis,legs,ankles,swing=gait(dist*(1.26 if c==0 else 1),energy)
+    run=ease(12.8,14.20,t)*(1-ease(16.48,17.18,t)) if c==0 else 0
+    pulse=math.sin(dist*10.3)
+    pelvis+=.062*abs(pulse)*run
+    legs=[(hip-6*run,knee+max(0,side*pulse)*42*run) for (hip,knee),side in zip(legs,(-1,1))]
+    lunge=((-62,40),(20,44)) if c!=2 else ((-35,49),(21,29))
     legs=blend_angles(legs,lunge,skating)
-    pose(actor,(ax-.20*ease(19.19,20.88,t),ay,pelvis-.128*skating),15+64*ease(12.7,15.67,t)-(24 if c==2 else 0)*skating,
-         pitch=7*energy+(-23 if c==1 else 8)*skating,gaze=(18 if c==2 else -10)*skating,
-         turn=(-95*ease(12.3,14.56,t)*(1-ease(17.05,18.36,t)) if c==0 else 0),
-         roll=(12 if c==1 else 4)*skating,stride=swing,legs=legs,
-         arms=blend_angles(((swing*.8,-26,6),(-swing*.8,-25,6)),((-53,-26,33),(21,-33,34)),skating))
+    looking=ease(12.8,14.6,t)*(1-ease(17.18,18.28,t)) if c==0 else 0
+    spot=ease(14.62,15.70,t)*(1-ease(18.42,19.16,t)) if c==2 else 0
+    yaw=5+78*ease(13.10,15.25,t)-23*skating*(c==2)
+    pose(actor,(ax,ay,pelvis-.113*skating),yaw,pitch=7*energy+(-24 if c==1 else 7)*skating,
+         gaze=25*spot-7*looking,turn=91*looking,roll=(14 if c==1 else 4)*skating,stride=swing,legs=legs,
+         arms=blend_angles(((swing*.8,-26,6),(-swing*.8,-25,6)),((-48,-26,27),(19,-33,29)),skating))
+    actor['body'].rotation_euler.z+=rad(39*looking)
     for a,leg,q in zip(actor['ankles'],legs,ankles):a.rotation_euler.x=rad(mix(q,-sum(leg),skating))
-    fall=ease(19.13,19.90,t);settle=ease(19.88,21.03,t)
+    # Ivy's upper arm meets Max's near arm in profile. He yields on the
+    # contact exposure, before her head can travel into his silhouette.
+    bump=ease(18.83,19.13,t)*(1-ease(19.16,19.48,t))
+    actor['arms'][1][0].rotation_euler.x-=rad(19*bump)
+    fall=ease(19.09,19.90,t);settle=ease(19.88,21.03,t)
     legs=blend_angles(((0,0),(0,0)),((-109,56),(-106,50)),fall)
-    pose(hurt,(1.08+.56*fall,-.13,-.032-.508*fall),-70-7*fall,
+    pose(hurt,(1.04+.60*fall,.023,-.032-.508*fall),-70-7*fall,
          pitch=-18*fall+39*settle,gaze=5+22*settle,legs=legs,
          arms=blend_angles(((-5,-17,4),(-8,-20,5)),((-49,-32,25),(-56,-22,26)),fall))
     for a,l in zip(hurt['ankles'],legs):a.rotation_euler.x=rad(-sum(l))
@@ -338,22 +416,41 @@ def steps_story(t,c):
     else:
         walk(maker,-.42-2.45*depart,.365-.37*depart,top,15-108*ease(4.64,5.55,t)+120*ease(7.20,8.25,t),
              2.48*depart,math.sin(math.pi*depart)**.5,gaze=6)
-    wear=ease(13.21,16.85,t)
-    ax=travel(t,[(11.5,-1.98),(13.13,-1.93),(15.00,-1.44),(16.8,-.85),(17.8,-.57),(18.47,-.48)])
-    ay=mix(1.32,-.103,wear)
-    walkw=ease(11.5,12.65,t)*(1-ease(16.88,18.00,t))
-    caught=ease(14.27,15.16,t)*(1-ease(18.16,19.56,t)) if c==1 else 0
-    tap=ease(17.23,17.90,t)*(1-ease(17.97,18.84,t))
-    pelvis,legs,ankles,swing=gait((ax+1.98)+(1.32-ay),walkw)
-    yaw=9+75*ease(13.31,16.21,t)
-    legs=blend_angles(legs,((9,40),(-26,44)),caught)
-    legs=blend_angles(legs,((-10,21),(-47,30)),tap)
-    wind=ease(16.65,17.21,t)*(1-ease(17.26,17.70,t)) if c==2 else 0
-    legs=blend_angles(legs,((-7,13),(27,36)),wind)
-    pose(actor,(ax,ay,top+pelvis-.072*caught),yaw,pitch=4+29*caught+5*tap,
-         gaze=(-17 if c==0 else 21 if c==2 else -7)*ease(13,15.43,t),turn=(-67 if c==0 else 0)*ease(13.21,15.43,t)*(1-ease(18.0,19.65,t)),
-         arms=blend_angles(((swing*.58,-20,6),(-swing*.58,-19,7)),((-58,-21,21),(-43,-18,28)),caught),legs=legs)
+    rotor.rotation_euler.y=.95*t
+    # The doorway and the threshold are on the same level as the top step.
+    # Theo emerges only after Lina has walked away and the ball has settled.
+    ax=travel(t,[(11.04,-1.93),(12.78,-1.10),(14.46,-1.07),(15.43,-.90),(16.56,-.67),(17.81,-.38),(18.72,-.37)])
+    ay=travel(t,[(11.04,1.83),(12.78,1.61),(14.46,1.08),(15.43,.80),(16.56,.41),(17.81,.13),(18.72,-.13)])
+    if c==0:
+        ax-=.075*ease(15.2,17.88,t);ay-=.31*ease(15.33,17.81,t)-.19*ease(17.90,18.69,t)
+    if c==2:
+        ax-=.14*ease(15.33,17.42,t);ay-=.10*ease(16.2,17.35,t)
+    weight=ease(11.04,11.82,t)*(1-ease(16.64 if c==2 else 17.90,17.35 if c==2 else 18.74,t))
+    dist=(ax+1.93)+(1.83-ay);pelvis,legs,ankles,swing=gait(dist,weight)
+    caught=ease(14.30,14.98,t)*(1-ease(17.81,19.12,t)) if c==1 else 0
+    gaze=ease(13.54,14.79,t)*(1-ease(18.16,19.08,t))
+    yaw=67-65*ease(12.0,13.20,t)+22*ease(15.28,17.45,t)
+    if c==2:yaw+=47*ease(15.3,17.1,t)
+    tap=ease(17.36,17.81,t)*(1-ease(17.86,18.57,t))
+    if c==0:
+        # The leading foot is already past the ball. The rear shoe grazes
+        # it on the inside of the swing, without stopping for a kick.
+        legs=blend_angles(legs,((-15,25),(28,23)),tap)
+    elif c==1:
+        legs=blend_angles(legs,((20,56),(-25,41)),caught)
+        legs=blend_angles(legs,((17,52),(-35,21)),tap)
+    else:
+        wind=ease(16.62,17.13,t)*(1-ease(17.18,17.67,t))
+        legs=blend_angles(legs,((0,9),(22,29)),wind)
+        legs=blend_angles(legs,((0,8),(-23,15)),tap)
+    pose(actor,(ax,ay,top+pelvis-.083*caught),yaw,pitch=3+31*caught+4*tap,
+         gaze=(-14 if c==0 else 27 if c==2 else -7)*gaze,turn=(-75 if c==0 else 0)*gaze,
+         arms=blend_angles(((swing*.58,-20,6),(-swing*.58,-19,7)),((-66,-21,27),(-51,-19,30)),caught),legs=legs)
     for a,l,q in zip(actor['ankles'],legs,ankles):a.rotation_euler.x=rad(mix(q,-sum(l),max(tap,caught)))
+    for ankle in actor['ankles']:
+        sole=transform(ankle)@Vector((0,-.046,-.079))
+        if sole.z<top:
+            actor['root'].location.z+=top-sole.z
     hit=ease(19.89,20.24,t);rest=ease(20.22,21.22,t)
     sitting(hurt,2.18,-.08,0,-77,31-44*hit+32*rest,18-24*hit+21*rest,tying=1-hit,protect=rest)
 

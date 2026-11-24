@@ -2,7 +2,7 @@
 // positions, handrails and playground photography all use these landmarks.
 const SlideMotion=(()=>{
   const T=THREE,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
-  const height=1.245,home=[-2.29,0,2.38,0],entry=[0,height,.025,.19],bay=[1.01,height,-.34,-.13];
+  const height=1.245,home=[-2.62,0,.79,0],entry=[0,height,.025,.19],bay=[1.01,height,-.34,-.13];
   const steps=Array.from({length:5},(_,i)=>({x:-1.98+.30*i,y:(i+1)*height/6,z:-.16}));
   const path=new T.CatmullRomCurve3([[0,height,.025],[.035,1.23,.37],[.12,1.12,.79],[.31,.81,1.28],[.49,.51,1.73],[.66,.28,2.16],[.79,.175,2.58],[.83,.16,2.81]].map(v=>V(...v)));
   const exit=[.86,0,3.07,.19];
@@ -19,13 +19,18 @@ const SlideMotion=(()=>{
     }
     return {duration:time,start,end:feet,beats};
   }
+  // Both lanes share this ground mark at the foot of their stairs. The
+  // front shoe lands on the first tread on the last exposure before the cut.
+  const toStair=[
+    [.20,1,[-2.57,0,.74,.70]],
+    [.29,-1,[-2.44,0,.43,2.48]],
+    [.29,1,[-2.29,0,.10,2.57]],
+    [.30,-1,[steps[0].x,steps[0].y,steps[0].z,1.93]]
+  ];
+  const approach=sequence(home,toStair);
   const climber=sequence(home,[
-    [.31,1,[-2.27,0,2.36,-.5]],[.35,-1,[-2.34,0,2.21,-1.7]],
-    [.41,1,[-2.40,0,1.94,-2.86]],[.42,-1,[-2.39,0,1.48,-3.06]],
-    [.43,1,[-2.38,0,1.01,-3.10]],[.42,-1,[-2.37,0,.53,-3.13]],
-    [.39,1,[-2.38,0,.12,2.83]],[.37,-1,[-2.32,0,-.13,1.80]],
-    [.32,1,[-2.29,0,-.16,Math.PI/2]],
-    ...steps.map((s,i)=>[.46,i%2?1:-1,[s.x,s.y,s.z,Math.PI/2]]),
+    ...toStair,
+    ...steps.slice(1).map((s,i)=>[.46,i%2?-1:1,[s.x,s.y,s.z,Math.PI/2]]),
     [.47,1,[-.47,height,-.16,1.55]],[.37,-1,[-.18,height,-.15,1.27]],
     [.36,1,[-.03,height,-.04,.55]],[.36,-1,entry],[.28,1,entry]
   ]);
@@ -42,7 +47,7 @@ const SlideMotion=(()=>{
     [.39,-1,[-2.13,0,2.53,-1.85]],[.34,1,[-2.23,0,2.43,-.86]],
     [.33,-1,home],[.28,1,home]
   ]);
-  const length={deck:0,ground:0,hello:1.85,back:aside.duration,wait:1.6,climb:climber.duration,ride:4.25,return:homeward.duration};
+  const length={deck:0,ground:0,hello:1.85,back:aside.duration,wait:1.6,approach:approach.duration,climb:climber.duration,ride:4.25,return:homeward.duration};
   const instances=new WeakMap();
   function prepare(model){
     if(instances.has(model))return instances.get(model);
@@ -137,11 +142,11 @@ const SlideMotion=(()=>{
   function apply(model,clip,t){
     const j=model.joints;let feet;
     if(clip==='ride')feet=sitting(model,t);
-    else if(['back','climb','return'].includes(clip)){
-      const seq={back:aside,climb:climber,return:homeward}[clip],p=feetAt(seq,t);
+    else if(['back','approach','climb','return'].includes(clip)){
+      const seq={back:aside,approach,climb:climber,return:homeward}[clip],p=feetAt(seq,t);
       feet=standPose(model,p.feet,p.bob,p.swing);
       const envelope=Math.sin(Math.PI*Math.min(1,t/seq.duration));
-      j.head.rotation.y=(clip==='back'?.44:clip==='climb'?-.20:-.14)*envelope;
+      j.head.rotation.y=(clip==='back'?.44:clip==='approach'?.36:clip==='climb'?-.20:-.14)*envelope;
       j.head.rotation.x=(clip==='climb'?.105:.045)*envelope;
       if(clip==='climb'){
         const x=model.group.position.x;

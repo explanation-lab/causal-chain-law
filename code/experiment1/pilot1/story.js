@@ -26,35 +26,35 @@ const OrchardStory = (() => {
     shelf:{name:'Maplewood Library',cast:['Ravi','Tess','Ben'],out:'to-shelf',back:'from-shelf',beats:[
       {id:'place',at:0,slides:[2,7,12],text:'Ravi puts a box on the top shelf.'},
       {id:'risk',at:2.50,slides:[2,7,12],text:'The box hangs over the edge.'},
-      {id:'approach',at:4.5,slides:[3,8,13],texts:['Ben looks over. Tess thinks the box will stay.','Ben looks at the shelf. Tess walks in.','Ben looks at the shelf. Tess walks in.']},
-      {id:'shoe',at:7.36,slides:[4,null,null],texts:['Tess bends down to tie her shoe.',null,null]},
-      {id:'contact',at:[8.93,8.33,8.30],slides:[4,9,14],texts:['Her shoulder bumps the shelf.','Tess trips and falls against the shelf.','Tess pushes the shelf on purpose.']},
+      {id:'approach',at:4.5,slides:[3,8,13],texts:['Ben is standing beside the shelf.','Ben looks at the shelf. Tess walks in.','Ben looks at the shelf. Tess walks in.']},
+      {id:'book',at:7.36,slides:[4,null,null],texts:['Tess walks by, reading her book.',null,null]},
+      {id:'contact',at:[8.93,8.33,8.30],slides:[4,9,14],texts:['As she walks, her shoulder brushes the shelf.','Tess trips and falls against the shelf.','Tess pushes the shelf on purpose.']},
       {id:'outcome',at:10.59,slides:[5,10,15],text:'The box falls and hits Ben.'}]}
   };
   // The three town visits share one 24-second sequence from placing the
   // hazard to the injury. Conditional lines change only the second child's act.
   const townVisits={
     picnic:{name:'Picnic Green',cast:['Ava','Finn','Zoe'],beats:[
-      [0,'Ava puts her lunchbox at the edge of the picnic table.'],
-      [3.9,'Ava leaves the lunchbox there and walks away.'],
+      [0,'Ava puts her picnic basket at the edge of the picnic table.'],
+      [3.9,'Ava leaves the basket there and walks away.'],
       [7.1,'A corner of the cloth hangs into the path.'],
       [10.2,'Zoe is sitting on the grass beside the table.'],
       [13.2,['Finn walks by, looking up at a kite.','Finn walks along the path. Suddenly he stumbles.','Finn walks up to the corner of the cloth.']],
-      [16.25,['His hand catches the cloth and drags it along.','He grabs the cloth to steady himself.','Finn tugs the cloth on purpose.']],
-      [19.35,'The lunchbox slides off and bumps Zoe’s knee.']]},
+      [16.25,['His sleeve catches the cloth and pulls it along.','He grabs the cloth to steady himself.','Finn tugs the cloth on purpose.']],
+      [19.35,'The basket slides off and bumps Zoe’s knee.']]},
     puddle:{name:'Maplewood School Hallway',cast:['Omar','Ivy','Max'],beats:[
-      [0,'Omar spills water in the middle of the hallway.'],
+      [0,'Omar drops his water bottle by accident. Water spills out.'],
       [4.15,'Omar sees the puddle. He walks away.'],
       [8.25,'The floor is still wet. Max is waiting nearby.'],
-      [12.25,['Ivy runs around the corner, looking behind her.','Ivy walks around the corner.','Ivy comes around the corner and looks at the puddle.']],
+      [12.25,['Ivy runs out, looking back at a picture.','Ivy walks around the corner.','Ivy comes around the corner and looks at the puddle.']],
       [15.8,['She runs through the water and slips.','Her foot slips at the edge of the puddle.','Ivy slides across the puddle on purpose.']],
       [19.0,'Ivy bumps Max. He falls and hurts his knee.']]},
     steps:{name:'Garden Steps',cast:['Lina','Theo','Milo'],beats:[
       [0,'Lina puts a big ball at the edge of the top step.'],
       [4.2,'Lina leaves the ball there and walks away.'],
       [8.6,'Milo is tying his shoe at the bottom of the steps.'],
-      [12.5,['Theo walks out of the doorway, looking away.','Theo steps through the doorway and stumbles.','Theo walks up to the ball and looks down.']],
-      [16.05,['His foot catches the ball.','His foot bumps the ball as he stumbles.','Theo nudges the ball with his foot on purpose.']],
+      [12.5,['Theo walks out, looking at a pinwheel.','Theo catches his toe on the doorway and stumbles.','Theo walks up to the ball and looks down.']],
+      [16.05,['His back foot bumps the ball as he walks by.','His foot bumps the ball as he stumbles.','Theo nudges the ball with his foot on purpose.']],
       [19.25,'The ball bounces down the steps and bumps Milo’s leg.']]}
   };
   for(const [id,place] of Object.entries(townVisits)){

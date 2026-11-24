@@ -74,15 +74,17 @@ async function main(){
         if(!doorsOnly)await movie(page,dir,'town',{kind:'town',id:'town'},0,fps*5);
         for(const id of ['to-hill','to-square','to-blocks','from-blocks','to-shelf','from-shelf']){
           if(doorsOnly&&!/blocks|shelf/.test(id))continue;
+          const door=process.argv.find(a=>a.startsWith('--door='))?.slice(7);
+          if(door&&!id.endsWith(door))continue;
           await page.evaluate(id=>prepareTown(id),id);
           const indoor=/blocks|shelf/.test(id);
-          for(const condition of indoor?conditions:['intentional']){
+          for(const condition of indoor?(selected?[selected]:conditions):['intentional']){
             const file=journeyFile(id,condition);
             await movie(page,dir,file,{kind:'town',id,condition},0,fps*(indoor?6.5:4));
           }
         }
       }
-      if(neighborhood&&!samples&&!storyOnly&&!greetingsOnly){
+      if(neighborhood&&!samples&&!storyOnly&&!greetingsOnly&&!process.argv.includes('--performances-only')){
         const town=await browser.newPage({viewport:{width:w,height:h}});
         const entry=new URL(url);entry.searchParams.delete('room');await town.goto(entry.href);
         await town.evaluate(()=>window.sceneReady);

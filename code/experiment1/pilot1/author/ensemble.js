@@ -36,14 +36,14 @@ const Ensemble = (() => {
     }
     const draw=()=>renderer.render(scene,frame());
     const moving=cam.clone(),ease=T.MathUtils.smoothstep;
-    function story(t,wagon){
+    function story(t,wagon,condition){
       const master=frame(),aspect=master.right/master.top;
       let aim,height,weight,view;
       if(id==='shelf'){
         weight=ease(t,4.9,7.55)*(1-ease(t,12,15.85));
         aim=new T.Vector3(-.25,1.07,-.10);
         height=Math.max(3.10,4.86/aspect);
-        view=new T.Vector3(-1.05,1.75,12);
+        view=condition==='careless'?new T.Vector3(-5.1,3.1,12):new T.Vector3(-1.05,1.75,12);
       }else if(id==='wagon'){
         weight=ease(t,8.9,13.4)*(1-ease(t,20.3,23.95));
         const p=wagon.getWorldPosition(new T.Vector3());
@@ -55,9 +55,26 @@ const Ensemble = (() => {
         // Move in from the ensemble to the hand, foot or wet floor. Keep
         // the receiving child and the complete path of the object in view.
         weight=ease(t,11.8,16.10)*(1-ease(t,20.35,23.8));
-        aim=new T.Vector3(id==='picnic'?.05:id==='puddle'?.45:-.38,id==='steps'?1.06:id==='picnic'?1.21:.90,.04);
-        height=Math.max(id==='steps'?3.05:id==='picnic'?3.26:2.67,(id==='puddle'?5.15:id==='steps'?6.14:4.9)/aspect);
-        view=new T.Vector3(id==='picnic'?5.35:id==='steps'?1.6:1.1,id==='picnic'?3.95:3.05,11.5);
+        const follow=ease(t,17.58,19.65);
+        if(id==='picnic'){
+          const setting=(1-ease(t,7.32,10.15));
+          weight=Math.max(weight,setting);
+          aim=new T.Vector3(.20+.22*follow-.30*(1-ease(t,.05,2.42)),1.18,.12);
+          height=Math.max(2.98,3.85/aspect);view=new T.Vector3(8.0,4.0,5.0);
+        }else if(id==='puddle'){
+          weight=ease(t,10.03,12.35)*(1-ease(t,20.35,23.8));
+          aim=new T.Vector3(-2.42+1.39*ease(t,13.65,16.24)+1.94*ease(t,16.10,19.28),.90,.04);
+          height=Math.max(2.62,3.10/aspect);view=new T.Vector3(3.30,2.95,11);
+        }else{
+          aim=new T.Vector3(-.57+1.48*follow,1.14,-.25);
+          height=Math.max(3.06,3.75/aspect);view=new T.Vector3(2.65,3.59,12);
+        }
+      }else if(condition==='careless'&&id==='blocks'){
+        weight=ease(t,4.5,7.62)*(1-ease(t,11.46,14.65));
+        aim=new T.Vector3(-.64+.90*ease(t,9.62,10.73),1.10,-.41);
+        height=Math.max(2.76,3.42/aspect);// Look along the edge of the supply stool to expose the bag and
+        // the first moving block. Follow the fall across to June.
+        view=new T.Vector3(-11.7,4.4,.55).lerp(new T.Vector3(-2.0,3.25,10.8),ease(t,9.72,10.61));
       }else{
         // Follow Eli while keeping the window, his feet and the tower
         // within the same shot in every condition.
@@ -70,7 +87,7 @@ const Ensemble = (() => {
       const direction=master.getWorldDirection(new T.Vector3());
       const center=master.position.clone().addScaledVector(direction,22).lerp(aim,weight);
       direction.negate().lerp(view.normalize(),weight).normalize();
-      moving.position.copy(center).addScaledVector(direction,22);moving.lookAt(center);
+      moving.position.copy(center).addScaledVector(direction,id==='blocks'&&condition==='careless'?22-17*weight:22);moving.lookAt(center);
       moving.top=T.MathUtils.lerp(master.top,height/2,weight);moving.bottom=-moving.top;
       moving.right=moving.top*aspect;moving.left=-moving.right;
       moving.updateProjectionMatrix();renderer.render(scene,moving);
@@ -114,12 +131,22 @@ const Ensemble = (() => {
     }
     const faceLight=new T.PointLight(0xffedce,0,1.4);scene.add(faceLight);
     function greet(actor,name,t,condition){
-      const camera=frame(),saved=[];
+      let camera=frame();
+      const inset={Ava:[2.2,.40,1.6],Finn:[.7,.40,2.6],Ivy:[-1.75,.86,.14],Theo:[-1.32,.63,.20]}[name];
+      if(inset){
+        // Meet the second child where they wait, before they enter the main action.
+        const aspect=camera.right/camera.top,at=actor.getWorldPosition(new T.Vector3());
+        at.y+=.97;camera=camera.clone();camera.top=1.35;camera.bottom=-1.35;
+        camera.right=aspect*1.35;camera.left=-camera.right;
+        camera.position.copy(at).add(new T.Vector3(...inset));camera.lookAt(at);
+        camera.updateProjectionMatrix();camera.updateMatrixWorld();
+      }
+      const saved=[];
       const keep=o=>{saved.push([o,o.quaternion.clone()]);return o;};
       const joint=key=>actor.getObjectByName(T.PropertyBinding.sanitizeNodeName(name+' '+key));
       const eye=camera.getWorldDirection(new T.Vector3()).negate();
       const turn=ease(t,0,.53)*(1-ease(t,2.85,3.46));
-      const reading=(name==='Maya'||name==='Eli')&&condition==='careless';
+      const reading=['Maya','Eli','Tess'].includes(name)&&condition==='careless';
       const holding=reading||['Ravi','Leo','Ava','Omar','Lina','Milo'].includes(name);
       const face=keep(joint('head'));
       const front=new T.Vector3(0,0,1).applyQuaternion(actor.getWorldQuaternion(new T.Quaternion()));
@@ -129,13 +156,14 @@ const Ensemble = (() => {
       if(reading)face.rotateX(-.43*turn);
       else if(holding)face.rotateX(.12*turn*Math.sin(t*4.4));
       else{
-        const arm=keep(joint('shoulder 1')),elbow=keep(joint('elbow 1'));
-        arm.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-.13,0,1.75)),turn);
-        elbow.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-.21,0,.99+.42*Math.sin(t*8.4))),turn);
+        const hand=name==='Theo'?-1:1;
+        const arm=keep(joint('shoulder '+hand)),elbow=keep(joint('elbow '+hand));
+        arm.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-.13,0,hand*1.75)),turn);
+        elbow.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-.21,0,hand*(.99+.42*Math.sin(t*8.4)))),turn);
       }
       const brow=face.getWorldPosition(new T.Vector3());brow.y+=.23;
       faceLight.position.copy(brow).addScaledVector(eye,.54);faceLight.position.y+=.15;
-      faceLight.intensity=.32*turn;draw();faceLight.intensity=0;
+      faceLight.intensity=.32*turn;renderer.render(scene,camera);faceLight.intensity=0;
       const canvas=renderer.domElement;plate.width=canvas.width;plate.height=canvas.height;
       const w=plate.width,h=plate.height;ctx.drawImage(canvas,0,0);silhouette(actor,camera,w,h);
       brow.y+=.28;brow.project(camera);

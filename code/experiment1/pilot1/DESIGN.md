@@ -14,8 +14,8 @@ The reviewer includes all eighteen versions. If the context pool grows, the part
 | --- | --- | --- | --- | --- |
 | Orchard Hill | Leo | Maya | Sam | Maya reads and bumps the wagon, trips over a stone, or deliberately pushes it. The wagon rolls downhill and hits Sam. |
 | Maplewood School | Nora | Eli | June | Eli’s bag catches the tower while he reads, a thunderstorm startles him into it, or he pushes the tower on purpose. The blocks strike her shoulder. |
-| Maplewood Library | Ravi | Tess | Ben | Tess sees the overhanging box and brushes the shelf as she bends to tie her shoe, trips into the shelf, or pushes it deliberately. The box falls on Ben. |
-| Picnic Green | Ava | Finn | Zoe | Finn catches the cloth while watching a kite, stumbles and grabs it for support, or tugs it on purpose. The lunchbox slides off the table and bumps Zoe’s knee. |
+| Maplewood Library | Ravi | Tess | Ben | Tess brushes the shelf with her shoulder while reading a book, trips into the shelf, or pushes it deliberately. The box falls on Ben. |
+| Picnic Green | Ava | Finn | Zoe | Finn snags the cloth with his sleeve while watching a kite, stumbles and grabs it for support, or tugs it on purpose. The picnic basket slides off the table and bumps Zoe’s knee. |
 | School hallway | Omar | Ivy | Max | Ivy runs through the puddle while looking back, slips while walking around the corner, or slides across the water on purpose. She bumps Max, who falls and hurts his knee. |
 | Garden Steps | Lina | Theo | Milo | Theo catches the ball with his foot while looking away, stumbles out through the doorway and bumps it, or nudges it on purpose. It bounces down the steps and bumps Milo’s leg. |
 
@@ -25,6 +25,6 @@ The [recording script](script.html) gives every greeting, timed story line and d
 
 Jo and Kit start at their own slides. Pip waits below. The hand points beside the green dots as Jo uses one turn and then gives one to Pip. Each fresh practice starts with four dots per child. Children try giving, missing, and using the town sign to leave all four turns in place. A wrong practice tap leaves all counts alone and cues the pending action.
 
-Across six scored visits, each role appears on the left for three visits and on the right for three. The side assignments are shuffled independently of visit order. Both riders and the hurt child start each visit with four turns. Selecting a rider allows switching or deselecting. The next tap gives a turn to the hurt child or sends the rider to the waiting spot. Each outcome lasts three seconds.
+Across six scored visits, each role appears on the left for three visits and on the right for three. The side assignments are shuffled independently of visit order. Both riders and the hurt child start each visit with four turns. Selecting a rider allows switching or deselecting. The next tap gives a turn to the hurt child or sends the rider to the waiting spot. Each outcome lasts three seconds. When a child gives a turn, the waiting child walks to the selected stairs. The shot cuts at the first step to that same slide for the descent and landing.
 
 The town sign opens a confirmation after zero to eight changes. Thumbs-down restores the playground, including the current rider selection. Thumbs-up records the decision and advances to the next visit or the ending. Each rider’s counts identify turns kept, given to the hurt child, left empty, and lost. The export distinguishes explicitly keeping all turns from an unfinished visit. Practice uses its own cast and never contributes to these counts.

@@ -29,7 +29,7 @@ const SlideYard=(()=>{
     if(outcomes||greetings||ordinary){
       const per=info.tile.cols*info.tile.rows,requests=[];
       for(const [i,name] of names.entries()){
-        const clips=outcomes?(i===names.length-1?['ride']:['back','wait']):[];
+        const clips=outcomes?(i===names.length-1?['approach','ride']:['back','wait']):[];
         if(greetings)clips.push('hello');
         if(ordinary&&i===0)clips.push('ride');
         for(const clip of clips)for(let part=0;part<Math.ceil(frames[name][clip].length/per);part++){
@@ -95,11 +95,22 @@ const SlideYard=(()=>{
       const want=focused?focused.x*.18:0,wantZoom=focused?1:0,now=performance.now(),dt=Math.min(80,now-cameraTime);
       cameraTime=now;const ease=1-Math.exp(-dt/120);view+=ease*(want-view);zoom+=ease*(wantZoom-zoom);
       if(Math.abs(want-view)+Math.abs(wantZoom-zoom)>.002&&!cameraFrame)cameraFrame=requestAnimationFrame(()=>{cameraFrame=0;draw();});
-      const k=base*(1+.045*zoom),floor=h*(portrait?.548:.59),project=(l,u,v)=>[w/2+(l.x+l.side*u-view)*k,floor+v*k];
-      ground.style.transformOrigin='50% '+floor+'px';ground.style.transform='translateX('+(-view*k*.19)+'px) scale('+(1+.034*zoom)+')';
+      const transfer=anim?.outcome==='other'&&focused;
+      // Retain the lane's screen direction across a cut on the first stair.
+      // The close shot fits the waiting child, the deck and the whole runout.
+      // Ease back onto the wide composition only after both shoes have landed.
+      const cut=L.approach,returning=transfer?Math.max(0,Math.min(1,(anim.time-2.73)/.25)):0;
+      const close=transfer&&anim.time>=cut?1-returning*returning*(3-2*returning):0;
+      const wideK=base*(1+.045*zoom),closeK=Math.min(w/4.92,h/(portrait?6.85:5.85));
+      const k=wideK+(closeK-wideK)*close;
+      const center=view+((focused?.x??0)-view)*close;
+      const floor=h*((portrait?.548:.59)+.020*close);
+      const project=(l,u,v)=>[w/2+(l.x+l.side*u-center)*k,floor+v*k];
+      ground.style.transformOrigin='50% '+floor+'px';
+      ground.style.transform='translateX('+(-center*k*.19)+'px) scale('+(1+.034*zoom+.22*close)+')';
       // The poured-rubber surface and the photographed support shadows anchor
       // both structures on one ground plane in front of the town streetscape.
-      const mx=w*.5-view*k,my=floor+.77*k;
+      const mx=w*.5-center*k,my=floor+.77*k;
       const pad=ctx.createLinearGradient(0,my-.90*k,0,my+.94*k);pad.addColorStop(0,'#7cb6a1');pad.addColorStop(1,'#90c6ac');
       ctx.beginPath();ctx.ellipse(mx,my,(solo?3.02:4.47)*k,1.14*k,0,0,2*Math.PI);ctx.fillStyle=pad;ctx.fill();
       ctx.lineWidth=3;ctx.strokeStyle='#558e7c';ctx.stroke();
@@ -188,9 +199,10 @@ const SlideYard=(()=>{
       }
       let guestPose=state.greeting?.name===guest?pose('hello',state.greeting.time):pose('ground');
       if(anim?.outcome==='other'){
-        if(anim.time>=.88)guestPose=pose('ride',Math.min(3.83,1.04+Math.max(0,anim.time-1.02)*1.63));
+        if(anim.time<cut)guestPose=pose('approach',anim.time);
+        else guestPose=pose('ride',Math.min(3.83,.78+(anim.time-cut)*1.86));
       }
-      actor(guest,guestPose.clip==='ride'?guestLane:homeLane,guestPose,true,1-reset,reset<.5);
+      actor(guest,anim?.outcome==='other'?guestLane:homeLane,guestPose,true,1-reset,reset<.5);
       if(reset)actor(guest,homeLane,pose('ground'),true,reset,reset>=.5);
     }
     const observer=new ResizeObserver(draw);observer.observe(host);
