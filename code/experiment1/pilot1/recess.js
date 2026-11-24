@@ -18,7 +18,7 @@ const RecessSquare=(()=>{
   const ids=Object.keys(lessons);
   const challenges={'give-try':['Kit','other','instead-demo'],'miss-try':['Jo','empty','empty-demo'],'keep-try':[null,'sign','keep-demo']};
   const decisionLine=([a,b])=>'Tap '+a+' or '+b+' if you want to change one of their turns.';
-  const ask=(name,guest)=>'Tap '+guest+' to give '+(guest==='June'?'her':guest==='Pip'?'Pip':'him')+' one of '+name+'’s turns. Or tap the footprints to have '+name+' miss one turn.';
+  const ask=(name,guest)=>'Tap '+guest+' to give '+(['June','Zoe'].includes(guest)?'her':guest==='Pip'?'Pip':'him')+' one of '+name+'’s turns. Or tap the footprints to have '+name+' miss one turn.';
   const outcomeLine=(name,guest,outcome)=>outcome==='other'?'You gave '+guest+' one of '+name+'’s turns.':name+' missed that turn. Nobody went down.';
   const coachLines={
     'give-try':{rider:'This time, give one of Kit’s turns to Pip. Tap Kit.',destination:'Those footprints are where Kit waits. This time, give the turn to Pip. Tap Pip.',hint:'Tap Pip.'},

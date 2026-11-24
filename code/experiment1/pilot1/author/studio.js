@@ -101,9 +101,23 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     });
   }
   window.prepareTown=async phase=>{
-    const id=phase.includes('blocks')?'blocks':phase.includes('shelf')?'shelf':null;
-    if(!id||entrances.has(id))return;
-    const name=id==='blocks'?'school':'library',threshold=node(name+' threshold').getWorldPosition(V(0,0,0));
+    const id=phase.replace(/^(to|from)-/,'');
+    if(!OrchardStory.contexts[id]||id==='wagon'||entrances.has(id))return;
+    const park=id==='picnic'||id==='steps';
+    const name=id==='shelf'?'library':'school';
+    const threshold=park?V(id==='picnic'?8.15:21.95,.18,id==='picnic'?.83:-2.5):node(name+' threshold').getWorldPosition(V(0,0,0));
+    const gate=new T.Group();
+    if(park){
+      const timber=new T.MeshStandardMaterial({color:0xa47e51}),paint=new T.MeshStandardMaterial({color:0x438473});
+      const rail=(x,y,w,h,d,material)=>{const ob=new T.Mesh(new T.BoxGeometry(w,h,d),material);ob.position.set(x,y,0);ob.castShadow=true;gate.add(ob);};
+      for(const side of [-1,1]){rail(side*.64,1,.13,2,.16,timber);rail(side*1.22,.64,1.03,.10,.10,paint);rail(side*1.24,.29,1.04,.09,.09,paint);}
+      rail(0,2.05,1.48,.30,.18,paint);
+      const tag=document.createElement('canvas');tag.width=512;tag.height=96;const ink=tag.getContext('2d');ink.fillStyle='#3c7669';ink.fillRect(0,0,512,96);
+      ink.textAlign='center';ink.textBaseline='middle';ink.fillStyle='#fff8e1';ink.font='bold 59px sans-serif';ink.fillText(OrchardStory.contexts[id].name,256,49);
+      const tex=new T.CanvasTexture(tag);tex.colorSpace=T.SRGBColorSpace;
+      const plaque=new T.Mesh(new T.PlaneGeometry(1.36,.253),new T.MeshBasicMaterial({map:tex}));plaque.position.set(0,2.05,.094);gate.add(plaque);
+      gate.position.copy(threshold);gate.visible=false;scene.add(gate);
+    }
     const room=await RoomStage.load(id,renderer),target=new T.WebGLRenderTarget(1,1);
     const material=new T.ShaderMaterial({
       uniforms:{view:{value:target.texture},resolution:{value:new T.Vector2()}},
@@ -112,10 +126,10 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     });
     const opening=new T.Mesh(new T.PlaneGeometry(1.125,1.82),material);
     opening.position.copy(threshold).add(V(0,.89,-.108));opening.visible=false;scene.add(opening);
-    entrances.set(id,{threshold,opening,target,material,room,hinge:node(name+' door hinge'),camera:new T.PerspectiveCamera()});
+    entrances.set(id,{threshold,opening,target,material,room,gate,hinge:park?null:node(name+' door hinge'),camera:new T.PerspectiveCamera()});
   };
   function journey(id,u,outbound,condition){
-    const {threshold:q,opening,target,material,room,hinge,camera}=entrances.get(id);
+    const {threshold:q,opening,target,material,room,hinge,gate,camera}=entrances.get(id);
     const start=path.getPoint(0),x=q.x,y=q.y,z=q.z;
     const pos=new T.CatmullRomCurve3([start,V(15.1,4.0,8.7),V(13.9,2.44,3.3),
       V(14.1,1.77,-2.48),V(x,1.32+y,z+1.98),V(x,1.18+y,z+.58),V(x,1.18+y,z-.40)]).getPoint(Math.min(u/.8,1));
@@ -123,11 +137,11 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     const wide=aspect()>=1,establishing=1-ease(.13,.64,u);
     if(!wide){pos.y+=1.5*establishing;pos.z+=3.4*establishing;}
     frame(pos,aim,wide?43:53);keyLight(x);
-    hinge.rotation.y=1.48*ease(.39,.65,u);
+    if(hinge)hinge.rotation.y=1.48*ease(.39,.65,u);else gate.visible=true;
     opening.visible=true;
     // The room is rendered from the visitor's eye into the open doorway.
     // Once the eye crosses the plane, draw that same view full frame.
-    room.at(condition,outbound?0:16-1/24);
+    room.at(condition,outbound?0:OrchardStory.takeLengths[id]-1/24);
     const entry=V(id==='blocks'?-.66:.10,1.40,6.55);
     const camPosition=entry.addScaledVector(pos.clone().sub(q).sub(V(0,1.18,0)),1.24);
     const fixed=room.ensemble.camera(),reveal=ease(.80,1,u);
@@ -155,16 +169,16 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
       renderer.setRenderTarget(target);renderer.render(room.scene,camera);
       renderer.setRenderTarget(null);renderer.render(scene,cam);
     }else renderer.render(room.scene,camera);
-    opening.visible=false;hinge.rotation.y=0;
+    opening.visible=false;if(hinge)hinge.rotation.y=0;gate.visible=false;
   }
   window.drawTown=(phase,t=0,condition='intentional')=>{
     const visibility=sceneProps.map(o=>o.visible);
     for(const o of sceneProps)o.visible=false;
     breeze(t);
-    const indoor=/blocks|shelf/.test(phase),outbound=phase.startsWith('to-')&&phase!=='to-square';
+    const indoor=/blocks|shelf|picnic|puddle|steps/.test(phase),outbound=phase.startsWith('to-')&&phase!=='to-square';
     if(indoor){
       const u=T.MathUtils.clamp(t/(6.5-1/24),0,1);
-      journey(phase.includes('blocks')?'blocks':'shelf',outbound?u:1-u,outbound,condition);
+      journey(phase.replace(/^(to|from)-/,''),outbound?u:1-u,outbound,condition);
     }else{
       const u=phase==='town'?0:outbound?ease(0,4,t):1-ease(0,4,t);
       const pos=path.getPoint(u),aim=sight.getPoint(u);

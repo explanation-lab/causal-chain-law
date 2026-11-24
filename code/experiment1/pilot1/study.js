@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const review=params.get('review')==='1';
   const engine=initJsPsych({display_element:$('#study')});
-  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v14', key=version+'.active';
+  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v15', key=version+'.active';
   const ids=Object.keys(contexts);
   function read(){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}}
   function save(){if(!review)try{sessionStorage.setItem(key,JSON.stringify(run));}catch{/* Export remains available in this tab. */}}
@@ -17,7 +17,7 @@
     }));
   }
   const prior=review?null:read();
-  const run=prior?.version===version&&prior.plan?.length===ids.length?prior:{
+  const run=prior?.version===version&&prior.plan?.length===6?prior:{
     version,session_id:engine.randomization.randomID(16),
     plan:review?ids.map(context=>({context,condition:conditions[0]})):makePlan(ids,shuffled),
     index:0,rows:[],draft:null

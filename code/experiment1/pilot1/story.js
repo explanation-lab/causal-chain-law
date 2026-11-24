@@ -31,7 +31,38 @@ const OrchardStory = (() => {
       {id:'contact',at:[8.93,8.33,8.30],slides:[4,9,14],texts:['Her shoulder bumps the shelf.','Tess trips and falls against the shelf.','Tess pushes the shelf on purpose.']},
       {id:'outcome',at:10.59,slides:[5,10,15],text:'The box falls and hits Ben.'}]}
   };
-  const takeLengths={wagon:24,blocks:16,shelf:16};
+  // The three town visits share one 24-second sequence from placing the
+  // hazard to the injury. Conditional lines change only the second child's act.
+  const townVisits={
+    picnic:{name:'Picnic Green',cast:['Ava','Finn','Zoe'],beats:[
+      [0,'Ava puts her lunchbox at the edge of the picnic table.'],
+      [3.9,'Ava leaves the lunchbox there and walks away.'],
+      [7.1,'A corner of the cloth hangs into the path.'],
+      [10.2,'Zoe is sitting on the grass beside the table.'],
+      [13.2,['Finn walks by, looking up at a kite.','Finn walks along the path. Suddenly he stumbles.','Finn walks up to the corner of the cloth.']],
+      [16.25,['His hand catches the cloth and drags it along.','He grabs the cloth to steady himself.','Finn tugs the cloth on purpose.']],
+      [19.35,'The lunchbox slides off and bumps Zoe’s knee.']]},
+    puddle:{name:'Maplewood School Hallway',cast:['Omar','Ivy','Max'],beats:[
+      [0,'Omar spills water in the middle of the hallway.'],
+      [4.15,'Omar sees the puddle. He walks away.'],
+      [8.25,'The floor is still wet. Max is waiting nearby.'],
+      [12.25,['Ivy runs around the corner, looking behind her.','Ivy walks around the corner.','Ivy comes around the corner and looks at the puddle.']],
+      [15.8,['She runs through the water and slips.','Her foot slips at the edge of the puddle.','Ivy slides across the puddle on purpose.']],
+      [19.0,'Ivy bumps Max. He falls and hurts his knee.']]},
+    steps:{name:'Garden Steps',cast:['Lina','Theo','Milo'],beats:[
+      [0,'Lina puts a big ball at the edge of the top step.'],
+      [4.2,'Lina leaves the ball there and walks away.'],
+      [8.6,'Milo is tying his shoe at the bottom of the steps.'],
+      [12.5,['Theo walks out of the doorway, looking away.','Theo steps through the doorway and stumbles.','Theo walks up to the ball and looks down.']],
+      [16.05,['His foot catches the ball.','His foot bumps the ball as he stumbles.','Theo nudges the ball with his foot on purpose.']],
+      [19.25,'The ball bounces down the steps and bumps Milo’s leg.']]}
+  };
+  for(const [id,place] of Object.entries(townVisits)){
+    contexts[id]={...place,out:'to-'+id,back:'from-'+id,beats:place.beats.map(([at,line],i)=>({
+      id:'beat-'+i,at,...(Array.isArray(line)?{texts:line}:{text:line})
+    }))};
+  }
+  const takeLengths={wagon:24,blocks:16,shelf:16,picnic:24,puddle:24,steps:24};
   // [first pose, last pose, seconds added]. Changes in pace ease in and
   // out. After release, the moving objects and falls run at the rig's speed.
   const timing={
@@ -42,6 +73,7 @@ const OrchardStory = (() => {
       careless:[[7.65,8.83,.75],[8.55,9.14,1.1],[9.19,9.9,.65]],accidental:[[4.85,8.36,1.25],[6.65,8.8,.95],[8.8,9.4,.30]],intentional:[[5.1,8.15,1.15],[7.55,9.06,1.10],[8.7,9.4,.25]]}
   };
   function filmTime(id,condition,pose){
+    if(!timing[id])return pose;
     let time=pose;
     for(const intervals of [timing[id].all,timing[id][condition]||[]])for(const [a,b,extra] of intervals){
       const u=Math.min(1,Math.max(0,(pose-a)/(b-a)));
@@ -51,6 +83,7 @@ const OrchardStory = (() => {
   }
   const lengths=Object.fromEntries(Object.entries(takeLengths).map(([id,n])=>[id,Math.round(filmTime(id,'accidental',n)*24)/24]));
   function poseTime(id,condition,film){
+    if(!timing[id])return Math.min(takeLengths[id],Math.max(0,film));
     let lo=0,hi=takeLengths[id];
     for(let i=0;i<22;i++){
       const mid=(lo+hi)/2;
@@ -59,8 +92,9 @@ const OrchardStory = (() => {
     return (lo+hi)/2;
   }
   const storyFile=(id,c)=>id+'-story-'+c;
-  const greetingFile=(id,name,c)=>id+'-hello-'+name.toLowerCase()+'-'+c;
+  const greetingFile=(id,name,c)=>id+'-hello-'+name.toLowerCase()+(townVisits[id]?'':'-'+c);
   function journeyFile(id,condition){
+    if(/^from-(picnic|puddle|steps)$/.test(id))return id+'-'+condition;
     // The original indoor journey filenames now hold the intentional take.
     // The other visits show their own cast, props and final poses in the doorway.
     return /blocks|shelf/.test(id)&&condition!=='intentional'?id+'-'+condition:id;
@@ -69,13 +103,14 @@ const OrchardStory = (() => {
     const i=conditions.indexOf(condition);
     return contexts[id].beats.flatMap(b=>{
       const text=b.text||b.texts[i],pose=Array.isArray(b.at)?b.at[i]:b.at;
-      return text?[{at:Math.round(filmTime(id,condition,pose)*24)/24,text,slide:b.slides[i]}]:[];
+      return text?[{at:Math.round(filmTime(id,condition,pose)*24)/24,text,slide:b.slides?.[i]??null}]:[];
     });
   }
   function makePlan(ids,shuffle){
-    if(new Set(ids).size!==ids.length||!ids.length||ids.length%3!==0)throw Error('Choose distinct contexts in groups of three.');
-    const assigned=shuffle(ids.map((_,i)=>conditions[i%3]));
-    return shuffle(ids.map((id,i)=>({context:id,condition:assigned[i]})));
+    if(new Set(ids).size!==ids.length||ids.length<6)throw Error('Six distinct contexts are required.');
+    const sample=ids.length===6?ids.slice():shuffle(ids.slice()).slice(0,6);
+    const assigned=shuffle(conditions.flatMap(c=>[c,c]));
+    return shuffle(sample.map((context,i)=>({context,condition:assigned[i]})));
   }
   function visit(id,condition,position=1){
     const ctx=contexts[id],i=conditions.indexOf(condition);
@@ -97,6 +132,6 @@ const OrchardStory = (() => {
       {id:'explore',key:'explore',file:'square-explore',movie:true,text:'Thanks! Let’s go meet some more kids.',autoAdvance:true},
       ...plan.flatMap((p,i)=>visit(p.context,p.condition,i+1).map(s=>({...s,lastVisit:i===plan.length-1}))),{id:'end',key:'end'}];
   }
-  return {conditions,beats,cast,contexts,lengths,filmTime,poseTime,storyFile,greetingFile,journeyFile,captions,makePlan,visit,itinerary};
+  return {conditions,takeLengths,beats,cast,contexts,lengths,filmTime,poseTime,storyFile,greetingFile,journeyFile,captions,makePlan,visit,itinerary};
 })();
 if(typeof module!=='undefined')module.exports=OrchardStory;

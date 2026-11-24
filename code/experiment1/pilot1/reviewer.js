@@ -6,6 +6,9 @@ const MapleReview=(()=>{
   // Chapter anchors are rig poses. Use the same condition-specific clock
   // as the films and captions when opening the chapter or saving a link.
   const moments={
+    picnic:[['place','Lunchbox at the edge',3.6],['risk','Cloth trails into the path',8.2],['approach',['Finn watches the kite','Finn stumbles','Finn reaches for the cloth'],14.5],['contact','The cloth catches and moves',17.85],['outcome','Lunchbox bumps Zoe’s knee',19.65]],
+    puddle:[['place','Omar spills the water',2.5],['risk','Omar leaves the wet floor',8.4],['approach','Ivy comes around the corner',14.35],['contact',['Ivy runs through the puddle','Ivy slips at the wet edge','Ivy slides on purpose'],17.1],['outcome','Ivy bumps Max',19.15]],
+    steps:[['place','Lina sets the ball down',3.6],['risk','Ball at the edge of the top step',8.2],['approach',['Theo looks away','Theo catches his toe at the doorway','Theo lines up his foot'],15.15],['contact','Theo’s foot touches the ball',17.9],['roll','Ball bounces down the steps',18.9],['outcome','Ball hits Milo’s leg',19.92]],
     wagon:[
       ['release','Leo releases the handle',4.1],['risk','The wagon creeps',4.52],['approach','Maya approaches',11],
       ['trip',[null,'Maya’s foot catches the rock',null],15.25],

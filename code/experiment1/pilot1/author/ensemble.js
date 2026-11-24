@@ -5,6 +5,9 @@ const Ensemble = (() => {
     wagon:{eye:[1.0,3.35,16],portraitEye:[-4.8,5.0,15],bounds:[
       [-7.18,3.63,2.50],[-6.46,5.47,2.44],[-5.84,3.50,-1.72],[-5.26,5.65,-1.70],
       [-3.4,5.14,0],[4.67,.08,.40],[4.18,2.05,0]]},
+    picnic:{eye:[1.2,4.0,12],portraitEye:[2.2,4.2,11],bounds:[[-2.41,.02,.63],[-2.39,1.77,.63],[-1.80,1.88,-1.45],[1.73,.04,.24],[1.67,1.67,.4],[-1.45,3.12,-2.95]]},
+    puddle:{eye:[.60,3.5,11],portraitEye:[1.5,3.8,12],bounds:[[-2.55,0,-.86],[-2.49,1.84,-.85],[2.58,1.80,-1.38],[2.20,.0,.20],[1.99,1.64,.04]]},
+    steps:{eye:[2.05,3.11,11],portraitEye:[2.46,3.90,12],bounds:[[-3.22,.64,.15],[-2.25,2.64,-1.34],[-1.96,2.43,-.80],[2.42,.03,.39],[2.35,1.22,.11]]},
     blocks:{eye:[2.50,2.90,11],portraitEye:[3.6,3.25,10],bounds:[
       [-3.48,.02,-.65],[-3.3,1.84,-.67],[-1.69,1.83,-1.9],[-.48,2.18,-.32],
       [1.62,.02,.05],[1.55,1.84,-.20]]},
@@ -48,6 +51,13 @@ const Ensemble = (() => {
         aim=new T.Vector3(p.x-.60+.90*follow+.38*ease(t,17.9,18.8),p.y+.51,p.z);
         height=Math.max(3.1,4.55/aspect);
         view=new T.Vector3(-.85,2.25,13);
+      }else if(['picnic','puddle','steps'].includes(id)){
+        // Move in from the ensemble to the hand, foot or wet floor. Keep
+        // the receiving child and the complete path of the object in view.
+        weight=ease(t,11.8,16.10)*(1-ease(t,20.35,23.8));
+        aim=new T.Vector3(id==='picnic'?.05:id==='puddle'?.45:-.38,id==='steps'?1.06:.90,.04);
+        height=Math.max(id==='steps'?3.05:2.67,(id==='puddle'?5.15:id==='steps'?6.14:4.9)/aspect);
+        view=new T.Vector3(id==='picnic'?5.35:id==='steps'?1.6:1.1,id==='picnic'?3.95:3.05,11.5);
       }else{
         // Follow Eli while keeping the window, his feet and the tower
         // within the same shot in every condition.
@@ -110,7 +120,7 @@ const Ensemble = (() => {
       const eye=camera.getWorldDirection(new T.Vector3()).negate();
       const turn=ease(t,0,.53)*(1-ease(t,2.85,3.46));
       const reading=(name==='Maya'||name==='Eli')&&condition==='careless';
-      const holding=reading||name==='Ravi'||name==='Leo';
+      const holding=reading||['Ravi','Leo','Ava','Omar','Lina','Milo'].includes(name);
       const face=keep(joint('head'));
       const front=new T.Vector3(0,0,1).applyQuaternion(actor.getWorldQuaternion(new T.Quaternion()));
       const angle=Math.atan2(eye.x*front.z-eye.z*front.x,eye.x*front.x+eye.z*front.z);

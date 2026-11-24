@@ -12,20 +12,27 @@ const RoomStage=(()=>{
   glb.scene.traverse(o=>{
     if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;
     const m=o.material;
-    if(/^(DBC29F|D6BA96|E0C7A6|D9BF9C|D9AA72|BD895D|D7AD79|AB805B)$/.test(m.name)){
+    if(m.name==='78B856'||m.name==='D9BD92'){
+      m.onBeforeCompile=sh=>{
+        sh.vertexShader='varying vec3 vGround;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvGround=(modelMatrix*vec4(transformed,1.)).xyz;');
+        sh.fragmentShader='varying vec3 vGround;\n'+sh.fragmentShader.replace('#include <color_fragment>',
+          '#include <color_fragment>\nfloat field=sin(vGround.x*.93+.43*vGround.z)*cos(vGround.z*.81-.23*vGround.x);float grain=fract(sin(dot(floor(vGround.xz*55.),vec2(27.17,51.53)))*1254.9);diffuseColor.rgb*=1.+.046*field+.036*(grain-.5);');
+      };
+    }
+    if(/^(CC9867|DEAB74|DBC29F|D6BA96|E0C7A6|D9BF9C|D9AA72|BD895D|D7AD79|AB805B)$/.test(m.name)){
       m.onBeforeCompile=sh=>{
         sh.vertexShader='varying vec3 vTimber;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvTimber=(modelMatrix*vec4(transformed,1.)).xyz;');
         sh.fragmentShader='varying vec3 vTimber;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat grain=sin((vTimber.z+vTimber.y)*119.+1.9*sin(vTimber.x*2.)+.72*sin(vTimber.x*6.));diffuseColor.rgb*=1.+.042*grain;');
       };
     }
-    if(/^(7848BD|017EAA|DB3E72|008D73|286AC1|EEA329)$/.test(m.name)){
+    if(/^(7848BD|017EAA|DB3E72|008D73|286AC1|EEA329|D75C86|187EAF|F2AD35|AB543D|7963B6|138878|147A87|E38828|53844B)$/.test(m.name)){
       const surface=OrchardFinish.surface('cloth',4);m.map=surface.map;m.normalMap=surface.normalMap;m.normalScale=surface.normalScale.clone().multiplyScalar(.22);
     }
     m.roughness=/^(282B32|645043|FFF7E5)$/.test(m.name)?.23:.60;m.envMapIntensity=.46;
   });
   const node=n=>glb.scene.getObjectByName(T.PropertyBinding.sanitizeNodeName(n));
   const mixer=new T.AnimationMixer(glb.scene),actions=glb.animations.map(c=>{const a=mixer.clipAction(c);a.clampWhenFinished=true;a.setLoop(T.LoopOnce,1);a.play();return a;});
-  function at(c,t){for(const a of actions)a.paused=false;mixer.setTime(conditions.indexOf(c)*16+Math.min(16-1/24,Math.max(0,t)));glb.scene.updateMatrixWorld(true);}
+  function at(c,t){for(const a of actions)a.paused=false;mixer.setTime(conditions.indexOf(c)*OrchardStory.takeLengths[room]+Math.min(OrchardStory.takeLengths[room]-1/24,Math.max(0,t)));glb.scene.updateMatrixWorld(true);}
   const ensemble=Ensemble.create(room,renderer,scene);
   return {scene,ensemble,at,node};
  }
@@ -33,7 +40,7 @@ const RoomStage=(()=>{
 })();
 if(new URLSearchParams(location.search).has('room')) window.sceneReady=(async()=>{
   const params=new URLSearchParams(location.search),room=params.get('room');
-  if(!['blocks','shelf'].includes(room))throw Error('Unknown room');
+  if(room==='wagon'||!OrchardStory.contexts[room])throw Error('Unknown room');
   const conditions=['careless','accidental','intentional'],T=THREE;
   const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true});
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;

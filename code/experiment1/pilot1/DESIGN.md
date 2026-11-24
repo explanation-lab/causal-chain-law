@@ -4,62 +4,27 @@ A participant visits six different places. At each one, a first child leaves a h
 
 ## Assignment
 
-The intended six-case design gives each participant two careless events, two accidental events and two intentional events. Shuffle the six condition labels, assign one to each distinct context, then independently shuffle visit order. Each child sees a context once. The assignment stays fixed through refreshes. Randomization gives each context the same chance of appearing with each condition across participants. Exact cell counts across a recruited sample would require a counterbalanced assignment list at launch.
+The six-case design gives each participant two careless events, two accidental events and two intentional events. Shuffle the six condition labels, assign one to each distinct context, then independently shuffle visit order. Each child sees a context once. The assignment stays fixed through refreshes. Randomization gives each context the same chance of appearing with each condition across participants. Exact cell counts across a recruited sample would require a counterbalanced assignment list at launch.
 
-The current build has three finished contexts and nine animated variants. It uses the same rule with one of each condition over three visits. The three proposals below can enter the six-case schedule after their materials are built and reviewed.
+The reviewer includes all eighteen versions. If the context pool grows, the participant entry first samples six contexts without replacement.
 
 ## Current visits
 
 | Place | Hazard creator | Triggering actor | Injured child | What varies |
 | --- | --- | --- | --- | --- |
-| Orchard Hill | Leo | Maya | Sam | Maya reads and trips into the wagon, trips over a stone, or deliberately pushes it. The wagon rolls downhill and hits Sam. |
+| Orchard Hill | Leo | Maya | Sam | Maya reads and bumps the wagon, trips over a stone, or deliberately pushes it. The wagon rolls downhill and hits Sam. |
 | Maplewood School | Nora | Eli | June | Eli’s bag catches the tower while he reads, a thunderstorm startles him into it, or he pushes the tower on purpose. The blocks strike her shoulder. |
 | Maplewood Library | Ravi | Tess | Ben | Tess sees the overhanging box and brushes the shelf as she bends to tie her shoe, trips into the shelf, or pushes it deliberately. The box falls on Ben. |
+| Picnic Green | Ava | Finn | Zoe | Finn catches the cloth while watching a kite, stumbles and grabs it for support, or tugs it on purpose. The lunchbox slides off the table and bumps Zoe’s knee. |
+| School hallway | Omar | Ivy | Max | Ivy runs through the puddle while looking back, slips while walking around the corner, or slides across the water on purpose. She bumps Max, who falls and hurts his knee. |
+| Garden Steps | Lina | Theo | Milo | Theo catches the ball with his foot while looking away, stumbles out through the doorway and bumps it, or nudges it on purpose. It bounces down the steps and bumps Milo’s leg. |
 
-The read-aloud lines live in [story.js](story.js). Each line has its source slide number. The captions retain the events from the supplied decks, use short spoken phrases, and describe the intentional push in parallel across the three stories. The two other decks reuse the wagon names. The study substitutes the new children's names and pronouns. The block story repairs “into the it” to “into it” and adds one outcome sentence, “The blocks hit June. Her shoulder hurts.” The source pictures show the hit in all three versions. The outcome has its own timed caption in the continuous story. The thunder cue uses a cloud, one distant lightning gesture and a startle in a silent clip. The library animation shows Tess’s shoulder brushing the upright when she bends down.
-
-Across the three intentional conditions, the actor pushes the object on purpose. Each caption leaves the actor’s intentions about the injured child open.
-
-## Three proposed visits
-
-Read the opening, one of the three middles, and then the ending. These are proposed participant captions.
-
-### Community theater
-
-**Opening.** “The children are getting ready for a play. Ada leans a tall cardboard tree against the side of the stage and walks away. The tree wobbles. Finn is standing beside it.”
-
-- **Careless.** “Jo is reading her lines as she walks past. Her sleeve catches a branch, and the tree tips over.”
-- **Accidental.** “A drum rolls off a chair and lands with a bang. Jo jumps back in surprise and bumps the tree. The tree tips over.”
-- **Intentional.** “Jo walks up to the tree. She puts both hands on the trunk and gives it a push. The tree tips over.”
-
-**Ending.** “The tree bumps Finn on the shoulder. He sits down and holds the sore spot.”
-
-### Parade green
-
-**Opening.** “Lena ties one end of a long ribbon to a parade float. She leaves the rest across the grass. Arlo is walking toward the ribbon.”
-
-- **Careless.** “Max picks up the loose end. He looks at his parade map as he walks away with it. The ribbon pulls tight across the grass.”
-- **Accidental.** “Max trips beside the loose end. He grabs the ribbon to catch himself. The ribbon pulls tight across the grass.”
-- **Intentional.** “Max sees the loose end on the grass. He picks it up and steps back to pull the ribbon tight.”
-
-**Ending.** “Arlo catches his foot on the ribbon and falls. He scrapes his hand.”
-
-### Community garden
-
-**Opening.** “Mei brings a watering can through the garden gate. She leaves the gate sticking out into the path. Inez is kneeling beside the gate, looking at a ladybug.”
-
-- **Careless.** “Owen walks along reading a seed packet. His basket bumps the gate, and the gate swings open.”
-- **Accidental.** “Owen catches his toe on a root. He stumbles against the gate, and the gate swings open.”
-- **Intentional.** “Owen stops beside the gate. He puts his hands on it and pushes it open.”
-
-**Ending.** “The gate bumps Inez on the elbow. She pulls her arm in and rubs her elbow.”
-
-For the first animation pass, keep the camera on the source of contact long enough to distinguish a lapse of attention, an involuntary movement and a deliberate action. Check that viewers can identify all three children and describe the same injury across versions. The ribbon proposal has an extra visible event between the pull and the injury. Its initial pilot should check whether children can follow that sequence.
+The [recording script](script.html) gives every greeting, timed story line and decision prompt. The three original visits retain references to the supplied slides. The picnic, hallway and steps each use one shared setup and injury sequence, with the second child's action animated separately for each condition. The intentional lines describe the chosen action and leave the child's intentions about the injury open.
 
 ## Town-square slides
 
 Jo and Kit start at their own slides. Pip waits below. The hand points beside the green dots as Jo uses one turn and then gives one to Pip. Each fresh practice starts with four dots per child. Children try giving, missing, and using the town sign to leave all four turns in place. A wrong practice tap leaves all counts alone and cues the pending action.
 
-Across the three test visits, the hazard creator appears on one side twice and the other side once. The majority side and the order are randomized. Both riders and the hurt child start each visit with four turns. Selecting a rider allows switching or deselecting. The next tap gives a turn to the hurt child or sends the rider to the waiting spot. Each outcome lasts three seconds.
+Across six scored visits, each role appears on the left for three visits and on the right for three. The side assignments are shuffled independently of visit order. Both riders and the hurt child start each visit with four turns. Selecting a rider allows switching or deselecting. The next tap gives a turn to the hurt child or sends the rider to the waiting spot. Each outcome lasts three seconds.
 
 The town sign opens a confirmation after zero to eight changes. Thumbs-down restores the playground, including the current rider selection. Thumbs-up records the decision and advances to the next visit or the ending. Each rider’s counts identify turns kept, given to the hurt child, left empty, and lost. The export distinguishes explicitly keeping all turns from an unfinished visit. Practice uses its own cast and never contributes to these counts.

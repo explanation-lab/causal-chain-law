@@ -50,7 +50,7 @@ for(const [id,ctx] of Object.entries(S.contexts)){
  add(section,'h3','If this is the first visit');
  for(const line of RecessSquare.explanation(ctx.cast))add(section,'p',line);
  add(section,'p',RecessSquare.decisionLine(ctx.cast)+' '+RecessSquare.signReminder);
- add(section,'h3','If this is visit two or three');add(section,'p',RecessSquare.repeatReturn);
+ add(section,'h3','If this is a later visit');add(section,'p',RecessSquare.repeatReturn);
  add(section,'h3','After a choice');add(section,'p',RecessSquare.decisionLine(ctx.cast)+' '+RecessSquare.signReminder);add(section,'p',RecessSquare.question);
  add(section,'p',RecessSquare.allDecided);
  for(const name of ctx.cast.slice(0,2)){

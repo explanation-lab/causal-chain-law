@@ -17,6 +17,7 @@ const storyOnly=process.argv.includes('--story-only');
 const selected=process.argv.find(arg=>arg.startsWith('--condition='))?.slice(12);
 if(selected&&!conditions.includes(selected))throw Error('Unknown condition '+selected);
 const doorsOnly=process.argv.includes('--doors-only');
+const neighborhood=['picnic','puddle','steps'].includes(set);
 const only=process.argv.find(s=>s.startsWith('--layout='))?.slice(9);
 const binary=process.env.FFMPEG_PATH||'ffmpeg';
 async function capture(page,task){
@@ -81,12 +82,24 @@ async function main(){
           }
         }
       }
+      if(neighborhood&&!samples&&!storyOnly&&!greetingsOnly){
+        const town=await browser.newPage({viewport:{width:w,height:h}});
+        const entry=new URL(url);entry.searchParams.delete('room');await town.goto(entry.href);
+        await town.evaluate(()=>window.sceneReady);
+        for(const id of [contexts[set].out,contexts[set].back]){
+          await town.evaluate(id=>prepareTown(id),id);
+          for(const c of id===contexts[set].out?['careless']:conditions){
+            await movie(town,dir,journeyFile(id,c),{kind:'town',id,condition:c},0,fps*6.5);
+          }
+        }
+        await town.close();
+      }
       if(doorsOnly){console.log('Finished doors',layout);continue;}
       for(const condition of selected?[selected]:conditions){
         const filename=storyFile(set,condition);
         if(!greetingsOnly)await movie(page,dir,filename,{kind:'story',condition},0,lengths[set]*fps);
         if(!greetingsOnly&&layout==='wide'&&!samples&&set==='wagon')await fs.copyFile(path.join(dir,filename+'.mp4'),path.join(media,condition+'.mp4'));
-        if(!storyOnly)for(const name of cast)await movie(page,dir,greetingFile(set,name,condition),{kind:'greeting',name,condition},0,84);
+        if(!storyOnly&&(!neighborhood||condition===(selected||conditions[0])))for(const name of cast)await movie(page,dir,greetingFile(set,name,condition),{kind:'greeting',name,condition},0,84);
       }
       console.log('Finished',layout);
     }

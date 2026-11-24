@@ -101,7 +101,8 @@ def ease(a,b,t): return smooth((t-a)/(b-a))
 def mix(a,b,f): return a+(b-a)*f
 def height(x): return .18+3.45*(1-smooth((x+3.65)/8.15))
 
-def make_person(name,skin,hair,shirt,pants,shoes):
+def make_person(name,skin,hair,shirt,pants,shoes,style=None):
+    style=style or name
     root=pivot(name)
     ell("Seat of trousers",(0,.016,.665),(.212,.152,.125),pants,root)
     body=pivot(name+" torso",(0,0,.70),root)
@@ -157,7 +158,7 @@ def make_person(name,skin,hair,shirt,pants,shoes):
     if name!="Leo":
         ell("Crown",(0,-.008,.331),(.211,.188,.120),hair,head)
     h=pivot(name+" hairline",(0,0,0),head)
-    if name=="Leo":
+    if style=="Leo":
         for side in (-1,1):
             ell("Sideburn",(side*.195,-.024,.235),(.027,.095,.077),hair,h)
         for j in range(5):
@@ -209,7 +210,7 @@ def make_person(name,skin,hair,shirt,pants,shoes):
         box("Jacket placket",(0,-.159,.18),(.026,.020,.44),"EED295",body,.005)
         for side in (-1,1):
             box("Pocket",(side*.136,-.135,.12),(.085,.023,.08),"358D80",body,.025)
-    if name=="Maya":
+    if style=="Maya":
         for j in range(13):
             a=2*pi*j/13
             ell("Coil",(.185*cos(a),.035+.155*sin(a),.286+.022*cos(a*3)),(.058,.052,.074),hair,h)
@@ -226,7 +227,7 @@ def make_person(name,skin,hair,shirt,pants,shoes):
         box("Bib",(0,-.165,.115),(.267,.046,.254),"AD5B42",body,.04)
         box("Bib pocket",(0,-.196,.106),(.151,.016,.093),"BF7352",body,.026)
         for j in range(7):box("Topstitch",(-.059+j*.019,-.205,.139),(.009,.003,.004),"F7CA8C",body,.001)
-    if name=="Sam":
+    if style=="Sam":
         head.scale=(1.07,1,.96)
         for j in range(8):
             x=-.175+.05*j
@@ -243,14 +244,14 @@ def make_person(name,skin,hair,shirt,pants,shoes):
         form("Neckerchief",(0,0,.435),[(0,.151,.119,0),(.032,.139,.114,0),(.050,.110,.097,0)],"B34C40",body)
         ell("Scarf knot",(.075,-.133,.455),(.045,.033,.035),"C96346",body)
         tail=ell("Scarf tail",(.097,-.15,.396),(.034,.017,.065),"B34C40",body);tail.rotation_euler.y=-.31
-    if name in ("Nora","Eli","June","Ravi","Tess","Ben"):
+    if style in ("Nora","Eli","June","Ravi","Tess","Ben"):
         # Each indoor cast has a distinct wardrobe and hairstyle.
-        if name in ("Nora","Tess"):
-            side=1 if name=="Nora" else -1
+        if style in ("Nora","Tess"):
+            side=1 if style=="Nora" else -1
             ell("Hair gathered at nape",(side*.10,.13,.20),(.111,.095,.11),hair,h)
             ell("Ponytail",(side*.14,.17,.09),(.105,.085,.16),hair,h)
             ell("Ribbon",(side*.14,.15,.219),(.104,.062,.037),"5E949F",h)
-        if name=="Nora":
+        if style=="Nora":
             for side in (-1,1):
                 bow=ell("Hair bow loop",(side*.065+.13,.18,.224),(.074,.042,.045),"FFC54D",h)
                 bow.rotation_euler.y=side*.36
@@ -258,11 +259,11 @@ def make_person(name,skin,hair,shirt,pants,shoes):
                 tab=ell("Dungaree fastening",(side*.115,-.134,.33),(.020,.012,.020),"FFC54D",body)
                 tube("Pinafore strap",(side*.11,-.118,.46),(side*.114,-.151,.25),.022,"4A49AA",body)
             box("Pinafore front pocket",(0,-.160,.112),(.151,.025,.092),"A78CF2",body,.018)
-        if name in ("Eli","Ben"):
+        if style in ("Eli","Ben"):
             for j in range(24):
                 a=j*pi*2/12;row=j//12
                 ell("Short curls",((.183-.045*row)*cos(a),.019+(.151-.045*row)*sin(a),.310+row*.071+.012*sin(a*3)),(.073,.070,.073),hair,h)
-        elif name=="June":
+        elif style=="June":
             for side in (-1,1):
                 ell("Bob framing face",(side*.190,.015,.205),(.056,.130,.14),hair,h)
             for j in range(5):
@@ -271,9 +272,9 @@ def make_person(name,skin,hair,shirt,pants,shoes):
             for j in range(5):
                 lock=ell("Swept forelock",(-.153+j*.066,-.12,.270+.016*j),(.073,.057,.055),hair,h)
                 lock.rotation_euler.y=-.31
-        accent={"Nora":"DFB368","Eli":"D5A84E","June":"DFB7BD","Ravi":"C4BD9A","Tess":"BDD2CC","Ben":"D8B788"}[name]
+        accent={"Nora":"DFB368","Eli":"D5A84E","June":"DFB7BD","Ravi":"C4BD9A","Tess":"BDD2CC","Ben":"D8B788"}[style]
         form("Ribbed collar",(0,0,.446),[(0,.15,.123,0),(.029,.126,.099,0),(.039,.111,.092,0)],accent,body)
-        if name in ("Eli","June","Tess"):
+        if style in ("Eli","June","Tess"):
             box("Button band",(0,-.160,.19),(.023,.017,.39),accent,body,.004)
             for z in (.09,.22,.35):ell("Button",(0,-.172,z),(.010,.007,.010),accent,body)
         else:
@@ -286,7 +287,7 @@ def make_person(name,skin,hair,shirt,pants,shoes):
         arm=pivot(name+" shoulder "+str(s),(s*.212,0,.405),body)
         form("Sleeve",(s*.015,0,0),[(-.211,.067,.069,0),(-.202,.075,.076,0),(-.13,.081,.083,0),(-.056,.084,.086,0),(.013,.069,.074,0),(.038,.043,.052,0)],shirt,arm)
         cuff={"Nora":"FFC44F","Maya":"FFC554","Leo":"0D7775","Eli":"185D81","June":"D93C6D",
-              "Sam":"FFF0B7","Tess":"F1D5A5","Ravi":"FFA552","Ben":"E68123","Kit":"EDBD70","Jo":"FAC692","Pip":"9BDEB9"}[name]
+              "Sam":"FFF0B7","Tess":"F1D5A5","Ravi":"FFA552","Ben":"E68123","Kit":"EDBD70","Jo":"FAC692","Pip":"9BDEB9"}[style]
         form("Turned sleeve cuff",(s*.015,0,-.207),[(0,.074,.076,0),(.027,.078,.078,0)],cuff,arm)
         elbow=pivot(name+" elbow "+str(s),(s*.021,0,-.215),arm)
         form("Tapered forearm",(0,0,0),[(-.167,.044,.041,-.005),(-.143,.050,.046,0),
@@ -300,7 +301,7 @@ def make_person(name,skin,hair,shirt,pants,shoes):
         hip=pivot(name+" hip "+str(s),(s*.107,0,.715),root)
         form("Tailored trouser leg",(0,0,0),[(-.301,.083,.088,0),(-.285,.095,.103,0),(-.145,.103,.111,0),(-.040,.110,.120,.004),(.015,.085,.093,0)],pants,hip)
         knee=pivot(name+" knee "+str(s),(0,0,-.29),hip)
-        if name=="Sam":ell("Calf",(0,0,-.139),(.064,.071,.160),skin,knee)
+        if style=="Sam":ell("Calf",(0,0,-.139),(.064,.071,.160),skin,knee)
         else:form("Lower trouser leg",(0,0,0),[(-.265,.071,.078,0),(-.249,.077,.085,0),(-.124,.083,.089,.008),(-.024,.085,.092,0),(.026,.076,.077,0)],pants,knee)
         ell("Sock",(0,0,-.244),(.079,.085,.057),"F8EDD5",knee)
         ankle=pivot(name+" ankle "+str(s),(0,0,-.32),knee)

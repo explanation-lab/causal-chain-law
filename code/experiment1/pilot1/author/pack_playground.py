@@ -8,6 +8,7 @@ import copy
 import gzip
 import json
 import struct
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -15,7 +16,10 @@ OUTPUT = HERE.parent / "media" / "playground"
 CASTS = {"practice": ("practice", ["Kit", "Jo", "Pip"]),
          "wagon": ("orchard", ["Leo", "Maya", "Sam"]),
          "blocks": ("blocks", ["Nora", "Eli", "June"]),
-         "shelf": ("shelf", ["Ravi", "Tess", "Ben"])}
+         "shelf": ("shelf", ["Ravi", "Tess", "Ben"]),
+         "picnic": ("picnic", ["Ava","Finn","Zoe"]),
+         "puddle": ("puddle", ["Omar","Ivy","Max"]),
+         "steps": ("steps", ["Lina","Theo","Milo"])}
 OMIT = {"Maya's open book", "Sam's scraped knee", "Open blue book", "Canvas bag"}
 
 
@@ -79,4 +83,5 @@ def pack(context, filename, names):
 if __name__ == "__main__":
     OUTPUT.mkdir(exist_ok=True)
     for key, (name, cast) in CASTS.items():
-        pack(key, name, cast)
+        if not sys.argv[1:] or key in sys.argv[1:]:
+            pack(key, name, cast)
