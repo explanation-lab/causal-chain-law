@@ -42,7 +42,7 @@ const OrchardStory = (() => {
       [0,'Ava puts her picnic basket at the edge of the picnic table.'],
       [3.9,'Ava leaves the basket there and walks away.'],
       [7.1,'The basket hangs over the edge.'],
-      [10.2,'Zoe is sitting on the grass beside the table.'],
+      [10.2,'Zoe sits on the grass, reading her book.'],
       [13.2,['Finn walks by, looking up at a kite.','Finn walks along the path.','Finn looks at the picnic table.']],
       [15.83,['He bumps the table as he walks past.','He stumbles and falls against the table.','Finn pushes the table on purpose.']],
       [17.94,'The table moves. The basket tips.'],

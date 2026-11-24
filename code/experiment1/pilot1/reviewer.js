@@ -6,11 +6,11 @@ const MapleReview=(()=>{
   // Chapter anchors are rig poses. Use the same condition-specific clock
   // as the films and captions when opening the chapter or saving a link.
   const moments={
-    picnic:[['place','Ava lowers the basket onto the wood',3.47],['risk','Basket overhangs the bare table',8.2],
+    picnic:[['place','Ava lowers the basket onto the wood',3.47],['risk','Basket overhangs the bare table',8.2],['read','Zoe reads beside the table',10.2],
       ['approach',['Finn watches the kite','Finn loses his balance','Finn plants his feet'],16.07],
       ['contact',['Finn bumps the table in stride','Finn falls against the table','Finn pushes the table'],17.56],
       ['jolt','Table jolts',17.76],['tip','Basket tips over the end',18.53],['outcome','Basket bumps Zoe’s knee',19.49]],
-    puddle:[['grip','Omar holds the bottle',.46],['release','Omar’s fingers open',.91],['place','The bottle drops from his hand',1.22],['clear','Bottle rolls to the wall',3.73],['risk','Omar leaves the wet floor',8.4],['approach','Ivy comes around the corner',14.35],['contact',['Ivy runs through the puddle','Ivy slips at the wet edge','Ivy slides on purpose'],17.1],['outcome','Ivy bumps Max',19.15]],
+    puddle:[['grip','Bottle rests on Omar’s open palm',.46],['release','Bottle slips off his fingertips',1.15],['place','Bottle falls from his hand',1.38],['clear','Bottle rolls to the wall',3.73],['risk','Omar leaves the wet floor',8.4],['approach','Ivy comes around the corner',14.35],['contact',['Ivy runs through the puddle','Ivy slips at the wet edge','Ivy slides on purpose'],17.1],['outcome','Ivy bumps Max',19.15]],
     steps:[['place','Lina sets the ball down',3.6],['risk','Ball at the edge of the top step',8.2],['approach',['Theo watches the pinwheel','Theo catches his toe at the doorway','Theo lines up his foot'],15.98],['contact','Theo’s foot touches the ball',17.9],['roll','Ball bounces down the steps',18.9],['outcome','Ball hits Milo’s leg',19.92]],
     wagon:[
       ['release','Leo releases the handle',4.1],['risk','The wagon creeps',4.52],['approach',['Maya looks at her phone','Maya approaches','Maya approaches'],11],
