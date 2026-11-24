@@ -3,6 +3,8 @@
 <script defer src="vendor/jspsych-8.2.1.min.js"></script><script defer src="story.js"></script><script defer src="playground.js"></script><script defer src="recess.js"></script><script defer src="reviewer.js"></script><script defer src="study.js"></script></head>
 <body><div id="landscape" aria-hidden="true"><img id="scenery" alt=""><video id="film" muted playsinline hidden preload="auto"></video></div><main id="study" aria-label="Maplewood"></main>
 <div id="display-mode"><button id="fullscreen" type="button">Full screen</button><p role="status" hidden></p></div>
+<button type="button" id="review-toggle" aria-controls="review-space" aria-expanded="false">Show reviewer</button>
+<div id="review-space" hidden></div>
 <aside id="review-panel" aria-label="Researcher navigation" hidden>
 <header><strong>Study reviewer</strong><button type="button" id="review-fs">Full screen</button><button type="button" id="show-review" aria-expanded="true" aria-controls="review-tools">Hide controls</button></header>
 <p id="review-fs-help" role="status" hidden></p>

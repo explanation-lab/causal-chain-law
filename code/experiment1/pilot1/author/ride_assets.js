@@ -124,12 +124,20 @@ const Playground3D=(()=>{
     for(const u of [.39,.76,.98]){const v=p.getPointAt(u);for(const s of [-1,1])beam(vec(v.x+s*.23,.01,v.z),vec(v.x+s*.23,v.y-.105,v.z),.045,green);}
     const paint=document.createElement('canvas');paint.width=paint.height=300;const ink=paint.getContext('2d');
     for(const hand of [-1,1]){
-      ink.save();ink.translate(150+hand*61,150);ink.rotate(hand*.10);ink.fillStyle='#163d5a';ink.strokeStyle='#ffffff';ink.lineWidth=10;
-      for(const [cy,rx,ry] of [[-37,37,68],[56,30,35]]){ink.beginPath();ink.ellipse(0,cy,rx,ry,0,0,2*Math.PI);ink.stroke();ink.fill();}
+      ink.save();ink.translate(150+hand*68,150);ink.rotate(hand*.13);ink.scale(hand,1);
+      // The broad rounded toe, instep and separate heel read as a shoe sole
+      // even when photographed at the shallow angle of the landing.
+      ink.fillStyle='#102d4a';ink.strokeStyle='#fff';ink.lineWidth=12;ink.lineJoin='round';
+      ink.beginPath();ink.moveTo(-25,34);ink.bezierCurveTo(-19,10,-47,-9,-47,-57);
+      ink.bezierCurveTo(-49,-104,-30,-131,0,-131);ink.bezierCurveTo(40,-133,55,-95,51,-49);
+      ink.bezierCurveTo(49,-13,26,13,28,38);ink.closePath();ink.stroke();ink.fill();
+      ink.beginPath();ink.moveTo(-27,54);ink.quadraticCurveTo(2,64,30,56);
+      ink.bezierCurveTo(45,101,24,127,0,128);ink.bezierCurveTo(-26,128,-39,105,-27,54);
+      ink.closePath();ink.stroke();ink.fill();
       ink.restore();
     }
     const texture=new T.CanvasTexture(paint);texture.colorSpace=T.SRGBColorSpace;
-    const prints=add(new T.PlaneGeometry(.82,1.04),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}),vec(SlideMotion.bay[0],H+.006,SlideMotion.bay[2]));
+    const prints=add(new T.PlaneGeometry(.96,1.20),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}),vec(SlideMotion.bay[0],H+.006,SlideMotion.bay[2]));
     prints.rotation.x=-Math.PI/2;prints.castShadow=false;prints.userData.paint=true;
     return g;
   }
@@ -158,8 +166,9 @@ const Playground3D=(()=>{
       o.renderOrder=masked?-8:0;o.visible=!(masked&&o.userData.paint);});
     renderer.shadowMap.enabled=!masked;renderer.shadowMap.type=T.PCFSoftShadowMap;ground.visible=!masked;
   }
-  function slide(silhouette=false){
+  function slide(silhouette=false,dimPrints=false){
     init();gear(false);if(body)body.group.visible=false;for(const s of feetShadows)s.visible=false;
+    set.traverse(o=>{if(o.userData.paint)o.material.opacity=dimPrints?.18:1;});
     ground.visible=!silhouette;
     frame(stage.width,stage.height,stage.ox,stage.oy);renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png');
   }

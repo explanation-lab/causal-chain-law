@@ -8,6 +8,7 @@ async function bake(page,folder,id){
   const write=(name,uri)=>fs.writeFile(path.join(folder,name),Buffer.from(uri.slice(uri.indexOf(',')+1),'base64'));
   if(id==='practice'){
     await write('equipment.png',await page.evaluate(()=>Playground3D.slide()));
+    await write('equipment-dim.png',await page.evaluate(()=>Playground3D.slide(false,true)));
     await write('equipment-mask.png',await page.evaluate(()=>Playground3D.slide(true)));
   }
   for(const [i,name] of cast.entries()){

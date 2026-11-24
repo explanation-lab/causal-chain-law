@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const review=params.get('review')==='1';
   const engine=initJsPsych({display_element:$('#study')});
-  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v9', key=version+'.active';
+  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v10', key=version+'.active';
   const ids=Object.keys(contexts);
   function read(){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}}
   function save(){if(!review)try{sessionStorage.setItem(key,JSON.stringify(run));}catch{/* Export remains available in this tab. */}}
@@ -28,6 +28,31 @@
   }]));
   const steps=itinerary(run.plan);
   let cleanup=()=>{},activeMedia=null,reviewTransport=null,reviewHome=()=>{};
+  let reviewerOpen=false,pauseAt=0,reviewTime=0,suspendScreen=()=>{};
+  const studyTime=()=>(reviewerOpen?pauseAt:performance.now())-reviewTime;
+  const toggle=$('#review-toggle'),space=$('#review-space');
+  const nested=review&&window!==window.top;
+  toggle.hidden=nested;
+  if(review&&!nested){
+    toggle.textContent='Hide reviewer';toggle.setAttribute('aria-expanded','true');
+    toggle.onclick=()=>location.assign('index.html');
+  }else if(!review){
+    toggle.onclick=()=>{
+      reviewerOpen=!reviewerOpen;
+      toggle.textContent=reviewerOpen?'Hide reviewer':'Show reviewer';
+      toggle.setAttribute('aria-expanded',String(reviewerOpen));
+      $('#study').inert=reviewerOpen;$('#display-mode').inert=reviewerOpen;
+      if(reviewerOpen){
+        pauseAt=performance.now();suspendScreen(true);
+        // The reviewer runs its own jsPsych instance and in-memory answers.
+        // Keeping the participant mounted also preserves their exact film frame.
+        const frame=document.createElement('iframe');frame.title='Maplewood study reviewer';
+        frame.src='index.html?review=1';space.replaceChildren(frame);space.hidden=false;
+      }else{
+        reviewTime+=performance.now()-pauseAt;space.hidden=true;space.replaceChildren();suspendScreen(false);toggle.focus();
+      }
+    };
+  }
   save();
   const full=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
   function syncDisplay(){$('#fullscreen').hidden=full();$('#review-fs').hidden=full();$('#display-mode p').hidden=true;$('#review-fs-help').hidden=true;}
@@ -54,7 +79,7 @@
     $('#landscape').classList.toggle('fit',ensemble?Math.abs(ratio/native-1)>.02:ratio/native>1.22||ratio/native<.76);
   }
   function stop(){
-    cleanup();cleanup=()=>{};activeMedia=null;reviewTransport=null;
+    cleanup();cleanup=()=>{};suspendScreen=()=>{};activeMedia=null;reviewTransport=null;
   }
   function present(step,display,ready){
     const img=$('#scenery'),video=$('#film'),land=$('#landscape');
@@ -84,7 +109,7 @@
       if(h&&h.textContent!==cue.text)h.textContent=cue.text;
     }
     function play(){
-      if(disposed||document.hidden||!canPlay||watched||userPaused)return;
+      if(disposed||reviewerOpen||document.hidden||!canPlay||watched||userPaused)return;
       const ticket=epoch;
       video.play().catch(e=>{if(ticket===epoch&&!disposed&&e.name!=='AbortError')error(play);});
     }
@@ -100,7 +125,7 @@
       img.onerror=()=>{if(ticket===epoch)error(()=>source(true));};
       img.src=stem+'.jpg';
       if(!step.movie){
-        if(ambient){ambient.hidden=true;ambient.src=stem+'.mp4';ambient.play().catch(()=>{});}
+        if(ambient){ambient.hidden=true;ambient.src=stem+'.mp4';if(!reviewerOpen)ambient.play().catch(()=>{});}
         img.decode().then(()=>{if(!disposed&&ticket===epoch)ready();}).catch(()=>{if(!disposed&&ticket===epoch)error(()=>source(true));});
         return;
       }
@@ -130,10 +155,14 @@
       video.src=stem+'.mp4';video.load();
     }
     function visibility(){
-      if(ambient){if(document.hidden)ambient.pause();else ambient.play().catch(()=>{});return;}
+      if(ambient){if(document.hidden||reviewerOpen)ambient.pause();else ambient.play().catch(()=>{});return;}
       if(document.hidden){visStop=!video.paused;video.pause();}
       else if(visStop||canPlay){visStop=false;play();}
     }
+    suspendScreen=paused=>{
+      if(paused){video.pause();ambient?.pause();}
+      else if(ambient)ambient.play().catch(()=>{});else play();
+    };
     function resize(){source();}
     addEventListener('resize',resize);document.addEventListener('visibilitychange',visibility);
     cleanup=()=>{
@@ -168,15 +197,15 @@
       Object.assign(run.story_responses[step.context],RecessSquare.summary(contexts[step.context].cast,run.orders[step.context].donors,[],false));
       save();
     }
-    const onset=performance.now();let closed=false,available=null;
+    const onset=studyTime();let closed=false,available=null;
     function complete(extra={}){
       if(closed)return;closed=true;
       const row={phase:step.id,...(step.practice?{practice:true}:{}),event_id:step.context||null,condition:step.condition||null,visit_position:step.position||null,prompt:step.text||null,source_slide:step.slide||null,...(step.cues?{caption_cues:step.cues}:{}),
-        media:activeMedia,rt_from_onset_ms:Math.round(performance.now()-onset),
-        rt:available===null?null:Math.round(performance.now()-available),...extra};
+        media:activeMedia,rt_from_onset_ms:Math.round(studyTime()-onset),
+        rt:available===null?null:Math.round(studyTime()-available),...extra};
       stop();finish(row);
     }
-    function ready(){if(available===null)available=performance.now();}
+    function ready(){if(available===null)available=studyTime();}
     if(step.text){
       display.innerHTML='<section class="screen"><footer class="caption"><h1 tabindex="-1"></h1><button class="pill next" disabled></button></footer></section>';
       const b=display.querySelector('.next'),h=display.querySelector('h1');
@@ -197,7 +226,7 @@
             save();
           });
         activeMedia='media/playground/rides';
-        cleanup=()=>session.stop();ready();return;
+        cleanup=()=>session.stop();suspendScreen=session.suspend;ready();return;
       }
       present({id:'town'},display,ready);
       panel.innerHTML='<section class="square-panel"><h1>Thank you for visiting Maplewood.</h1><div class="actions"><button class="pill">'+(review?'Back to the beginning':'Save answers')+'</button></div></section>';
@@ -206,6 +235,11 @@
   }
   if(review){
     $('#display-mode').hidden=true;
+    if(nested){
+      $('#review-fs').style.display='none';
+      $('.review-links a[href="index.html"]').remove();
+      $('.review-links a[href="script.html"]').target='_blank';
+    }
     try{
       const saved=Object.keys(sessionStorage).filter(k=>/^maplewood-exp1-pilot1-v[0-9]+\.active$/.test(k));
       for(const oldKey of saved){

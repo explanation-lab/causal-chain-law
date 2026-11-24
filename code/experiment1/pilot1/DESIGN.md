@@ -13,12 +13,12 @@ The current build has three finished contexts and nine animated variants. It use
 | Place | Hazard creator | Triggering actor | Injured child | What varies |
 | --- | --- | --- | --- | --- |
 | Orchard Hill | Leo | Maya | Sam | Maya reads and trips into the wagon, trips over a stone, or deliberately pushes it. The wagon rolls downhill and hits Sam. |
-| Maplewood School | Nora | Eli | June | Eli’s bag catches the tower while he reads, a thunderstorm startles him into it, or he pushes it toward June. The blocks strike her shoulder. |
+| Maplewood School | Nora | Eli | June | Eli’s bag catches the tower while he reads, a thunderstorm startles him into it, or he pushes the tower on purpose. The blocks strike her shoulder. |
 | Maplewood Library | Ravi | Tess | Ben | Tess sees the overhanging box and brushes the shelf as she bends to tie her shoe, trips into the shelf, or pushes it deliberately. The box falls on Ben. |
 
 The read-aloud lines live in [story.js](story.js). Each line has its source slide number. The wagon uses the visible wording in the supplied deck, including the foreground text on slide 7. The two other decks reuse the wagon names. The study substitutes the new children's names and pronouns. The block story repairs “into the it” to “into it” and adds one outcome sentence, “The blocks hit June. Her shoulder hurts.” The source pictures show the hit in all three versions. The outcome has its own timed caption in the continuous story. The thunder cue uses a cloud, one distant lightning gesture and a startle in a silent clip. The library animation shows Tess’s shoulder brushing the upright when she bends down.
 
-The original block caption says the push is directed **towards** the injured child. The wagon and shelf captions describe intending to move the object. Before finalizing the six stories, decide whether intent concerns moving the object or hurting the victim. That distinction can affect the recess judgment.
+Across the three intentional conditions, the actor pushes the object on purpose. Each caption leaves the actor’s intentions about the injured child open.
 
 ## Three proposed visits
 
@@ -58,8 +58,8 @@ For the first animation pass, keep the camera on the source of contact long enou
 
 ## Town-square slides
 
-Jo, Pip and Kit teach the square task before the first story. Jo first takes a scheduled ride. Participants then see and try tapping Pip for a replacement ride and tapping the waiting spot for an empty turn on that slide. Kit then joins at a second slide. Selecting a rider, switching riders and deselecting only inspect turns. The final warm-up begins with four rides per child and shows both children using them after Done.
+Jo, Pip and Kit teach the square task before the first story. Jo first takes a scheduled ride. Participants then see and try tapping Pip for a replacement ride and tapping the waiting spot for an empty turn on that slide. Kit then joins at a second slide. Selecting a rider, switching riders and deselecting only inspect turns. Two unhinted practice choices ask for an empty turn on Jo’s slide and a replacement ride on Kit’s. The final example starts fresh and holds all four marks for each child when the participant taps Done.
 
-The two story actors each wait on a separate slide. The side assigned to the hazard creator alternates in frequency across the three visits: one side occurs twice and the other once. The majority side and the order are randomized. The hurt child waits between the slides and keeps four regular rides regardless of the choice. Each scheduled ride can be kept, taken by the hurt child, or left empty. A tap on the waiting child starts a replacement ride. A tap on the footprints beside the selected rider has that rider wait on the platform through an empty turn. Participants can undo it, open another turn, or finish immediately with Done. The next visit follows directly.
+The two story actors each wait on a separate slide. The side assigned to the hazard creator alternates in frequency across the three visits: one side occurs twice and the other once. The majority side and the order are randomized. The hurt child waits between the slides and keeps four regular rides regardless of the choice. Each scheduled ride can be kept, taken by the hurt child, or left empty. A tap on the waiting child starts a replacement ride. A tap on the footprints beside the selected rider has that rider wait on the platform through an empty turn. Both test outcomes last three seconds. Participants can undo a change, open another turn, or finish immediately with Done. The next visit follows directly.
 
 A confirmed response includes each actor’s name, role, side, rides kept, rides taken by the hurt child, rides nobody took, and rides lost. Any remaining scheduled rides count as kept only at Done. The export keeps an ordered list of effective choices and a separate edit history. Unfinished responses have null final counts. Practice has its own cast and does not contribute to these measures.

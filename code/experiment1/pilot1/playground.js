@@ -12,7 +12,7 @@ const SlideYard=(()=>{
     }));
     return loads.get(id);
   }
-  async function prepare(names,context){
+  async function prepare(names,context,test=false){
     const {info,frames}=await catalog(context);
     if(currentPool?.context!==context)currentPool={context,images:new Map(),loading:new Map(),outlines:new Map()};
     const pool=currentPool;
@@ -25,7 +25,17 @@ const SlideYard=(()=>{
       return pool.loading.get(file);
     }
     const personFile=(name,clip,part)=>name+'-'+clip+'-'+part+'.webp';
-    await Promise.all([load('equipment.png'),load('equipment-mask.png'),...names.map((n,i)=>load(personFile(n,i===names.length-1?'ground':'deck',0)))]);
+    await Promise.all([load('equipment.png'),load('equipment-dim.png'),load('equipment-mask.png'),...names.map((n,i)=>load(personFile(n,i===names.length-1?'ground':'deck',0)))]);
+    if(test){
+      const per=info.tile.cols*info.tile.rows,requests=[];
+      for(const [i,name] of names.entries()){
+        const clips=i===names.length-1?['ride']:['back','wait'];
+        for(const clip of clips)for(let part=0;part<Math.ceil(frames[name][clip].length/per);part++){
+          requests.push(load(personFile(name,clip,part)));
+        }
+      }
+      await Promise.all(requests);
+    }
     return {pool,info,frames,load,personFile};
   }
   function outlined(sprite,id,cache,silhouette=sprite.img){
@@ -68,7 +78,7 @@ const SlideYard=(()=>{
       if(outcome==='other')return L.climb+L.ride+L.return;
       return L.ride+(last?0:L.return+L.climb);
     }
-    function markedAt(outcome){return outcome==='other'?L.climb+3.40:outcome==='empty'?L.back+.65:3.40;}
+    function markedAt(outcome,test=false){if(test)return 2.47;return outcome==='other'?L.climb+3.40:outcome==='empty'?L.back+.65:3.40;}
     function sets(name,outcome,both){
       const rides=both?donors:[name];
       if(outcome==='empty')return [[name,['back','wait']]];
@@ -89,6 +99,11 @@ const SlideYard=(()=>{
     }
     function donorPose(anim){
       const {time:t,outcome}=anim;
+      if(anim.test){
+        // Both lanes use the identical weight shift and empty-platform hold.
+        const step=Math.min(1,t/.98);
+        return step<1?pose('back',L.back*step):pose('wait',(t-.98)%L.wait);
+      }
       if(outcome==='self')return sequence(anim.last?['ride']:['ride','return','climb'],t);
       if(t<L.back)return pose('back',t);
       const returnAt=outcome==='empty'?L.back+1.85:L.climb+L.ride;
@@ -118,39 +133,44 @@ const SlideYard=(()=>{
       ctx.lineWidth=3;ctx.strokeStyle='#558e7c';ctx.stroke();
       const validHover=state.pickable.includes(hover)||state.canAct&&(hover===guest||hover==='spot-'+state.selected);
       const focus=anim?null:state.cue||(validHover?hover:null)||state.selected;
+      const destinations=state.canAct&&!state.cue;
+      const glowing=n=>focus===n||destinations&&(n===guest||n==='spot-'+state.selected);
       function stamp(sp,l,u,v,ox,oy){
         const [x,y]=project(l,u,v);ctx.save();ctx.translate(x,y);ctx.scale(l.side*k/info.unit,k/info.unit);
         ctx.drawImage(sp.img,sp.sx,sp.sy,sp.w,sp.h,-ox,-oy,sp.w,sp.h);ctx.restore();
       }
       const eq={img:pool.images.get('equipment.png'),sx:0,sy:0,w:stage.width,h:stage.height};
       for(const l of lanes){
-        stamp(l.name===look||l.name===focus?outlined(eq,'equipment',pool.outlines,pool.images.get('equipment-mask.png')):eq,l,0,0,stage.ox,stage.oy);
+        const equipment=look&&look!==l.name?{...eq,img:pool.images.get('equipment-dim.png')}:eq;
+        stamp(l.name===look||l.name===focus?outlined(eq,'equipment',pool.outlines,pool.images.get('equipment-mask.png')):equipment,l,0,0,stage.ox,stage.oy);
         const [px,py]=project(l,...info.bay),spot=spots.get(l.name);
         spot.disabled=!state.canAct||l.name!==state.selected;
-        Object.assign(spot.style,{left:px+'px',top:py+'px',width:Math.max(62,k*.86)+'px',height:Math.max(56,k*.51)+'px'});
-        if(focus==='spot-'+l.name){
-          ctx.beginPath();ctx.ellipse(px,py,k*.43,k*.22,-l.side*.045,0,2*Math.PI);ctx.lineWidth=7;ctx.strokeStyle='#fff';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#143e64';ctx.stroke();
+        Object.assign(spot.style,{left:px+'px',top:py+'px',width:Math.max(68,k*.96)+'px',height:Math.max(60,k*.58)+'px'});
+        if(glowing('spot-'+l.name)){
+          ctx.beginPath();ctx.ellipse(px,py,k*.48,k*.25,-l.side*.045,0,2*Math.PI);ctx.lineWidth=7;ctx.strokeStyle='#fff';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#143e64';ctx.stroke();
         }
       }
-      function actor(n,l,p,isGuest){
+      function actor(n,l,p,isGuest,opacity=1,badge=true){
+        if(opacity<=0)return;
         const idx=Math.min(frames[n][p.clip].length-1,Math.round(p.t*info.fps)),offset=frames[n][p.clip][idx],part=Math.floor(idx/per),cell=idx%per;
         const img=pool.images.get(personFile(n,p.clip,part));
         if(!img)return;
         const sp={img,sx:(cell%tile.cols)*tile.width,sy:Math.floor(cell/tile.cols)*tile.height,w:tile.width,h:tile.height};
-        stamp(focus===n?outlined(sp,n+':'+p.clip+idx,pool.outlines):sp,l,offset[0]/1000,offset[1]/1000,tile.ox,tile.oy);
+        ctx.globalAlpha=opacity;stamp(glowing(n)?outlined(sp,n+':'+p.clip+idx,pool.outlines):sp,l,offset[0]/1000,offset[1]/1000,tile.ox,tile.oy);ctx.globalAlpha=1;
+        if(!badge)return;
         const b=labels.get(n),anchor=isGuest?info.home:info.entry;
         let [x,feet]=project(l,...anchor);const bodyH=k*info.height;
         let badgeTop=feet-bodyH;
         const riding=isGuest&&anim?.outcome==='other';
-        const landed=riding&&anim.time>=markedAt('other');
+        const landed=riding&&p.clip!=='ground'&&anim.time>=markedAt('other',anim.test);
         if(landed){
           const center=project(l,offset[0]/1000,offset[1]/1000);
-          const side=Math.min(1,Math.max(0,(duration('other')-anim.time)/.85));
+          const side=anim.test?1:Math.min(1,Math.max(0,(duration('other')-anim.time)/.85));
           x=center[0]-l.side*k*.66*side;badgeTop=center[1]-bodyH*(1-.31*side);
         }
         Object.assign(b.style,{left:x+'px',top:badgeTop+'px',width:(k*.83)+'px',height:bodyH+'px'});
-        b.classList.toggle('performing',riding&&anim.time>L.climb*.06&&!landed);
-        b.classList.toggle('emphasis',focus===n);b.disabled=isGuest?!state.canAct:!state.pickable.includes(n);
+        b.classList.toggle('performing',riding&&p.clip!=='ground'&&!landed);
+        b.classList.toggle('emphasis',glowing(n));b.disabled=isGuest?!state.canAct:!state.pickable.includes(n);
         if(!isGuest)b.setAttribute('aria-pressed',String(state.selected===n));
         const marks=b.querySelector('.ride-marks'),count=state.counts[n]??4;
         if(marks.dataset.count!==String(count)){marks.dataset.count=count;marks.replaceChildren();
@@ -158,9 +178,22 @@ const SlideYard=(()=>{
         }
         b.setAttribute('aria-label',n+', '+count+(isGuest?' rides'+(state.canAct?'. Tap to take this ride.':''):' rides remaining'));
       }
-      for(const l of lanes)actor(l.name,l,anim&&(anim.name===l.name||anim.both)?donorPose(anim):pose('deck'),false);
-      const guestLane=anim?.outcome==='other'?lanes.find(l=>l.name===anim.name):solo?lanes[0]:lanes[1];
-      actor(guest,guestLane,anim?.outcome==='other'?sequence(['climb','ride','return'],anim.time):pose('ground'),true);
+      const homeLane=solo?lanes[0]:lanes[1],guestLane=anim?.outcome==='other'?focused:homeLane;
+      // Finish on the next decision's tableau without snapping a landed child
+      // across the playground. The dissolve belongs to the three-second shot.
+      const reset=anim?.test?Math.min(1,Math.max(0,(anim.time-2.80)/.20)):0;
+      for(const l of lanes){
+        const acting=anim&&(anim.name===l.name||anim.both);
+        actor(l.name,l,acting?donorPose(anim):pose('deck'),false,acting?1-reset:1,reset<.5||!acting);
+        if(acting&&reset)actor(l.name,l,pose('deck'),false,reset,reset>=.5);
+      }
+      let guestPose=pose('ground');
+      if(anim?.outcome==='other'){
+        if(!anim.test)guestPose=sequence(['climb','ride','return'],anim.time);
+        else if(anim.time>=.88)guestPose=pose('ride',Math.min(3.83,1.04+Math.max(0,anim.time-1.02)*1.63));
+      }
+      actor(guest,guestPose.clip==='ground'?homeLane:guestLane,guestPose,true,1-reset,reset<.5);
+      if(reset)actor(guest,homeLane,pose('ground'),true,reset,reset>=.5);
     }
     const observer=new ResizeObserver(draw);observer.observe(host);
     return {update(next){state=next;draw();},buffer,duration,markedAt,

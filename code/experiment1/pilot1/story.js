@@ -10,7 +10,7 @@ const OrchardStory = (() => {
       'Maya is walking. Sam is standing at the bottom of the hill, looking at the clouds.',
       'Maya is walking. Sam is standing at the bottom of the hill, looking at the clouds.']},
     {id:'contact',at:14.86, slides:[7,15,23], texts:['Maya does not see the wagon and trips into it while she reads.',
-      'Oh no! Maya accidentally trips over a rock and pushes the wagon.','Maya sees the wagon and decides to push it down the hill.']},
+      'Oh no! Maya accidentally trips over a rock and pushes the wagon.','Maya pushes the wagon on purpose.']},
     {id:'roll',at:16.67, slides:[8,16,24], texts:['Oh no! The wagon is rolling down the hill!',
       'Oh no! The wagon is rolling down the hill!','Maya watches the wagon roll down the hill.']},
     {id:'impact',at:18.48, slides:[9,17,25], text:'Oh no! The wagon hit Sam! Sam falls and scrapes his knee.'}
@@ -21,12 +21,12 @@ const OrchardStory = (() => {
     blocks:{name:'Maplewood School',cast:['Nora','Eli','June'],out:'to-blocks',back:'from-blocks',beats:[
       {id:'build',at:0,slides:[2,6,10],text:'Nora stacks her blocks very high. She doesn’t make the tower steady.'},
       {id:'approach',at:4.4,slides:[3,7,11],texts:['Eli is walking while reading.','Eli comes over to watch Nora stack blocks.','Eli comes over to watch Nora stack blocks.']},
-      {id:'contact',at:8.45,slides:[4,8,12],texts:['Eli doesn’t see the tower and his bag bumps into it.','Eli hears thunder and he is startled. He bumps into the tower.','Eli intentionally pushes the blocks towards June.']},
+      {id:'contact',at:8.45,slides:[4,8,12],texts:['Eli doesn’t see the tower and his bag bumps into it.','Eli hears thunder and he is startled. He bumps into the tower.','Eli pushes the block tower on purpose.']},
       {id:'outcome',at:10.77,slides:[null,null,null],text:'The blocks hit June. Her shoulder hurts.'}]},
     shelf:{name:'Maplewood Library',cast:['Ravi','Tess','Ben'],out:'to-shelf',back:'from-shelf',beats:[
       {id:'place',at:0,slides:[2,7,12],text:'Ravi is placing a box at the top of the shelf.'},
       {id:'approach',at:4.43,slides:[3,8,13],texts:['Ben comes in to look at the shelf. Tess sees the box on the edge and does not think it will fall.','Ben is looking at the shelf. Tess walks in.','Ben is looking at the shelf. Tess walks in.']},
-      {id:'contact',at:8.65,slides:[4,9,14],texts:['As Tess bends down to tie her shoe, her shoulder bumps the shelf.','Oh no! Tess tripped and fell!','Tess intentionally pushes the shelf to cause the box to fall over.']},
+      {id:'contact',at:8.65,slides:[4,9,14],texts:['As Tess bends down to tie her shoe, her shoulder bumps the shelf.','Oh no! Tess tripped and fell!','Tess pushes the shelf on purpose.']},
       {id:'outcome',at:10.86,slides:[5,10,15],text:'Oh no! The box fell on Ben!'}]}
   };
   // Captions follow one uninterrupted take. Fractional seconds are on the
@@ -64,7 +64,7 @@ const OrchardStory = (() => {
   }
   function itinerary(plan){
     return [{id:'town',key:'town',file:'square-arrive',movie:true,text:'Welcome to Maplewood! Let’s try the slide.',button:'Try the slide'},
-      ...['ride','instead-demo','instead-try','empty-demo','empty-try','two-slides','second-try','keep-try'].map(id=>({id,key:id,practice:true})),
+      ...['ride','instead-demo','instead-try','empty-demo','empty-try','two-slides','miss-try','second-try','keep-try'].map(id=>({id,key:id,practice:true})),
       {id:'explore',key:'explore',file:'square-explore',movie:true,text:'Thanks for trying the slide! Now let’s explore the town and meet some other kids. Let’s see how they play together.',button:'Explore the town'},
       ...plan.flatMap((p,i)=>visit(p.context,p.condition).map(s=>({...s,position:i+1}))),{id:'end',key:'end'}];
   }

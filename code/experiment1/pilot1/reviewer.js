@@ -7,19 +7,19 @@ const MapleReview=(()=>{
     wagon:[
       ['release','Leo leaves the wagon',4.05],['risk','Wagon starts to creep',4.52],
       ['approach','Maya walks toward the wagon',8.9],
-      ['contact',['Book and wagon contact','Toe catches the rock','Maya pushes the wagon'],[15.10,15.05,14.7]],
+      ['contact',['Book and wagon contact','Toe catches the rock','Maya pushes the wagon on purpose.'],[15.10,15.05,14.7]],
       ['roll','Wagon rolls downhill',16.03],['impact','Wagon hits Sam',17.92]
     ],
     blocks:[
       ['build','Nora places the top block',1.3],['risk','Tower wobbles',2.88],
       ['approach','Eli approaches',4.45],
-      ['contact',['Bag catches the tower','Thunder startles Eli','Eli pushes the blocks'],[9.05,8.5,8.83]],
+      ['contact',['Bag catches the tower','Thunder startles Eli','Eli pushes the block tower on purpose.'],[9.05,8.5,8.83]],
       ['outcome','Blocks hit June',10.35]
     ],
     shelf:[
       ['place','Ravi places the box',1.1],['risk','Box overhangs the shelf',2.6],
       ['approach','Tess and Ben approach',4.68],
-      ['contact',['Tess’s shoulder bumps the shelf','Tess trips','Tess pushes the shelf'],[8.80,8.60,8.61]],
+      ['contact',['Tess’s shoulder bumps the shelf','Tess trips','Tess pushes the shelf on purpose.'],[8.80,8.60,8.61]],
       ['outcome','Box falls onto Ben',10.22]
     ]
   };

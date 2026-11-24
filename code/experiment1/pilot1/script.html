@@ -15,8 +15,7 @@ for(const step of S.itinerary([]).slice(1,-1)){
  const lesson=RecessSquare.lessons.find(l=>l[0]===step.id);
  if(lesson){
    add(main,'p',lesson[1]);
-   if(RecessSquare.practiceTap[lesson[3]])add(main,'p',RecessSquare.practiceTap[lesson[3]]);
-   if(step.id==='second-try')for(const name of ['Jo','Kit'])add(main,'p',RecessSquare.ask(name,'Pip'));
+   if(!lesson[4]&&RecessSquare.practiceTap[lesson[3]])add(main,'p',RecessSquare.practiceTap[lesson[3]]);
    add(main,'p',lesson[2]);
  }
  else add(main,'p',step.text);
@@ -34,6 +33,7 @@ for(const [id,ctx] of Object.entries(S.contexts)){
  add(section,'p',visit.find(s=>s.id==='return').text);
  add(section,'p',RecessSquare.explanation(ctx.cast).join(' '));
  add(section,'p',RecessSquare.decisionLine);
+ add(section,'p',RecessSquare.allDecided);
  for(const name of ctx.cast.slice(0,2)){
   add(section,'p',RecessSquare.ask(name,ctx.cast[2]));
   for(const line of [ctx.cast[2]+' rides instead of '+name+'.',name+' steps aside. Nobody rides this time.'])add(section,'p',line);
