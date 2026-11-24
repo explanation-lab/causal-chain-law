@@ -57,16 +57,16 @@ const OrchardStory = (() => {
       ...names.map((name,j)=>({id:'meet-'+name.toLowerCase(),file:greetingFile(id,name,condition),
         text:'“Hi, I’m '+name+'!” Say hi to '+name+'!',button:j===2?'Watch the story':'Meet '+names[j+1],movie:true})),
       {id:'story',file:storyFile(id,condition),text:cues[0].text,cues,movie:true,button:'Back to the square'},
-      {id:'return',file:journeyFile(ctx.back,condition),text:'Let’s go back to the town-square slide.',button:'Visit the slides',movie:true},
+      {id:'return',file:journeyFile(ctx.back,condition),text:'Let’s go back to the playground.',button:'Visit the slides',movie:true},
       {id:'bars'},{id:'decision'}
     ];
     return seq.map(s=>({...s,context:id,condition,key:id+'-'+s.id}));
   }
   function itinerary(plan){
-    return [{id:'town',key:'town',file:'square-arrive',movie:true,text:'Welcome to Maplewood! Let’s try the slide.',button:'Try the slide'},
-      ...['ride','instead-demo','instead-try','empty-demo','empty-try','two-slides','miss-try','second-try','keep-try'].map(id=>({id,key:id,practice:true})),
-      {id:'explore',key:'explore',file:'square-explore',movie:true,text:'Thanks for trying the slide! Now let’s explore the town and meet some other kids. Let’s see how they play together.',button:'Explore the town'},
-      ...plan.flatMap((p,i)=>visit(p.context,p.condition).map(s=>({...s,position:i+1}))),{id:'end',key:'end'}];
+    return [{id:'town',key:'town',file:'square-arrive',movie:true,text:'Welcome to Maplewood! First, let’s meet some kids at the playground. We’ll see how the slides work. Then we’ll visit some other places in town.',button:'Meet the kids'},
+      ...['playground-kids','ride','instead-demo','empty-demo','keep-demo','your-turn','give-try','miss-try','keep-try'].map(id=>({id,key:id,practice:true})),
+      {id:'explore',key:'explore',file:'square-explore',movie:true,text:'Thanks! Now you know how the slides work. Let’s go meet some other kids and see what they’re doing. Then we’ll come back to the playground, and you can choose what happens to their turns.',button:'Explore the town'},
+      ...plan.flatMap((p,i)=>visit(p.context,p.condition).map(s=>({...s,position:i+1,lastVisit:i===plan.length-1}))),{id:'end',key:'end'}];
   }
   return {conditions,beats,cast,contexts,lengths,storyFile,greetingFile,journeyFile,captions,makePlan,visit,itinerary};
 })();

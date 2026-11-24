@@ -49,7 +49,7 @@ const Playground3D=(()=>{
           actor.position.y = -bounds.min.y;
           group.add(actor);
           group.scale.setScalar(1.73 / (bounds.max.y - bounds.min.y));
-          people.set(name, { group, joints });
+          people.set(name, { name, group, joints });
         }
         packages.delete(context);
 

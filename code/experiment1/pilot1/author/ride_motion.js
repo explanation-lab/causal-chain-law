@@ -42,7 +42,7 @@ const SlideMotion=(()=>{
     [.39,-1,[-2.13,0,2.53,-1.85]],[.34,1,[-2.23,0,2.43,-.86]],
     [.33,-1,home],[.28,1,home]
   ]);
-  const length={deck:0,ground:0,back:aside.duration,wait:1.6,climb:climber.duration,ride:4.25,return:homeward.duration};
+  const length={deck:0,ground:0,hello:1.85,back:aside.duration,wait:1.6,climb:climber.duration,ride:4.25,return:homeward.duration};
   const instances=new WeakMap();
   function prepare(model){
     if(instances.has(model))return instances.get(model);
@@ -154,7 +154,13 @@ const SlideMotion=(()=>{
         }
       }
     }else{
-      feet=standPose(model,stanceFeet(clip==='ground'?home:clip==='wait'?bay:entry));
+      feet=standPose(model,stanceFeet(clip==='ground'||clip==='hello'&&model.name==='Pip'?home:clip==='wait'?bay:entry));
+      if(clip==='hello'){
+        const turn=smooth(t/.36)*(1-smooth((t-1.42)/.43));
+        j.head.rotation.y=.24*turn;j.head.rotation.x=.13*Math.sin(t*4.1)*turn;
+        j['shoulder 1'].rotation.z=.075+1.35*turn;
+        j['elbow 1'].rotation.z=(.70+.30*Math.sin(t*9))*turn;
+      }
       if(clip==='wait'){j.torso.rotation.x=.014*Math.sin(t/1.6*Math.PI*2);j.head.rotation.y=.022*Math.sin(t/1.6*Math.PI*2);}
     }
     model.group.updateMatrixWorld(true);return feet;

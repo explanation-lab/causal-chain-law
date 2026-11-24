@@ -13,6 +13,7 @@ async function bake(page,folder,id){
   }
   for(const [i,name] of cast.entries()){
     const clips=i===2?['ground','climb','ride','return']:['deck','back','wait',...(id==='practice'?['ride','return','climb']:[])];
+    if(id==='practice')clips.push('hello');
     frames[name]={};
     await page.evaluate(([id,name])=>Playground3D.select(id,name),[id,name]);
     for(const clip of clips){

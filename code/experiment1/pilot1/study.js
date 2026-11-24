@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const review=params.get('review')==='1';
   const engine=initJsPsych({display_element:$('#study')});
-  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v10', key=version+'.active';
+  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp1-pilot1-v11', key=version+'.active';
   const ids=Object.keys(contexts);
   function read(){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}}
   function save(){if(!review)try{sessionStorage.setItem(key,JSON.stringify(run));}catch{/* Export remains available in this tab. */}}
@@ -24,7 +24,7 @@
   };
   run.orders||=review?Object.fromEntries(ids.map(id=>[id,{donors:contexts[id].cast.slice(0,2)}])):slideOrders(run.plan);
   run.story_responses||=Object.fromEntries(run.plan.map(({context,condition},i)=>[context,{
-    event_id:context,condition,visit_position:i+1,status:'not_started',confirmed_done:false
+    event_id:context,condition,visit_position:i+1,status:'not_started',confirmed:false
   }]));
   const steps=itinerary(run.plan);
   let cleanup=()=>{},activeMedia=null,reviewTransport=null,reviewHome=()=>{};
@@ -222,7 +222,7 @@
             complete(result);
           },step.practice?null:run.draft,state=>{
             run.draft=state;
-            Object.assign(run.story_responses[step.context],RecessSquare.summary(contexts[step.context].cast,run.orders[step.context].donors,state.moves,false));
+            Object.assign(run.story_responses[step.context],state.confirmation||RecessSquare.summary(contexts[step.context].cast,run.orders[step.context].donors,state.moves,false));
             save();
           });
         activeMedia='media/playground/rides';

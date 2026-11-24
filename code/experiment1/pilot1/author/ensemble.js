@@ -87,14 +87,6 @@ const Ensemble = (() => {
       const w=plate.width,h=plate.height;ctx.drawImage(canvas,0,0);
       brow.y+=.28;brow.project(camera);
       const cx=(brow.x+1)*w/2,head={y:(1-brow.y)*h/2};
-      // Frame the visible rig in screen space. Use two ink colors so the
-      // cue remains visible against both bright grass and dark clothing.
-      const feet=actor.getWorldPosition(new T.Vector3());
-      const foot=feet.clone().project(camera);
-      const centerX=(foot.x+1)*w/2,bottom=(1-foot.y)*h/2;
-      const height=bottom-head.y,width=height*.49;
-      ctx.beginPath();ctx.roundRect(centerX-width/2-4,head.y-3,width+8,height+8,width*.23);
-      ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#103963';ctx.lineWidth=3;ctx.stroke();
       const font=Math.round(Math.max(22,h*.030));ctx.font='bold '+font+'px system-ui';
       const label=ctx.measureText(name).width+font,lh=font*1.55;
       const x=T.MathUtils.clamp(cx,label/2+6,w-label/2-6),y=Math.max(lh*.7+4,head.y-lh*.7);

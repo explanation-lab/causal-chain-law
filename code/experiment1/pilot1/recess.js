@@ -1,25 +1,25 @@
 const RecessSquare=(()=>{
-  const capacities=4;
-  const lessons=[
-    ['ride','Jo is ready for a turn. Watch Jo ride down the slide.','Jo takes the scheduled ride.','self'],
-    ['instead-demo','Pip is waiting. Watch how to give Pip a ride on Jo’s slide.','Pip rides instead of Jo.','other'],
-    ['instead-try','Now you try. Tap Jo to look at this turn.','Pip rides instead of Jo.','other'],
-    ['empty-demo','Watch how Jo can wait beside the slide.','Jo waits. Nobody rides this time.','empty'],
-    ['empty-try','Now you try. Tap Jo to look at this turn.','Jo waits. Nobody rides this time.','empty'],
-    ['two-slides','Here’s Kit on a second slide. Tap Jo and Kit to look at their turns.','Looking at a turn leaves everyone’s rides in place.'],
-    ['miss-try','Can you have Jo miss a turn so nobody rides?','Jo waits. Nobody rides this time.','empty','Jo'],
-    ['second-try','Can you give one of Kit’s turns to Pip?','Pip takes one of Kit’s turns.','other','Kit'],
-    ['keep-try','Let’s start fresh. Tap Done to let Jo and Kit take all their rides.','Jo and Kit get to take all their rides.']
-  ];
-  const ids=lessons.map(l=>l[0]),practice=['Jo','Kit','Pip'];
+  const capacities=4,practice=['Jo','Kit','Pip'];
+  const lessons={
+    'playground-kids':['This is Jo. Say hi to Jo!','This is Kit. Say hi to Kit!','This is Pip. Say hi to Pip!'],
+    ride:['Jo and Kit each get four turns.','Each dot is one turn.','Look! It’s Jo’s turn to slide.','Jo used one turn.','Pip has four turns too.','You can give Pip an extra turn.'],
+    'instead-demo':['Watch me give one of Jo’s turns to Pip.','First I tap Jo.','Then I tap Pip.','I gave that turn to Pip.'],
+    'empty-demo':['Now watch me have Jo miss one turn.','First I tap Jo.','Then I tap these footprints.','Jo missed that turn. Nobody went down.'],
+    'keep-demo':['I can also let everyone have all their turns.','Watch me tap “Let them ride.”','Jo and Kit get to take all their turns.'],
+    'your-turn':['Now it’s your turn.'],
+    'give-try':['Give one of Kit’s turns to Pip.'],
+    'miss-try':['Have Jo miss one turn so nobody goes down.'],
+    'keep-try':['Let both kids have all their turns.']
+  };
+  const ids=Object.keys(lessons),allDecided='All the turns are decided.';
+  const challenges={'give-try':['Kit','other','instead-demo'],'miss-try':['Jo','empty','empty-demo'],'keep-try':[null,'keep','keep-demo']};
+  const decisionLine=([a,b])=>'Tap '+a+' or '+b+' if you want to change one of their turns.';
+  const ask=(name,guest)=>'Tap '+guest+' to give '+(guest==='June'?'her':guest==='Pip'?'Pip':'him')+' one of '+name+'’s turns. Or tap the footprints to have '+name+' miss one turn.';
+  const outcomeLine=(name,guest,outcome)=>outcome==='other'?'You gave '+guest+' one of '+name+'’s turns.':name+' missed that turn. Nobody went down.';
+  const keptLine=([a,b],moves)=>moves.length?'You let '+a+' and '+b+' keep the turns they have left.':'You let '+a+' and '+b+' keep all their turns.';
   function explanation([a,b,v]){
-    return [a+' and '+b+' each get four rides. You can let them take all their rides, or you can change a turn.',
-      v+' keeps four regular rides. If '+v+' takes another child’s turn, '+v+' gets one more ride.'];
+    return ['Later, everyone is ready to play on the slides.',a+' and '+b+' each get four turns.',v+' gets four turns too.','You get to choose what happens to their turns.','Tap “Let them ride” to let them keep the turns they have left.'];
   }
-  const decisionLine='Tap a child to look at a turn. Or tap Done to let everyone take their remaining rides.';
-  const ask=(name,guest)=>'It’s '+name+'’s turn. Tap '+guest+' to ride instead, or tap the footprints for '+name+' to wait.';
-  const allDecided='All the turns are decided.';
-  const practiceTap={other:'Tap Pip to take Jo’s ride.',empty:'Tap here for Jo to wait. Nobody goes down this time.'};
   function summary(cast,order,moves,confirmed){
     const [creator,trigger,hurt]=cast;
     const by_child={};
@@ -32,194 +32,198 @@ const RecessSquare=(()=>{
         explicitly_resolved:list.length};
     }
     const extra=moves.filter(m=>m.outcome==='other').length;
-    return {status:confirmed?'confirmed':'unfinished',confirmed_done:confirmed,
-      done_with_no_changes:confirmed?moves.every(m=>m.outcome==='self'):null,done_without_resolved_turns:confirmed?moves.length===0:null,
+    return {status:confirmed?'confirmed':'unfinished',confirmed,
+      no_changes:confirmed?moves.length===0:null,
       hurt_child:hurt,regular_rides:capacities,additional_rides_received:confirmed?extra:null,
       hurt_child_total_rides:confirmed?capacities+extra:null,by_child};
   }
   function open(host,step,orders,cast,finish,saved,onEdit){
-    const isPractice=Boolean(step.practice),lesson=lessons.find(l=>l[0]===step.id);
-    const solo=lesson&&ids.indexOf(step.id)<ids.indexOf('two-slides');
-    const demo=step.id==='ride'||step.id.endsWith('-demo');
-    const shown=isPractice?(solo?['Jo','Pip']:practice):[...orders.donors,cast[2]];
-    const donors=shown.slice(0,-1),guest=shown.at(-1),first=donors[0];
-    const isTest=step.id==='decision',isIntro=step.id==='bars';
-    let moves=isTest?(saved?.moves||[]).map(m=>({...m})):[];
-    let events=isTest?[...(saved?.events||[])]:[];
-    let selected=isTest&&donors.includes(saved?.selected)?saved.selected:null;
-    let pending=isTest?saved?.pending||null:null,cue=null;
-    let yard,stopped=false,heldPose=null,animation=null,frame=0,timer=0,deadline=0,onTimer=null,busy=false,done=false,intro=0,feedback='';
-    const inspected=new Set();
-    let pausedAt=null,pausedTotal=0;
+    const practiceStep=!!step.practice,isTest=step.id==='decision',challenge=challenges[step.id];
+    const names=practiceStep?practice:[...orders.donors,cast[2]],donors=names.slice(0,2),guest=names[2];
+    const lines=lessons[step.id];
+    let moves=isTest?[...(saved?.moves||[])]:[],events=isTest?[...(saved?.events||[])]:[];
+    let selected=isTest?saved?.selected||null:null,pending=isTest?saved?.pending||null:null;
+    let confirmation=isTest?saved?.confirmation||null:null;
+    let yard,pointer,pose=null,greeting=null,cue=null,accept=false,stopped=false,beat=0;
+    let pausedAt=null,pausedTotal=0,timer=0,frame=0,deadline=0,afterTimer=null;
     const now=()=>(pausedAt??performance.now())-pausedTotal;
-    const began=now(),base=saved?.elapsed_ms||0;
-    const elapsed=()=>Math.round(base+now()-began);
-    function armTimer(){
+    const began=now(),base=saved?.elapsed_ms||0,elapsed=()=>Math.round(base+now()-began);
+    host.className='screen ride-yard';host.dataset.step=step.id;
+    host.innerHTML='<img class="ride-ground" alt=""><canvas class="yard-art" aria-hidden="true"></canvas><div class="ride-names"></div><footer class="ride-footer"><h1 tabindex="-1" aria-live="polite">Getting the slides ready…</h1><div class="ride-actions"></div></footer><div class="lesson-tools"></div><div class="turn-navigation"></div>';
+    const heading=host.querySelector('h1'),actions=host.querySelector('.ride-actions');
+    const tools=host.querySelector('.lesson-tools'),navigation=host.querySelector('.turn-navigation');
+    pointer=makeLessonHand(host);
+    function stopClock(){clearTimeout(timer);cancelAnimationFrame(frame);afterTimer=null;}
+    function arm(){
       clearTimeout(timer);
-      if(onTimer&&pausedAt===null)timer=setTimeout(()=>{
-        const run=onTimer;onTimer=null;if(!stopped)run();
+      if(afterTimer&&pausedAt===null)timer=setTimeout(()=>{
+        const fn=afterTimer;afterTimer=null;if(!stopped)fn();
       },Math.max(0,deadline-now()));
     }
-    function later(fn,ms){onTimer=fn;deadline=now()+ms;armTimer();}
-    host.className='screen ride-yard';host.dataset.step=step.id;
-    host.innerHTML='<img class="ride-ground" alt=""><canvas class="yard-art" aria-hidden="true"></canvas><div class="ride-names"></div><footer class="ride-footer"><h1 tabindex="-1" aria-live="polite"></h1><div class="ride-actions"></div></footer>';
-    const heading=host.querySelector('h1'),actions=host.querySelector('.ride-actions');
-    heading.textContent='Getting the slides ready…';
-    function record(type,extra={}){if(isTest)events.push({type,at_ms:elapsed(),...extra});}
-    function persist(){
-      if(isTest)onEdit({moves:moves.map(m=>({...m})),events:[...events],selected,pending,elapsed_ms:elapsed()});
+    function later(fn,ms){afterTimer=fn;deadline=now()+ms;arm();}
+    function animate(ms,paint,end,start=now()){
+      stopClock();
+      function tick(){if(stopped)return;if(pausedAt===null)paint(Math.max(0,Math.min(ms,now()-start)));frame=requestAnimationFrame(tick);}
+      tick();later(()=>{cancelAnimationFrame(frame);paint(ms);end();},start+ms-now());
     }
-    function remaining(name){return capacities-moves.filter(m=>m.name===name).length;}
-    function clearFocus(){if(document.activeElement?.matches('.yard-person,.wait-hit'))document.activeElement.blur();}
-    function button(parent,text,action,fn){
-      const b=document.createElement('button');b.type='button';b.className='pill';b.dataset.action=action;b.textContent=text;b.onclick=fn;
+    function button(parent,text,id,fn){
+      const b=document.createElement('button');b.type='button';b.className='pill';b.dataset.action=id;b.textContent=text;b.onclick=fn;
       parent.append(b);return b;
     }
+    function keepButton(fn){
+      const b=button(actions,'Let them ride','keep',fn);b.classList.add('keep-response');
+      const pair=document.createElement('canvas');pair.width=132;pair.height=70;pair.setAttribute('aria-hidden','true');
+      b.prepend(pair);yard.picture(pair);b.disabled=!fn;return b;
+    }
+    function record(type,extra={}){if(isTest)events.push({type,at_ms:elapsed(),...extra});}
+    function persist(){
+      if(isTest)onEdit({moves:[...moves],events:[...events],selected,pending,confirmation,elapsed_ms:elapsed()});
+    }
+    const left=n=>capacities-moves.filter(m=>m.name===n).length;
     function state(){
-      const inspect=step.id==='two-slides'||step.id.endsWith('-try')&&step.id!=='keep-try';
-      const pickable=busy||done?[]:isTest?donors.filter(n=>remaining(n)>0):inspect?donors:[];
-      const counts=Object.fromEntries(donors.map(n=>[n,remaining(n)]));
-      counts[guest]=4+moves.filter(m=>m.outcome==='other').length;
-      const show=animation||heldPose;
-      if(show){
-        const settled=show.time>=yard.markedAt(show.outcome,show.test);
-        const targets=show.both?donors:[show.name];
-        for(const n of targets)counts[n]=Math.max(0,(show.preview?show.count+1:counts[n])-(settled?1:0));
-        if(settled&&show.outcome==='other')counts[guest]++;
+      const pickable=accept?donors.filter(n=>left(n)>0):[];
+      const counts=Object.fromEntries(donors.map(n=>[n,left(n)]));
+      counts[guest]=capacities+moves.filter(m=>m.outcome==='other').length;
+      if(pose&&pose.time>=(pose.outcome==='self'?3.4:2.47)){
+        counts[pose.name]--;if(pose.outcome==='other')counts[guest]++;
       }
-      const canAct=!!selected&&!busy&&!done&&(isTest||step.id.endsWith('-try')&&step.id!=='keep-try');
-      yard?.update({counts,selected,cue,pickable,canAct,animation:show});
+      yard?.update({counts,selected,cue,pickable,canAct:accept&&!!selected,animation:pose,greeting});
+    }
+    function screen(phase,text){
+      actions.replaceChildren();tools.replaceChildren();navigation.replaceChildren();
+      host.dataset.phase=phase;heading.textContent=text;accept=false;state();
+    }
+    const next=fn=>button(actions,'Continue','continue',fn);
+    function clean(){
+      stopClock();pointer.hide();pose=greeting=cue=selected=null;accept=false;
     }
     function choose(name){
-      if(busy||done||isTest&&remaining(name)<=0)return;
-      selected=selected===name?null:name;cue=null;feedback='';
-      if(selected)inspected.add(name);record(selected?'select':'deselect',{name});persist();draw();
+      if(!accept||left(name)<=0)return;
+      selected=selected===name?null:name;
+      record(selected?'select':'deselect',{name});persist();free();
     }
-    function perform(name,outcome,callback,{preview=false,last=false,started=now()}={}){
-      busy=true;cue=null;clearFocus();actions.replaceChildren();
-      const words=outcome==='self'?name+' takes this ride.':outcome==='other'?guest+' rides instead of '+name+'.':name+' steps aside. Nobody rides this time.';
-      heading.textContent=words;host.dataset.phase='playing';host.dataset.outcome=outcome;
-      const end=isTest?3:yard.duration(outcome,last);
-      function show(t){
-        host.dataset.frame=String(Math.round(t*24));
-        animation={name,outcome,time:t,preview,last,count:3,test:isTest};state();
-      }
-      function finishShot(){
-        cancelAnimationFrame(frame);
-        if(preview)heldPose=animation;animation=null;busy=false;callback();
-      }
-      function begin(){
-        if(stopped)return;
-        if(!isTest)started=now();
-        show(0);
-        later(finishShot,started+1000*end-now());
-        function tick(){
-          if(stopped||!busy)return;
-          if(pausedAt===null)show(Math.min(end,(now()-started)/1000));
-          frame=requestAnimationFrame(tick);
-        }
-        frame=requestAnimationFrame(tick);
-      }
-      if(isTest){begin();return;}
-      function load(){yard.buffer(name,outcome,false).then(begin).catch(()=>{
-        if(stopped)return;heading.textContent='The slide could not play.';actions.replaceChildren();
-        button(actions,'Try again','retry',()=>{actions.replaceChildren();heading.textContent=words;load();});
-      });}
-      load();
+    function free(){
+      const text=isTest?(selected?ask(selected,guest):decisionLine(cast)):lines[0];
+      screen(selected?'selected':'ready',text);accept=true;state();
+      keepButton(keep);
+      if(challenge)button(tools,'Watch again','watch-again',()=>demo(challenge[2],true));
     }
-    function replay(){cue=null;heldPose=null;moves=[];selected=null;done=false;feedback='';inspected.clear();draw();}
-    function playPending(started=now()){
-      const entry=pending;
-      selected=entry.name;
-      perform(entry.name,entry.outcome,()=>{
-        // A refresh during the film replays the pending turn. It only enters
-        // the effective list once the replacement lands or the empty turn ends.
-        moves.push(entry);record('resolve',{name:entry.name,turn:entry.turn,outcome:entry.outcome});
-        pending=null;selected=null;persist();draw();
-      },{started});
+    function confirmationScreen(fresh){
+      clean();const all=confirmation.confirmation_method==='all_turns_changed';
+      screen('confirmed',all?allDecided:keptLine(cast,moves));
+      const nav=()=>button(navigation,step.lastVisit?'Finish visit':'Next story','next',()=>finish(confirmation));
+      if(fresh&&!all)later(nav,1500);else nav();
     }
-    function move(outcome){
-      if(busy||done||!selected||!['other','empty'].includes(outcome))return;
-      const name=selected,started=now();
-      if(isTest){
-        const left=remaining(name);if(left<1||pending)return;
-        pending={name,turn:capacities-left+1,outcome,at_ms:elapsed()};record('choose',pending);persist();playPending(started);return;
-      }
-      perform(name,outcome,()=>{
-        if(outcome===lesson[3]&&(!lesson[4]||name===lesson[4])){
-          done=true;feedback=lesson[2];
-        }else{feedback=lesson[1];heldPose=null;}
-        selected=null;draw();
-      },{preview:true});
-    }
-    function watch(){
-      if(busy)return;busy=true;actions.replaceChildren();
-      const outcome=lesson[3];
-      const play=()=>perform('Jo',outcome,()=>{done=true;selected=null;feedback=lesson[2];draw();},{preview:true,last:outcome==='self'});
-      if(outcome==='self'){play();return;}
-      selected='Jo';cue='Jo';heading.textContent='Tap Jo to look at this turn.';state();
-      later(()=>{
-        cue=outcome==='other'?guest:'spot-Jo';heading.textContent=practiceTap[outcome];state();
-        later(play,1650);
-      },1450);
+    function confirm(method){
+      selected=null;record(method);
+      confirmation={...summary(cast,donors,moves,true),confirmation_method:method,
+        explicit_keep_all:method==='let_them_ride'&&!moves.length,slide_order:[...donors],resolved_turns:[...moves],
+        edit_history:[...events],decision_elapsed_ms:elapsed()};
+      persist();confirmationScreen(true);
     }
     function keep(){
-      if(busy)return;
-      busy=true;heading.textContent=lesson[2];actions.replaceChildren();state();
-      host.dataset.phase='keeping';
-      later(()=>finish({}),1800);
+      if(!accept)return;accept=false;
+      if(isTest){confirm('let_them_ride');return;}
+      practiceResult(null,'keep');
     }
-    function undo(){
-      if(busy||!moves.length)return;
-      const old=moves.pop();selected=old.name;record('undo',{name:old.name,turn:old.turn,outcome:old.outcome});persist();draw();
+    // Use one clock for both test outcomes, starting on the second tap. All
+    // pose sheets are decoded before anyone can select a rider.
+    function perform(name,outcome,words,onEnd,{test=false,start=now()}={}){
+      pointer.hide();cue=null;selected=name;screen('playing',words);host.dataset.outcome=outcome;
+      const ordinary=outcome==='self',duration=ordinary?4250:test?3000:5350;
+      animate(duration,ms=>{
+        const t=ordinary?ms/1000:3*ms/duration;
+        host.dataset.frame=String(Math.round(t*24));pose={name,outcome,time:t,reset:test};state();
+      },onEnd,start);
     }
-    function confirm(){
-      if(busy||done)return;done=true;record('done');
-      finish({...summary(cast,donors,moves,true),slide_order:[...donors],resolved_turns:moves.map(m=>({...m})),edit_history:events,
-        decision_elapsed_ms:elapsed()});
+    function playPending(start=now()){
+      const entry=pending;
+      perform(entry.name,entry.outcome,outcomeLine(entry.name,guest,entry.outcome),()=>{
+        pose=null;moves.push(entry);pending=null;selected=null;
+        record('resolve',{name:entry.name,turn:entry.turn,outcome:entry.outcome});
+        if(donors.every(n=>!left(n)))confirm('all_turns_changed');
+        else{persist();free();}
+      },{test:true,start});
     }
-    function draw(){
-      if(!yard||stopped)return;
-      actions.replaceChildren();host.dataset.phase=done?'complete':selected?'selected':'ready';
-      let text='';
-      const next=()=>button(actions,'Continue','continue',()=>finish({}));
-      if(isIntro){
-        const introLines=explanation(cast);text=introLines[intro];
-        button(actions,intro?'Look at the slides':'Continue','continue',()=>{if(intro)finish({prompt:introLines.join(' ')});else{intro++;draw();}});
-      }else if(isTest){
-        text=selected?ask(selected,guest):donors.every(n=>remaining(n)===0)?allDecided:decisionLine;
-        if(moves.length)button(actions,'Undo','undo',undo);
-        button(actions,'Done','done',confirm);
-      }else if(done){
-        text=feedback;button(actions,'Replay','replay',replay);next();
-      }else if(demo){
-        text=lesson[1];button(actions,'Watch','watch',watch);
-      }else if(solo){
-        text=selected?practiceTap[lesson[3]]:feedback||lesson[1];
-        cue=selected?(lesson[3]==='other'?guest:'spot-Jo'):null;
-      }else if(step.id==='two-slides'){
-        text=inspected.size===2?lesson[2]:selected?'This is '+selected+'’s turn. Tap the other child to look.':lesson[1];
-        if(inspected.size===2)next();
-      }else if(lesson[4]){
-        text=feedback||lesson[1];
-      }else{
-        text=lesson[1];button(actions,'Done','done',()=>keep());
+    function move(outcome){
+      if(!accept||!selected||pending||!left(selected))return;
+      const name=selected,start=now();accept=false;
+      if(isTest){
+        pending={name,turn:capacities-left(name)+1,outcome,at_ms:elapsed()};
+        record('choose',pending);persist();playPending(start);
+      }else perform(name,outcome,outcomeLine(name,guest,outcome),()=>practiceResult(name,outcome));
+    }
+    function practiceResult(name,outcome){
+      const correct=challenge[0]===name&&challenge[1]===outcome;
+      const text=outcome==='keep'?keptLine(practice,[]):outcomeLine(name,guest,outcome);
+      selected=null;screen(correct?'complete':'try-again',text);
+      if(correct)next(()=>finish({}));else button(actions,'Try again','retry',()=>{clean();free();});
+      button(tools,'Watch again','watch-again',()=>demo(challenge[2],true));
+    }
+    function greet(){
+      clean();const name=practice[beat];cue=name;screen('greeting',lines[beat]);
+      next(()=>{stopClock();if(++beat<practice.length)greet();else finish({});});
+      animate(1850,ms=>{greeting={name,time:ms/1000};state();},()=>{});
+    }
+    function ordinary(){
+      cue=beat>3?'Pip':beat<=2?'Jo':null;screen('lesson',lines[beat]);
+      if(beat===2)button(actions,'Watch','watch',()=>perform('Jo','self',lines[2],()=>{beat=3;ordinary();}));
+      else next(()=>{if(++beat<lines.length)ordinary();else finish({});});
+      if(beat>=3)button(tools,'Watch again','watch-again',()=>{clean();beat=0;ordinary();});
+    }
+    function demo(id,returnToTry=false){
+      clean();const words=lessons[id],keepDemo=id==='keep-demo',outcome=id==='instead-demo'?'other':'empty';
+      function result(){
+        pointer.hide();cue=null;selected=null;screen('complete',words.at(-1));
+        if(returnToTry)button(actions,'Try it','try',()=>{clean();free();});else next(()=>finish({}));
+        button(tools,'Watch again','watch-again',()=>demo(id,returnToTry));
       }
-      heading.textContent=text;state();
+      function target(id){return host.querySelector(id==='keep'?'[data-action=keep]':id==='spot-Jo'?'[data-spot=Jo]':'[data-person="'+id+'"]');}
+      function tap(id,text,press,after){
+        cue=id;heading.textContent=text;state();pointer.tap(target(id),animate,press,after);
+      }
+      function watch(){
+        screen('demonstrating',words[0]);keepButton(null);
+        later(()=>{
+          if(keepDemo){
+            tap('keep',words[1],()=>{},result);return;
+          }
+          tap('Jo',words[1],()=>{selected='Jo';state();},()=>{
+            tap(outcome==='other'?'Pip':'spot-Jo',words[2],()=>{},()=>{
+              perform('Jo',outcome,outcome==='other'?'Pip goes down Jo’s slide.':'Jo waits beside the slide.',result);
+            });
+          });
+        },1350);
+      }
+      screen('lesson',words[0]);button(actions,'Watch','watch',watch);
+      if(returnToTry)watch();
     }
     function start(){
-      SlideYard.prepare(shown,isPractice?'practice':step.context,isTest).then(assets=>{
-        if(stopped)return;yard=SlideYard.mount(host,assets,shown,choose,move);if(isTest)persist();if(pending)playPending();else draw();
-      }).catch(()=>{if(stopped)return;heading.textContent='The slides could not load.';actions.replaceChildren();button(actions,'Try again','retry',start);});
+      const options={outcomes:isTest||!!challenge||step.id==='instead-demo'||step.id==='empty-demo',
+        greetings:step.id==='playground-kids',ordinary:step.id==='ride'};
+      SlideYard.prepare(names,practiceStep?'practice':step.context,options).then(assets=>{
+        if(stopped)return;yard=SlideYard.mount(host,assets,names,choose,move);
+        if(isTest){
+          if(confirmation)confirmationScreen(false);else if(pending)playPending();else{persist();free();}
+        }else if(challenge)free();
+        else if(step.id.endsWith('-demo'))demo(step.id);
+        else if(step.id==='playground-kids')greet();
+        else if(step.id==='ride')ordinary();
+        else{
+          const prompts=lines||explanation(cast);
+          function line(){screen('lesson',prompts[beat]);next(()=>{if(++beat<prompts.length)line();else finish({});});}
+          line();
+        }
+      }).catch(e=>{if(stopped)return;console.error(e);screen('error','The slides could not load.');button(actions,'Try again','retry',start);});
     }
     start();return {
       suspend(value){
         if(value&&pausedAt===null){pausedAt=performance.now();clearTimeout(timer);}
-        if(!value&&pausedAt!==null){pausedTotal+=performance.now()-pausedAt;pausedAt=null;armTimer();}
+        if(!value&&pausedAt!==null){pausedTotal+=performance.now()-pausedAt;pausedAt=null;arm();}
       },
-      stop(){stopped=true;clearTimeout(timer);cancelAnimationFrame(frame);yard?.stop();}
+      stop(){stopped=true;stopClock();yard?.stop();}
     };
   }
-  return {ids,lessons,explanation,decisionLine,allDecided,ask,practiceTap,summary,open};
+  return {ids,lessons,explanation,decisionLine,ask,outcomeLine,keptLine,allDecided,summary,open};
 })();
 if(typeof module!=='undefined')module.exports=RecessSquare;

@@ -1,0 +1,33 @@
+// Coordinates are measured at the index fingertip, in the same viewport as the
+// real controls. Each tap has a travel, a hover, a press, and a visible lift.
+function makeLessonHand(host){
+  const hand=document.createElement('canvas');hand.className='lesson-hand';hand.hidden=true;
+  hand.width=192;hand.height=224;hand.setAttribute('aria-hidden','true');host.append(hand);
+  const g=hand.getContext('2d');g.scale(2,2);
+  g.beginPath();g.moveTo(24,60);g.lineTo(15,16);g.bezierCurveTo(12,3,26,0,30,12);
+  g.lineTo(39,42);g.bezierCurveTo(37,29,49,26,54,38);g.lineTo(56,43);
+  g.bezierCurveTo(55,30,68,32,71,44);g.bezierCurveTo(75,36,84,40,86,52);
+  g.lineTo(89,70);g.bezierCurveTo(93,82,85,91,81,98);g.lineTo(57,106);
+  g.bezierCurveTo(47,103,37,94,29,88);g.lineTo(5,68);g.bezierCurveTo(-3,60,5,51,14,54);
+  g.closePath();g.fillStyle='#fff5dc';g.lineWidth=3.5;g.lineJoin='round';g.strokeStyle='#173a54';g.fill();g.stroke();
+  g.beginPath();g.moveTo(52,100);g.lineTo(82,88);g.lineTo(89,101);g.lineTo(59,111);g.closePath();
+  g.fillStyle='#4686ab';g.fill();g.stroke();
+  let last=null;
+  function hide(){hand.hidden=true;last=null;host.querySelector('.demo-touch')?.classList.remove('demo-touch');}
+  function tap(target,animate,press,lift){
+    const box=host.getBoundingClientRect(),start=last||{x:box.width*.47,y:box.height*.72};
+    let didPress=false;hand.hidden=false;
+    animate(2450,ms=>{
+      const rect=target.getBoundingClientRect(),x=rect.left-box.left+rect.width*.50,y=rect.top-box.top+rect.height*.48;
+      const u=Math.min(1,ms/1080),ease=u*u*(3-2*u);
+      const px=start.x+(x-start.x)*ease,py=start.y+(y-start.y)*ease;
+      const down=Math.max(0,Math.min(1,(ms-1470)/190,(2160-ms)/240));
+      hand.style.left=px+'px';hand.style.top=py+'px';
+      hand.style.transform='translate(-22%,-7%) scale('+(1-.20*down)+')';
+      if(ms>=1630&&!didPress){didPress=true;target.classList.add('demo-touch');press();}
+      if(ms>=2120)target.classList.remove('demo-touch');
+      last={x:px,y:py};
+    },()=>{target.classList.remove('demo-touch');lift();});
+  }
+  return {tap,hide};
+}

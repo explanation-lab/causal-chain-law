@@ -44,3 +44,14 @@ div.yard-person,.yard-person:disabled{pointer-events:none}
 .ride-marks{display:grid;grid-template-columns:repeat(4,1fr)}
 .ride-marks .extra{background-color:#dbf7fb}
 @media(orientation:portrait){.ride-footer{bottom:max(3.5vh,env(safe-area-inset-bottom));width:94%;gap:12px}.yard-badge strong{font-size:20px}}
+.lesson-hand{position:absolute;z-index:4;pointer-events:none;width:clamp(80px,8vw,110px);height:auto;transform-origin:22% 7%;filter:drop-shadow(1px 3px 3px #14334975)}
+.ride-yard .keep-response{display:inline-flex;align-items:center;gap:8px;min-height:51px;padding:3px 17px 3px 10px;color:#163c52}
+.keep-response canvas{width:62px;height:34px}
+.keep-response:disabled{opacity:1}
+.lesson-tools,.turn-navigation{position:absolute;z-index:2;bottom:max(14px,env(safe-area-inset-bottom))}
+.lesson-tools{left:16px}.turn-navigation{right:16px}
+.lesson-tools .pill,.turn-navigation .pill{font-size:17px;min-height:44px}
+.ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:calc(100% - 300px)}
+.yard-person.demo-touch .yard-badge strong,.keep-response.demo-touch{outline:4px solid white;box-shadow:0 0 0 7px #164a72}
+.wait-hit.demo-touch{box-shadow:0 0 0 3px white,0 0 0 6px #164a72}
+@media(orientation:portrait){.ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:92%;bottom:82px}}
