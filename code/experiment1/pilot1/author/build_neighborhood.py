@@ -306,17 +306,17 @@ def picnic_story(t,c):
     tap=ease(17.54,17.78,t);settle=ease(17.81,18.08,t)
     shove=.115*tap-.072*settle;table.location=(shove,-.027*tap+.016*settle,0)
     if t<4.33:
-        walk(maker,1.55-.81*carry-.026*extend,1.56-.829*carry-.045*extend,0,-41+5*turn,1.16*carry,
-             math.sin(math.pi*carry)**.55,pitch=4+31*extend*(1-ease(3.75,4.33,t)),
-             gaze=6+15*extend)
-        home=transform(maker['root'])@Vector((-.346,-.035,.748))
-        grip=home.lerp(Vector((.508,.824,1.285)),raise_hand)
-        grip.x=mix(grip.x,.493,extend);grip.y=mix(grip.y,.322,extend);grip.z-=.062*set_down
+        walk(maker,1.72-.775*carry-.012*extend,1.56-.752*carry-.089*extend,0,-41+46*turn,1.16*carry,
+             math.sin(math.pi*carry)**.55,pitch=4+16*extend*(1-ease(3.75,4.33,t)),
+             gaze=6-6*extend)
+        home=transform(maker['root'])@Vector((-.505,-.035,.748))
+        grip=home.lerp(Vector((.398,.795,1.273)),raise_hand)
+        grip.x=mix(grip.x,.493,extend);grip.y=mix(grip.y,.322,extend);grip.z-=.050*set_down
         basket.location=grip-Vector((0,0,.329));basket.rotation_euler=(0,0,0)
-        reach(maker,0,grip,1-ease(3.61,4.17,t),elbow_pole=(-1,-.1,-1))
+        reach(maker,0,grip+Vector((.076,0,-.013)),1-ease(3.61,4.17,t),elbow_pole=(-1,-.1,-1))
     else:
         leave=ease(4.33,7.40,t)
-        walk(maker,.714+1.83*leave,.686+1.47*leave,0,-36+164*ease(4.29,5.04,t)-105*ease(6.98,7.65,t),
+        walk(maker,.933+1.83*leave,.719+1.47*leave,0,5+123*ease(4.33,5.04,t)-105*ease(6.98,7.65,t),
              2.35*leave,math.sin(math.pi*leave)**.55)
         tip=.91*ease(17.84,18.73,t);fall=lim((t-18.73)/.745);ground=ease(19.49,20.38,t)
         # Rotate about the end grain while supported; drift down to Zoe's

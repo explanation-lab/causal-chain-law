@@ -185,14 +185,14 @@ def block_story(t,c):
     lift=ease(.83,1.49,t);carry=ease(1.44,2.37,t);lower=ease(2.39,2.75,t)
     leave=ease(3.46,5.29,t)
     # Lift vertically from the supply table, step sideways behind it, then lower.
-    maker_x=-.65+.398*carry-1.60*leave;maker_y=.456+.045*carry+1.32*leave
+    maker_x=-.765+.398*carry-1.60*leave;maker_y=.472+.045*carry+1.32*leave
     pelvis,legs,ankles,swing=gait(.495*carry+2.13*leave,
                                  .7*math.sin(math.pi*carry)**.55+math.sin(math.pi*leave)**.55)
     walking=ease(3.31,4.02,t)
     place(builder,maker_x,maker_y,.554*(1-ease(3.85,4.60,t))+pelvis,
           16+21*carry-165*walking+151*ease(4.72,5.57,t),
           pitch=(11+12*ease(.14,.69,t)-8*lift+11*carry)*(1-walking),
-          gaze=18-12*carry,legs=legs,stride=swing)
+          gaze=17-22*lift,legs=legs,stride=swing)
     ankle_pose(builder,ankles)
     # The table gives a short horizontal jolt before a single block loses its bearing.
     shove=.115*ease(9.45,9.63,t)-.070*ease(9.67,9.95,t)
@@ -218,7 +218,7 @@ def block_story(t,c):
     green=tower[-1]
     # Open the hand away from the block before lowering it beside her.
     withdraw=ease(2.80,3.09,t)
-    grip=green.location+Vector((-.114-.13*withdraw,.067+.135*withdraw,-.008+.018*withdraw))
+    grip=green.location+Vector((-.137-.13*withdraw,.089+.135*withdraw,-.047+.035*withdraw))
     reach(builder,1,grip,ease(.18,.74,t)*(1-ease(3.09,3.38,t)),elbow_pole=(.63,-.15,-1))
     # The incoming block meets June's left, outside shoulder. Her right
     # hand crosses to that same sleeve after the contact.
@@ -290,15 +290,27 @@ def shelf_story(t,c):
     parcel.location.x+=1.79*math.sin(shelf_motion)
     parcel.location.z-=lip*math.sin(shelf_motion)
     parcel.rotation_euler=(.19*drop*(1-land),mix(tilt+shelf_motion,math.pi,land),-.19*land)
-    stool.location=(1.74,.13,0)
+    stool.location=(1.86,.085,0)
+    stool.scale.x=1.25
     stool.scale.z=1.86
     pelvis,legs,ankles,swing=gait(2.11*depart,math.sin(math.pi*depart)**.45)
-    place(builder,1.718+1.23*depart,.190+1.51*depart,.651*(1-ease(3.13,3.85,t))+pelvis,
-          -77-4*across-107*ease(2.95,3.80,t)-113*ease(4.31,5.29,t),gaze=6-21*raised+15*depart,pitch=(5+23*across)*(1-depart),
+    # A small planted step carries the box across the end without
+    # pulling it through his chest. Each sole stays on the stool.
+    stance=1.99-.296*across
+    dip=.030*math.sin(math.pi*across)
+    place(builder,stance+1.23*depart,.085+1.51*depart,.651*(1-ease(3.13,3.85,t))+pelvis-dip,
+          -90-94*ease(2.95,3.80,t)-113*ease(4.31,5.29,t),gaze=4-22*raised+15*depart,pitch=(1+16*across)*(1-depart),
           stride=swing,legs=legs)
+    if 1.16<t<2.25:
+        for i,portion in enumerate((ease(1.16,1.77,t),ease(1.62,2.25,t))):
+            fore=.296*(portion-across)
+            hip,knee=foot_angles(fore,.61-dip-.045*math.sin(math.pi*portion))
+            builder['legs'][i][0].rotation_euler.x=rad(hip)
+            builder['legs'][i][1].rotation_euler.x=rad(knee)
+            ankles[i]=-hip-knee
     ankle_pose(builder,ankles)
     for i,side in enumerate((-1,1)):
-        grip=parcel.location+Vector((.216+.072*across,-side*.164,-.173))
+        grip=parcel.location+Vector((.308,-side*.164,-.156))
         reach(builder,i,grip,1-ease(2.68,3.12,t),elbow_pole=(side,-.3,-1))
     # Ben enters only after the box has been released.
     enter=ease(4.74,7.20,t);hit=10.60
