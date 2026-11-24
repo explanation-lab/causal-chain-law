@@ -1,26 +1,28 @@
 // Research-only navigation. Every entry uses the participant renderer, including
 // chapter jumps into the same continuous film.
 const MapleReview=(()=>{
-  const {contexts,conditions,itinerary}=OrchardStory;
+  const {contexts,conditions,itinerary,visit,filmTime}=OrchardStory;
   const ids=Object.keys(contexts);
+  // Chapter anchors are rig poses. Use the same condition-specific clock
+  // as the films and captions when opening the chapter or saving a link.
   const moments={
     wagon:[
-      ['release','Leo leaves the wagon',4.05],['risk','Wagon starts to creep',4.52],
-      ['approach','Maya walks toward the wagon',8.9],
-      ['contact',['Book and wagon contact','Toe catches the rock','Maya pushes the wagon on purpose.'],[15.10,15.05,14.7]],
-      ['roll','Wagon rolls downhill',16.03],['impact','Wagon hits Sam',17.92]
+      ['release','Leo releases the handle',4.1],['risk','The wagon creeps',4.52],['approach','Maya approaches',11],
+      ['trip',[null,'Maya’s foot catches the rock',null],15.25],
+      ['contact',['Maya bumps the wagon','Maya falls against the wagon','Maya pushes the wagon on purpose.'],[15.76,15.79,15.62]],
+      ['roll','Wagon rolls downhill',16.20],['impact','Wagon reaches Sam',18.12]
     ],
     blocks:[
-      ['build','Nora places the top block',1.3],['risk','Tower wobbles',2.88],
-      ['approach','Eli approaches',4.45],
-      ['contact',['Bag catches the tower','Thunder startles Eli','Eli pushes the block tower on purpose.'],[9.05,8.5,8.83]],
-      ['outcome','Blocks hit June',10.35]
+      ['build','Nora places the top block',2.37],['risk','Tower wobbles',2.88],['approach','Eli approaches',4.65],
+      ['storm',[null,'Lightning at the window',null],7.38],['startle',[null,'Eli startles at the thunder',null],8.94],
+      ['contact',['Bag catches the tower','Eli bumps the tower','Eli pushes the block tower on purpose.'],[9.63,9.62,9.43]],
+      ['outcome','Blocks hit June',10.67]
     ],
     shelf:[
-      ['place','Ravi places the box',1.1],['risk','Box overhangs the shelf',2.6],
-      ['approach','Tess and Ben approach',4.68],
-      ['contact',['Tess’s shoulder bumps the shelf','Tess trips','Tess pushes the shelf on purpose.'],[8.80,8.60,8.61]],
-      ['outcome','Box falls onto Ben',10.22]
+      ['place','Ravi places the box',2.45],['risk','Box overhangs the shelf',2.68],['approach','Tess and Ben approach',4.75],
+      ['shoe',['Tess reaches for her laces',null,null],8.65],['trip',[null,'Tess trips',null],8.91],
+      ['contact',['Tess’s shoulder bumps the shelf','Tess falls against the shelf','Tess pushes the shelf on purpose.'],[9.24,9.42,9.40]],
+      ['rock','Shelf rocks',[9.32,9.51,9.51]],['tip','Orange box tips',[9.80,9.70,9.70]],['outcome','Box hits Ben',10.60]
     ]
   };
   function state(){
@@ -31,14 +33,16 @@ const MapleReview=(()=>{
     const url=new URL(location.href),params=new URLSearchParams();
     params.set('review','1');params.set('context',item.step.context||context);
     params.set('condition',condition);params.set('step',item.key);
+    const mode=document.getElementById('return-visit').value;if(mode!=='order')params.set('return',mode);
     if(at>0||paused)params.set('at',String(Math.round(at*100)/100));
     if(paused)params.set('paused','1');
     if(location.protocol==='file:')url.hash=params.toString();else url.search=params.toString();
     if(url.href!==location.href)history[method](null,'',url);
   }
-  function entries(condition){
+  function entries(condition,mode){
     const list=[];
-    const steps=itinerary(ids.map(context=>({context,condition})));
+    const steps=itinerary([]),end=steps.pop();
+    ids.forEach((id,i)=>steps.push(...visit(id,condition,mode==='order'?i+1:Number(mode))));steps.push(end);
     for(const step of steps){
       const area=step.context||(step.id==='end'?'end':'start');
       const labels={...Object.fromEntries(Object.entries(RecessSquare.lessons).map(([id,lines])=>[id,lines[0]===RecessSquare.resetLine?lines[1]:lines[0]])),town:'Welcome to Maplewood',travel:'Journey to the location',story:'Watch the full story',return:'Return to the town-square slide',
@@ -47,16 +51,16 @@ const MapleReview=(()=>{
       const group=meet?'Meet the children':step.id==='story'?'Story':(['return','bars','decision'].includes(step.id)?'Recess Square':'Visit');
       list.push({area,step,key:step.id,label:meet?'Say hi to '+contexts[step.context].cast.find(n=>step.id==='meet-'+n.toLowerCase()):labels[step.id],group,at:0});
       if(step.id==='story')for(const [key,label,at] of moments[area]){
-        const version=conditions.indexOf(condition);
-        list.push({area,step,key:'story.'+key,label:Array.isArray(label)?label[version]:label,
-          group:'Story moments',at:Array.isArray(at)?at[version]:at});
+        const version=conditions.indexOf(condition),title=Array.isArray(label)?label[version]:label;
+        if(title)list.push({area,step,key:'story.'+key,label:title,group:'Story moments',
+          at:filmTime(area,condition,Array.isArray(at)?at[version]:at)});
       }
     }
     return list;
   }
   function open({show,getTransport,enterFullScreen}){
     const $=id=>document.getElementById(id),panel=$('review-panel'),tools=$('review-tools'),toggle=$('show-review');
-    const venue=$('venue'),version=$('condition'),screen=$('step'),video=$('film');
+    const venue=$('venue'),version=$('condition'),returnVisit=$('return-visit'),screen=$('step'),video=$('film');
     const position=$('review-time'),play=$('review-play'),clock=$('review-clock');
     let condition='careless',context='wagon',list=[],current=0,revision=0;
     const clockTime=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -71,6 +75,7 @@ const MapleReview=(()=>{
     function go(index,historyMethod,at=null,paused=false){
       if(index<0||index>=list.length)return;
       current=index;const item=list[index],ticket=++revision;
+      $('return-setting').hidden=!item.step.context;
       context=item.step.context||context;venue.value=item.area;version.value=condition;
       screen.replaceChildren();const groups=new Map();
       for(const entry of list.filter(e=>e.area===item.area)){
@@ -96,7 +101,8 @@ const MapleReview=(()=>{
       const p=state();
       condition=conditions.includes(p.get('condition'))?p.get('condition'):conditions[0];
       context=ids.includes(p.get('context'))?p.get('context'):ids[0];
-      list=entries(condition);
+      returnVisit.value=['1','2'].includes(p.get('return'))?p.get('return'):'order';
+      list=entries(condition,returnVisit.value);
       let key=p.get('step')||(p.has('context')?'meet-'+contexts[context].cast[0].toLowerCase():'town');
       if(key==='leave'&&context==='wagon')key='story.release';
       if(contexts[context].beats.some(b=>b.id===key))key=list.some(e=>e.area===context&&e.key==='story.'+key)?'story.'+key:'story';
@@ -113,8 +119,12 @@ const MapleReview=(()=>{
     for(const id of conditions)version.add(new Option(id[0].toUpperCase()+id.slice(1),id));
     venue.onchange=()=>{let i=list.findIndex(e=>e.area===venue.value&&e.key.startsWith('meet-'));
       if(i<0)i=list.findIndex(e=>e.area===venue.value);go(i,'pushState');};
-    version.onchange=()=>{const old=list[current];condition=version.value;list=entries(condition);
-      go(list.findIndex(e=>e.area===old.area&&e.key===old.key),'pushState');};
+    version.onchange=returnVisit.onchange=()=>{
+      const old=list[current];condition=version.value;list=entries(condition,returnVisit.value);
+      const match=list.findIndex(e=>e.area===old.area&&e.key===old.key);
+      const fallback=old.key==='bars'?'decision':'story';
+      go(match>=0?match:list.findIndex(e=>e.area===old.area&&e.key===fallback),'pushState');
+    };
     screen.onchange=()=>go(list.findIndex(e=>e.area===venue.value&&e.key===screen.value),'pushState');
     $('previous').onclick=()=>go(current-1,'pushState');$('forward').onclick=()=>go(current+1,'pushState');
     $('replay').onclick=()=>go(current,'replaceState');

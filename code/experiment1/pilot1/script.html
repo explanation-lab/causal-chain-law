@@ -5,7 +5,7 @@
 @font-face{font-family:Nunito;src:url("vendor/nunito.woff2")}body{max-width:52rem;margin:2rem auto;padding:0 1.2rem 3rem;font:18px/1.5 Nunito,system-ui;color:#193f50}h1,h2,h3{line-height:1.2}h2{margin-top:2rem;border-bottom:1px solid #c6d6d8;padding-bottom:.3rem}ol{padding-left:1.6rem}li{margin:.3rem 0}a{color:#164b66}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.35em .6em;border-bottom:1px solid #dde6e6}td:first-child{white-space:nowrap;width:4em;font-variant-numeric:tabular-nums}td:last-child{width:3em}caption{text-align:left}section,h3{break-after:avoid}@media print{nav{display:none}}
 </style><script src="story.js"></script><script src="recess.js"></script></head>
 <body><nav><a href="review.html">Study reviewer</a></nav><h1>Maplewood recording script</h1>
-<p>Record each greeting and caption as a separate line. Times mark where each story caption begins.</p>
+<p>Record each greeting and caption as a separate line. Each time range gives the window for its story caption.</p>
 <main></main>
 <script>
 const main=document.querySelector('main'),S=OrchardStory;
@@ -42,14 +42,16 @@ for(const [id,ctx] of Object.entries(S.contexts)){
  for(const step of visit.filter(s=>s.id.startsWith('meet-')))add(intros,'li',step.text);
  for(const c of S.conditions){
   add(section,'h3',c[0].toUpperCase()+c.slice(1));const table=add(section,'table'),tr=add(add(table,'thead'),'tr');
-  for(const label of ['Time','Story caption','Slide'])add(tr,'th',label);
-  const body=add(table,'tbody');for(const cue of S.captions(id,c)){const row=add(body,'tr');
-   add(row,'td',cue.at.toFixed(2)+' s');add(row,'td',cue.text);add(row,'td',cue.slide??'—');}
+  for(const label of ['Time in film','Story caption','Slide'])add(tr,'th',label);
+  const body=add(table,'tbody'),cues=S.captions(id,c);for(const [i,cue] of cues.entries()){const row=add(body,'tr');
+   add(row,'td',cue.at.toFixed(2)+'–'+(cues[i+1]?.at??S.lengths[id]).toFixed(2)+' s');add(row,'td',cue.text);add(row,'td',cue.slide??'—');}
  }
  add(section,'p',visit.find(s=>s.id==='return').text);
+ add(section,'h3','If this is the first visit');
  for(const line of RecessSquare.explanation(ctx.cast))add(section,'p',line);
- add(section,'p',RecessSquare.decisionLine(ctx.cast));
- add(section,'p',RecessSquare.signReminder);add(section,'p',RecessSquare.question);
+ add(section,'p',RecessSquare.decisionLine(ctx.cast)+' '+RecessSquare.signReminder);
+ add(section,'h3','If this is visit two or three');add(section,'p',RecessSquare.repeatReturn);
+ add(section,'h3','After a choice');add(section,'p',RecessSquare.decisionLine(ctx.cast)+' '+RecessSquare.signReminder);add(section,'p',RecessSquare.question);
  add(section,'p',RecessSquare.allDecided);
  for(const name of ctx.cast.slice(0,2)){
   add(section,'p',RecessSquare.ask(name,ctx.cast[2]));

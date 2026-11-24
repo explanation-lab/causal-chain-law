@@ -124,9 +124,9 @@ if blocks:
     for k in range(3):wallbox("Spare block",(.30+.20*k,.49,.709),(.153,.15,.127),["75A6B7","DCA165","AC7C98"][k],.012)
     storm=pivot("Distant storm", (wx,3.00,2.37))
     for j in range(4):ell("Storm cloud",(-.57+.34*j,0,.11*math.sin(j)),(.43,.027,.159),"8499A5",storm)
-    flash=pivot("Lightning in window",(wx+.12,2.96,2.35))
-    pts=[(-.05,0,.21),(-.16,0,-.01),(-.038,0,.003),(-.12,0,-.19)]
-    for a,b in zip(pts,pts[1:]):tube("Distant lightning",a,b,.021,"FFF0AC",flash)
+    flash=pivot("Lightning in window",(wx+.55,2.96,2.18))
+    pts=[(-.03,0,.28),(-.20,0,-.03),(-.055,0,.014),(-.18,0,-.31)]
+    for a,b in zip(pts,pts[1:]):tube("Distant lightning",a,b,.035,"FFF0AC",flash)
     dynamic+=[storm,flash,book,bag]
 else:
     unit=pivot("Freestanding shelf",(0,.25,0));shelves("Oak shelf",0,0,1.84,1.75,unit)
@@ -235,7 +235,7 @@ def block_story(t,c):
             target=Vector((tx+.03-s*.075+fall*.34,ty-.104,1.12+.03*s))
             reach(trigger,i,target,ease(8.40,9.43,t)*(1-recovery))
     storm.scale=(1,)*3 if c==1 else (.00001,)*3
-    light=ease(8.57,8.83,t)*(1-ease(9.08,9.33,t)) if c==1 else 0
+    light=ease(7.23,7.37,t)*(1-ease(7.69,7.96,t)) if c==1 else 0
     flash.scale=(max(.00001,light),)*3
 def shelf_story(t,c):
     lift=ease(.42,2.65,t);depart=ease(3.16,4.80,t)
@@ -321,8 +321,10 @@ def shelf_story(t,c):
     ankle_pose(trigger,ankles)
     if c==0:
         shoe=transform(trigger['ankles'][1])@Vector((0,-.12,.05))
+        # Her hands draw the two laces apart before the shoulder meets the upright.
+        pull=.024*math.sin(math.pi*ease(8.51,9.15,t))
         for i,side in enumerate((-1,1)):
-            reach(trigger,i,shoe+Vector((side*.028,-.018,.018)),ease(7.92,8.90,t)*(1-rise),elbow_pole=(side,-.45,-1))
+            reach(trigger,i,shoe+Vector((side*(.028+pull),-.018,.018+pull*.35)),ease(7.92,8.90,t)*(1-rise),elbow_pole=(side,-.45,-1))
     if c==1:
         reach(trigger,0,(-.934,.039,.95),ease(9.23,9.43,t)*(1-ease(9.70,10.30,t)))
     if c==2:

@@ -38,17 +38,17 @@ if(new URLSearchParams(location.search).has('room')) window.sceneReady=(async()=
   const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true});
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   const {at,node,ensemble}=await RoomStage.load(room,renderer);
-  window.drawPose=(c,t)=>{at(c,t);ensemble.story(t);};
+  window.drawPose=(c,seconds)=>{const t=OrchardStory.poseTime(room,c,seconds);at(c,t);ensemble.story(t);};
   window.drawGreeting=(name,t,c)=>{at(c,0);return ensemble.greet(node(name),name,t,c);};
   function size(){renderer.setSize(innerWidth,innerHeight);}
   size();addEventListener('resize',size);
   const select=document.querySelector('select'),range=document.querySelector('input'),button=document.querySelector('button'),output=document.querySelector('output');
-  select.selectedIndex=Math.max(0,conditions.indexOf(params.get('condition')));range.max=16-1/24;
+  select.selectedIndex=Math.max(0,conditions.indexOf(params.get('condition')));range.max=OrchardStory.lengths[room]-1/24;
   if(params.has('capture')){document.querySelector('nav').hidden=true;drawPose('careless',0);return;}
   let playing=true,t=0,start=performance.now();
   function draw(){drawPose(conditions[select.selectedIndex],t);range.value=t;output.value=t.toFixed(1)+' s';}
   button.onclick=()=>{playing=!playing;start=performance.now()-t*1000;button.textContent=playing?'Pause':'Play';};
   range.oninput=()=>{playing=false;button.textContent='Play';t=+range.value;draw();};
   select.onchange=()=>{t=0;start=performance.now();draw();};
-  renderer.setAnimationLoop(now=>{if(playing){t=(now-start)/1000%16;draw();}});
+  renderer.setAnimationLoop(now=>{if(playing){t=(now-start)/1000%OrchardStory.lengths[room];draw();}});
 })();

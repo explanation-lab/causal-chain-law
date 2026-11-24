@@ -71,7 +71,7 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     model.scene.updateMatrixWorld(true);
   }
   const ensemble=Ensemble.create('wagon',renderer,scene);
-  window.drawPose=(c,t)=>{timeAt(c,t);keyLight(-1.1);ensemble.story(t,wagon);};
+  window.drawPose=(c,seconds)=>{const t=OrchardStory.poseTime('wagon',c,seconds);timeAt(c,t);keyLight(-1.1);ensemble.story(t,wagon);};
   window.drawGreeting=(name,t,c)=>{timeAt(c,0);keyLight(-1.1);return ensemble.greet(node(name),name,t,c);};
   // A continuous camera path passes the school and follows the grass trail to the crest.
   const path=new T.CatmullRomCurve3([V(19.4,4.9,13.6),V(14.0,5.4,12.4),V(7.2,4.45,9.75),V(.7,5.35,9.15),V(-3.9,5.8,7.95)]);
@@ -199,6 +199,7 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
   };
   size();addEventListener('resize',size);
   const params=new URLSearchParams(location.search),select=document.querySelector('select'),range=document.querySelector('input'),button=document.querySelector('button');
+  range.max=OrchardStory.lengths.wagon-1/24;
   select.selectedIndex=Math.max(0,conditions.indexOf(params.get('condition')));
   if(params.has('capture')){document.querySelector('nav').hidden=true;drawTown('town');return;}
   let playing=true,start=performance.now(),t=0;
@@ -206,6 +207,6 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
   select.onchange=()=>{t=0;start=performance.now();show();};
   button.onclick=()=>{playing=!playing;start=performance.now()-t*1000;button.textContent=playing?'Pause':'Play';};
   range.oninput=()=>{playing=false;button.textContent='Play';t=Number(range.value);show();};
-  renderer.setAnimationLoop(now=>{if(playing){t=(now-start)/1000%24;show();}});
+  renderer.setAnimationLoop(now=>{if(playing){t=(now-start)/1000%OrchardStory.lengths.wagon;show();}});
 })();
 window.sceneReady?.catch(err=>{document.querySelector('nav').textContent=err.message;});

@@ -1,6 +1,7 @@
 const RecessSquare=(()=>{
   const capacities=4,practice=['Jo','Kit','Pip'];
   const resetLine='Let’s try again. Everyone has four turns.';
+  const repeatReturn='Everyone has four turns again. You get to choose what happens to their turns.';
   const signReminder='When you’re all done choosing turns, tap the town sign.';
   const question='Are you all done?',allDecided='All the turns are decided.';
   const lessons={
@@ -24,7 +25,7 @@ const RecessSquare=(()=>{
     'miss-try':{rider:'This time, have Jo miss a turn. Tap Jo.',destination:'Tapping Pip gives Pip the turn. This time, have Jo wait. Tap Jo’s footprints.',hint:'Tap Jo’s footprints.'}
   };
   function explanation([a,b,v]){
-    return ['Later, everyone is ready to play on the slides.',a+' and '+b+' each get four turns.',v+' gets four turns too.','You get to choose what happens to their turns.',signReminder];
+    return ['Later, everyone is ready to play on the slides.',a+' and '+b+' each get four turns.',v+' gets four turns too.','You get to choose what happens to their turns.'];
   }
   function summary(cast,order,moves,confirmed){
     const [creator,trigger,hurt]=cast;
@@ -127,7 +128,8 @@ const RecessSquare=(()=>{
       stopClock();pointer.hide();cue=null;
       const spent=donors.every(n=>!left(n));
       let text;
-      if(isTest||practiceChoosing){
+      if(isTest&&step.position>1&&!selected&&!events.length&&!moves.length)text=repeatReturn;
+      else if(isTest||practiceChoosing){
         text=selected?ask(selected,guest):(spent?allDecided:decisionLine(isTest?cast:practice))+' '+signReminder;
       }else text=step.id==='keep-try'?lines[0]:lines[1];
       screen(selected?'selected':'ready',text);accept=true;state();
@@ -302,7 +304,6 @@ const RecessSquare=(()=>{
           const prompts=lines||explanation(cast);
           function line(){
             screen('lesson',prompts[beat]);
-            if(prompts[beat]===signReminder)showSign(null);
             next(()=>{if(++beat<prompts.length)line();else finish({});});
           }
           line();
@@ -317,6 +318,6 @@ const RecessSquare=(()=>{
       stop(){stopped=true;stopClock();yard?.stop();}
     };
   }
-  return {ids,lessons,explanation,decisionLine,ask,outcomeLine,coachLines,resetLine,signReminder,question,allDecided,summary,open};
+  return {ids,lessons,explanation,decisionLine,ask,outcomeLine,coachLines,resetLine,repeatReturn,signReminder,question,allDecided,summary,open};
 })();
 if(typeof module!=='undefined')module.exports=RecessSquare;

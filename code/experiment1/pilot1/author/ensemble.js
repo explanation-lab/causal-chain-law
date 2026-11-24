@@ -48,7 +48,14 @@ const Ensemble = (() => {
         aim=new T.Vector3(p.x-.60+.90*follow+.38*ease(t,17.9,18.8),p.y+.51,p.z);
         height=Math.max(3.1,4.55/aspect);
         view=new T.Vector3(-.85,2.25,13);
-      }else{return draw();}
+      }else{
+        // Follow Eli while keeping the window, his feet and the tower
+        // within the same shot in every condition.
+        weight=ease(t,4.5,6.66)*(1-ease(t,11.15,13.65));
+        view=master.getWorldDirection(new T.Vector3()).negate();
+        aim=master.position.clone().addScaledVector(view,-22);aim.y+=aspect<1?.24:.56;
+        height=2*master.top*1.05;
+      }
       if(!weight)return draw();
       const direction=master.getWorldDirection(new T.Vector3());
       const center=master.position.clone().addScaledVector(direction,22).lerp(aim,weight);
