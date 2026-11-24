@@ -155,7 +155,7 @@ def make_person(name,skin,hair,shirt,pants,shoes,style=None):
     head.scale={"Nora":(.98,1,1.04),"June":(1.04,1,.96),"Eli":(.94,1,1.04),
                 "Ravi":(.97,1,1.02),"Ben":(1.06,1,.96),"Maya":(1.03,1,.97)}.get(name,(1,1,1))
     ell("Hair",(0,.065,.28),(.221,.169,.171),hair,head)
-    if name!="Leo":
+    if style!="Leo":
         ell("Crown",(0,-.008,.331),(.211,.188,.120),hair,head)
     h=pivot(name+" hairline",(0,0,0),head)
     if style=="Leo":

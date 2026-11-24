@@ -55,8 +55,8 @@ const Ensemble = (() => {
         // Move in from the ensemble to the hand, foot or wet floor. Keep
         // the receiving child and the complete path of the object in view.
         weight=ease(t,11.8,16.10)*(1-ease(t,20.35,23.8));
-        aim=new T.Vector3(id==='picnic'?.05:id==='puddle'?.45:-.38,id==='steps'?1.06:.90,.04);
-        height=Math.max(id==='steps'?3.05:2.67,(id==='puddle'?5.15:id==='steps'?6.14:4.9)/aspect);
+        aim=new T.Vector3(id==='picnic'?.05:id==='puddle'?.45:-.38,id==='steps'?1.06:id==='picnic'?1.21:.90,.04);
+        height=Math.max(id==='steps'?3.05:id==='picnic'?3.26:2.67,(id==='puddle'?5.15:id==='steps'?6.14:4.9)/aspect);
         view=new T.Vector3(id==='picnic'?5.35:id==='steps'?1.6:1.1,id==='picnic'?3.95:3.05,11.5);
       }else{
         // Follow Eli while keeping the window, his feet and the tower

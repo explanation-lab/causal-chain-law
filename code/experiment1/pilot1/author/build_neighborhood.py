@@ -249,23 +249,27 @@ def picnic_story(t,c):
         weight=ease(11.8,12.52,t)*(1-ease(15.7,16.4,t))
     bend=(.16*look if c==0 else trip if c==1 else ease(15.62,17.25,t)*(1-ease(18.66,19.64,t)))
     away=ease(18.36,19.66,t)
-    dx=-.27*trip;ay=-.56+.11*trip-.79*away
-    ax-=.17*away
+    near=ease(14.7,17.08,t)
+    # Swing the right shoulder toward the visitor as Finn rounds the corner.
+    # The fabric, fingers and box remain visible beside his silhouette.
+    ax-=(.34 if c!=2 else .18)*near
+    dx=-.035*trip;ay=-.56+.075*trip-.72*away
+    ax-=.03*away
     weight=max(weight,math.sin(math.pi*away)**.65)
     pelvis,legs,ankles,swing=gait(ax+2.03+.79*away,weight)
     if c==1:legs=blend_angles(legs,((-39,67),(18,45)),trip)
     if c==2:legs=blend_angles(legs,((-22,40),(10,20)),bend)
-    pose(actor,(ax+dx,ay,pelvis-.13*bend),78-56*away,pitch=3+32*bend,gaze=(-30*look if c==0 else 13*bend),
-         turn=(58*look if c==0 else 7*bend),legs=legs,stride=swing,
+    pose(actor,(ax+dx,ay,pelvis-.13*bend-(.057*near if c==0 else 0)),78-42*near-13*away,pitch=3+32*bend+7*near,gaze=(-30*look if c==0 else 13*bend),
+         turn=(min(88,45+42*near)*look if c==0 else 12*bend),roll=8*near*(1-away),legs=legs,stride=swing,
          arms=blend_angles(((swing*.6,-15,6),(-swing*.6,-17,7)),((-64,-23,15),(-37,-23,15)),trip))
     for a,q in zip(actor['ankles'],ankles):a.rotation_euler.x=rad(q)
-    # At yaw 78 the left wrist faces the cloth. For the careless take
+    # The near wrist catches a fold in the trailing corner. For the careless take
     # it swings past the corner; the head stays turned to the kite.
-    grip=cloth_vertex(23,1,0).lerp(cloth_vertex(23,1,1),pull)
+    grip=cloth_vertex(23,2,0).lerp(cloth_vertex(23,2,1),pull)
     reach(actor,1,grip,ease(16.60 if c else 17.08,17.55,t)*(1-ease(18.47,18.91,t)))
     hit=ease(19.45,19.79,t);settle=ease(19.79,20.82,t)
     sitting(hurt,1.31,.04,0,-73,-3-10*hit+31*settle,4+13*settle,-9+8*hit,settle)
-    kite.location=(.26+.10*math.sin(.7*t),2.95,2.87+.11*math.sin(.64*t))
+    kite.location=(1.70+.10*math.sin(.7*t),1.88,2.47+.08*math.sin(.64*t))
     kite.rotation_euler.y=.12*math.sin(.78*t)
 def hallway_story(t,c):
     spill=ease(1.12,2.48,t);depart=ease(5.05,7.80,t)
