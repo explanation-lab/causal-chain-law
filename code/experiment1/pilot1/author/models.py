@@ -50,6 +50,27 @@ def ell(name,loc,size,color,parent=None,facets=False):
     ob.scale=size
     return ob
 
+def handheld_screen(name,person,tablet=False):
+    # Local X and Y are the glass face. The top edge tilts up toward the eyes.
+    w,h=(.405,.267) if tablet else (.145,.251)
+    device=pivot(name,(-.002,-.312,.286 if tablet else .314),person['body'])
+    device.rotation_euler.x=rad(-36 if tablet else -48)
+    box("Rounded protective case",(0,0,0),(w,h,.025),"426BA1" if tablet else "604679",device,.012)
+    box("Black screen bezel",(0,0,.012),(w-.009,h-.009,.008),"242D3C",device,.004)
+    box("Glass display",(0,.002,.018),(w-.026,h-.036,.004),"568EB1" if tablet else "C5DDF0",device,.002)
+    if tablet:
+        # A little side-scrolling game has a grassy platform, sun and player.
+        box("Grass in the game",(0,-.071,.022),(w-.033,.051,.003),"79BD6D",device,.001)
+        ell("Game sunshine",(.123,.071,.024),(.019,.019,.002),"F7CA48",device)
+        box("Game character",(-.083,-.031,.024),(.036,.041,.004),"F6A046",device,.002)
+        for j in range(3):ell("Game coin",(.009+.039*j,.005+.017*(j%2),.024),(.008,.009,.002),"F6CE42",device)
+    else:
+        box("Photo on phone",(0,.038,.022),(.088,.064,.003),"388A9A",device,.001)
+        for j in range(2):box("Message on phone",(.004*j,-.018-.026*j,.022),(.079-.018*j,.012,.003),"5E78A8",device,.001)
+        box("Earpiece",(0,.101,.018),(.026,.006,.003),"647085",device,.001)
+    ell("Rear camera",(-w*.33,h*.34,-.015),(.012,.012,.005),"202839",device)
+    return device
+
 def box(name,loc,size,color,parent=None,bevel=.04):
     bpy.ops.mesh.primitive_cube_add(size=1)
     ob=finish(bpy.context.object,name,loc,color,parent,False)

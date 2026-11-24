@@ -8,7 +8,7 @@ const OrchardStory = (() => {
     {id:'leave',at:3.56,slides:[4,12,20],text:'Leo leaves the wagon at the edge.'},
     {id:'risk',at:5.84,slides:[5,13,21],text:'Nothing is holding it in place.'},
     {id:'sam',at:8.1,slides:[6,14,22],text:'Sam is down the hill, looking at the clouds.'},
-    {id:'approach',at:10.98,slides:[6,14,22],texts:['Maya walks along, reading her book.','Maya walks toward the wagon.','Maya walks toward the wagon.']},
+    {id:'approach',at:10.98,slides:[6,14,22],texts:['Maya walks along, looking at her phone.','Maya walks toward the wagon.','Maya walks toward the wagon.']},
     {id:'contact',at:12.84,slides:[7,15,23],texts:['Maya isn’t looking. She bumps into the wagon.','Maya trips over a rock and bumps the wagon.','Maya pushes the wagon on purpose.']},
     {id:'roll',at:16.21,slides:[8,16,24],text:'The wagon rolls downhill.'},
     {id:'impact',at:18.10,slides:[9,17,25],text:'The wagon hits Sam. He falls and scrapes his knee.'}
@@ -19,7 +19,7 @@ const OrchardStory = (() => {
     blocks:{name:'Maplewood School',cast:['Nora','Eli','June'],out:'to-blocks',back:'from-blocks',beats:[
       {id:'build',at:0,slides:[2,6,10],text:'Nora stacks the blocks very high.'},
       {id:'risk',at:2.42,slides:[2,6,10],text:'The tower wobbles.'},
-      {id:'approach',at:4.48,slides:[3,7,11],texts:['Eli walks by, reading his book.','Eli comes over to watch Nora.','Eli comes over to watch Nora.']},
+      {id:'approach',at:4.48,slides:[3,7,11],texts:['Eli walks by, playing a game on his iPad.','Eli comes over to watch Nora.','Eli comes over to watch Nora.']},
       {id:'storm',at:6.88,slides:[null,8,null],texts:[null,'Lightning flashes. Then Eli hears thunder.',null]},
       {id:'contact',at:[8.07,8.52,8.16],slides:[4,8,12],texts:['Eli doesn’t see the tower. His bag bumps it.','Eli jumps and bumps the tower.','Eli pushes the block tower on purpose.']},
       {id:'outcome',at:10.67,slides:[null,null,null],text:'The blocks hit June. Her shoulder hurts.'}]},
@@ -40,8 +40,9 @@ const OrchardStory = (() => {
       [7.1,'A corner of the cloth hangs into the path.'],
       [10.2,'Zoe is sitting on the grass beside the table.'],
       [13.2,['Finn walks by, looking up at a kite.','Finn walks along the path. Suddenly he stumbles.','Finn walks up to the corner of the cloth.']],
-      [16.25,['His sleeve catches the cloth and pulls it along.','He grabs the cloth to steady himself.','Finn tugs the cloth on purpose.']],
-      [19.35,'The basket slides off and bumps Zoe’s knee.']]},
+      [15.83,['His sleeve catches the cloth.','He grabs the cloth to steady himself.','Finn tugs the corner on purpose.']],
+      [17.94,'The cloth tightens. The basket slides.'],
+      [19.72,'It falls and bumps Zoe’s knee.']]},
     puddle:{name:'Maplewood School Hallway',cast:['Omar','Ivy','Max'],beats:[
       [0,'Omar drops his water bottle by accident. Water spills out.'],
       [4.15,'Omar sees the puddle. He walks away.'],
@@ -53,8 +54,9 @@ const OrchardStory = (() => {
       [0,'Lina puts a big ball at the edge of the top step.'],
       [4.2,'Lina leaves the ball there and walks away.'],
       [8.6,'Milo is tying his shoe at the bottom of the steps.'],
-      [12.5,['Theo walks out, looking at a pinwheel.','Theo catches his toe on the doorway and stumbles.','Theo walks up to the ball and looks down.']],
-      [16.05,['His back foot bumps the ball as he walks by.','His foot bumps the ball as he stumbles.','Theo nudges the ball with his foot on purpose.']],
+      [12.5,['Theo walks out, looking at a pinwheel.','Theo walks to the door.','Theo walks up to the ball and looks down.']],
+      [[16.05,15.50,16.05],['His back foot bumps the ball as he walks by.','His toe catches on the doorstep.','Theo nudges the ball with his foot on purpose.']],
+      [17.56,[null,'He stumbles and bumps the ball.',null]],
       [19.25,'The ball bounces down the steps and bumps Milo’s leg.']]}
   };
   for(const [id,place] of Object.entries(townVisits)){

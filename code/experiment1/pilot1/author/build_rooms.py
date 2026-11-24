@@ -97,24 +97,29 @@ def open_book(person):
         box("Paper",(s*.108,0,.020),(.208,.226,.030),"FFF2D2",page,.009)
         for j in range(4):box("Print",(s*.11,.06-j*.033,.036),(.139,.005,.002),"77888A",page,.001)
     return book
-book=open_book(trigger)
+from models import handheld_screen
+held=handheld_screen("Eli’s iPad",trigger,tablet=True) if blocks else open_book(trigger)
 dynamic=[];count=8;basez=.64;size=.155
 if blocks:
-    bag=pivot("Canvas bag",(-.237,.115,.035),trigger['body'])
+    bag=pivot("Canvas bag",(.244,.305,.103),trigger['body'])
     box("Bag body",(0,0,0),(.16,.32,.27),"B37849",bag,.046)
-    box("Flap",(-.081,-.001,.057),(.033,.29,.143),"CC9B64",bag,.022)
-    tube("Cross-body strap",(-.222,-.096,.034),(.177,-.12,.444),.021,"AA744D",trigger['body'])
-    box("Bag buckle",(-.101,0,.003),(.014,.044,.048),"E6C887",bag,.007)
+    box("Flap",(.081,-.001,.057),(.033,.29,.143),"CC9B64",bag,.022)
+    tube("Cross-body strap",(.211,.205,.103),(-.177,-.12,.444),.021,"AA744D",trigger['body'])
+    # The return side of the strap lies over the shoulder and reaches both
+    # corners of the bag, including when the camera sees Eli from behind.
+    points=[(-.177,-.12,.444),(-.176,.02,.482),(-.142,.150,.433),(.067,.195,.303),(.220,.253,.235),(.246,.393,.225)]
+    for a,b in zip(points,points[1:]):tube("Satchel shoulder strap",a,b,.028,"995E38",trigger['body'])
+    box("Bag buckle",(.101,0,.003),(.014,.044,.048),"E6C887",bag,.007)
 if blocks:
     wallbox("Activity table",(.48,.25,.586),(1.05,.77,.11),"D9AA72",.044)
     for x in (.055,.91):
         for y in (-.035,.54):wallbox("Table leg",(x,y,.275),(.09,.09,.55),"6D9293")
-    wallbox("Classroom step",(-.48,.17,.209),(.97,.67,.418),"439F98",.038)
-    wallbox("Step tread",(-.48,.17,.426),(.99,.69,.043),"C6CDB2",.025)
+    wallbox("Classroom step",(-.48,.34,.209),(.97,.67,.418),"439F98",.038)
+    wallbox("Step tread",(-.48,.34,.426),(.99,.69,.043),"C6CDB2",.025)
     # A small supply table beside the tower supports the block during introductions.
-    wallbox("Block supply table",(-.39,-.080,1.107),(.39,.34,.071),"F1B758",.025)
-    for legx in (-.53,-.25):
-        for legy in (-.135,.04):wallbox("Supply table leg",(legx,legy,.75),(.046,.046,.65),"316D71",.01)
+    wallbox("Block supply table",(-.56,.079,1.107),(.39,.34,.071),"F1B758",.025)
+    for legx in (-.70,-.42):
+        for legy in (.022,.198):wallbox("Supply table leg",(legx,legy,.75),(.046,.046,.65),"316D71",.01)
     tower=[]
     for j in range(count):
         node=pivot("Tower block "+str(j+1));tower.append(node)
@@ -127,7 +132,7 @@ if blocks:
     flash=pivot("Lightning in window",(wx+.55,2.96,2.18))
     pts=[(-.03,0,.28),(-.20,0,-.03),(-.055,0,.014),(-.18,0,-.31)]
     for a,b in zip(pts,pts[1:]):tube("Distant lightning",a,b,.035,"FFF0AC",flash)
-    dynamic+=[storm,flash,book,bag]
+    dynamic+=[storm,flash,held,bag]
 else:
     unit=pivot("Freestanding shelf",(0,.25,0));shelves("Oak shelf",0,0,1.84,1.75,unit)
     parcel=pivot("Overhanging box")
@@ -136,7 +141,7 @@ else:
     box("Handle",(0,-.209,.050),(.121,.012,.035),"916B43",parcel,.012)
     stool=pivot("Library step")
     for j in range(2):box("Step",(0,.085*j,.105+.15*j),(.60,.49-.105*j,.19),"699B9C",stool,.025)
-    dynamic+=[unit,parcel,stool,book]
+    dynamic+=[unit,parcel,stool,held]
 # Batch geometry by the pivot it follows, preserving independent hands, joints and props.
 bpy.context.view_layer.update()
 groups={}
@@ -161,7 +166,7 @@ def victim_pose(t,x,y,hit):
     if rest:reach(victim,1,transform(victim['body'])@Vector((-.057,-.17,.31)),rest)
 def block_story(t,c):
     leave=ease(3.23,5.1,t);fall=ease(9.66,10.79,t);scatter=ease(10.77,11.52,t)
-    tx,ty=.048,.23
+    tx,ty=.048,.050
     x=mix(-.72,-.34,ease(.2,2.18,t))-1.46*leave
     pelvis,legs,ankles,swing=gait(2.13*leave,math.sin(math.pi*leave)**.45)
     walking=ease(3.01,3.84,t)
@@ -188,8 +193,8 @@ def block_story(t,c):
         pz=basez+z*math.cos(tip)-ox*math.sin(tip)-upper*(1-math.cos(lean))
         twist=[-.12,.18,-.16,.13,-.12,.15,-.18,.20][j]
         if j==count-1 and t<2.64:
-            xblock=mix(-.39,tx+offsets[j],ease(.74,2.37,t))
-            n.location=(xblock,mix(-.08,ty,ease(.74,2.37,t)),mix(1.22,basez+z+.075,ease(.74,1.90,t))-.075*ease(2.06,2.64,t))
+            xblock=mix(-.56,tx+offsets[j],ease(.74,2.37,t))
+            n.location=(xblock,mix(.079,ty,ease(.74,2.37,t)),mix(1.22,basez+z+.075,ease(.74,1.90,t))-.075*ease(2.06,2.64,t))
             n.rotation_euler=(0,-.10*math.sin(math.pi*ease(.74,2.64,t)),twist)
         else:
             end=[(.07,.24,.718),(.28,.17,.718),(.42,.38,.718),(.53,.10,.718),
@@ -206,14 +211,17 @@ def block_story(t,c):
     reach(builder,0,left,1-ease(2.65,3.35,t),elbow_pole=(-1,-.18,-.85))
     grip=tower[-1].location+Vector((-.147,-.044,-.023))
     reach(builder,1,grip,ease(.12,.69,t)*(1-ease(2.66,3.12,t)),elbow_pole=(.2,-1,-1.6))
-    victim_pose(t,1.12,.197,10.67)
+    victim_pose(t,1.12,.130,10.67)
     approach=ease(4.55,8.62,t);contact=ease(9.04,9.73,t);recovery=ease(9.90,10.70,t)
     ex=mix(-3.10,-.47,approach);ey=.642
     pace=25*math.sin(ex*10)*(1-ease(8.0,8.65,t));tilt=2;gaze=1;yaw=75
     arms=None
     if c==0:
-        ex=travel(t,[(4.10,-3.10),(4.8,-2.91),(8.75,-.51),(9.67,.01),(10.11,.23),(10.65,.31)])
-        gaze=24-14*recovery;tilt=8-4*recovery
+        ex=travel(t,[(4.10,-3.10),(4.8,-2.91),(8.75,-.36),(9.67,.23),(10.11,.53),(10.84,.970)])
+        # The satchel trails behind his hip on the tower side of the aisle.
+        # Eli keeps the screen in front; only the bag crosses the block face.
+        ey=-.336-.13*(1-ease(8.48,9.63,t))-.67*ease(9.72,10.87,t);yaw=84-35*ease(9.70,10.85,t)
+        gaze=29-9*recovery;tilt=8-4*recovery
         arms=((-34,-59,-7),(-33,-61,-6))
     elif c==1:
         ey=-.42;yaw=75+62*ease(7.65,8.86,t);ex+=.21*approach+.17*contact-.15*recovery;tilt=-9*ease(8.80,9.14,t)+32*contact-16*recovery
@@ -222,7 +230,7 @@ def block_story(t,c):
     else:
         ey=-.42;yaw=75+62*ease(7.65,8.86,t);ex+=.19*approach+.17*contact-.10*recovery;tilt=3+17*contact-16*recovery
         arms=blend_angles(((-7,-16,5),(-6,-14,5)),((-62,-19,3),(-63,-16,4)),ease(8.4,9.35,t)*(1-recovery))
-    walk=ease(4.12,4.85,t)*(1-ease(9.92 if c==0 else 8.11,10.60 if c==0 else 8.68,t))
+    walk=ease(4.12,4.85,t)*(1-ease(9.92 if c==0 else 8.11,10.89 if c==0 else 8.68,t))
     pelvis,legs,ankles,swing=gait(ex+3.1,walk)
     if c==1:
         flinch=ease(8.80,9.08,t)*(1-ease(9.72,10.39,t))
@@ -230,9 +238,12 @@ def block_story(t,c):
         pelvis-=.089*flinch
     place(trigger,ex,ey,pelvis-.025*contact,yaw,pitch=tilt,gaze=gaze,stride=swing,legs=legs,arms=arms)
     ankle_pose(trigger,ankles)
-    book.scale=(1,)*3 if c==0 else (.00001,)*3
+    held.scale=(1,)*3 if c==0 else (.00001,)*3
     if c==0:
-        for i,s in enumerate((-1,1)):reach(trigger,i,transform(book)@Vector((s*.204,0,.015)),1)
+        reach(trigger,0,transform(held)@Vector((-.202,-.043,.012)),1)
+        # The near hand supports the case while the other thumb works the game.
+        press=.5+.5*math.sin(t*8.0)
+        reach(trigger,1,transform(held)@Vector((.187-.017*press,-.045,.021+.01*(1-press))),1)
     if c==1:
         reach(trigger,1,(tx+.02,ty-.103,1.06),ease(9.19,9.62,t)*(1-ease(9.84,10.36,t)))
     if c==2:
@@ -320,9 +331,9 @@ def shelf_story(t,c):
     if c==0:tilt=2.5*ease(8.5,9.25,t)*(1-ease(9.28,9.77,t))
     place(trigger,x,y,z+pelvis,yaw,pitch=pitch,gaze=gaze,roll=tilt,stride=swing,arms=arms,legs=walking_legs)
     ankle_pose(trigger,ankles)
-    book.scale=(1,)*3 if c==0 else (.00001,)*3
+    held.scale=(1,)*3 if c==0 else (.00001,)*3
     if c==0:
-        for i,side in enumerate((-1,1)):reach(trigger,i,transform(book)@Vector((side*.204,0,.015)),1)
+        for i,side in enumerate((-1,1)):reach(trigger,i,transform(held)@Vector((side*.204,0,.015)),1)
     if c==1:
         reach(trigger,0,(-.934,.039,.95),ease(9.23,9.43,t)*(1-ease(9.70,10.30,t)))
     if c==2:

@@ -33,16 +33,8 @@ maya=make_person("Maya","935D47","38282D","FFAA3E","644063","533855")
 sam=make_person("Sam","F1CBAF","8F442D","F2AD19","3B6C75","456678")
 knee_mark=pivot("Sam's scraped knee",(0,-.075,-.005),sam['legs'][0][1])
 ell("Scuff",(0,0,0),(.032,.013,.020),"C58371",knee_mark)
-# A real, open book with a spine, cream page blocks, and printed lines.
-book=pivot("Maya's open book",(0,-.326,.29),maya['body'])
-book.rotation_euler.x=rad(26)
-for side in (-1,1):
-    page=pivot("Half of the book",(0,0,0),book);page.rotation_euler.y=side*rad(-16)
-    box("Cloth cover",(side*.115,0,0),(.23,.242,.019),"245E8B",page,.008)
-    box("Paper block",(side*.113,0,.021),(.215,.228,.03),"FFF0CB",page,.008)
-    for j in range(4):
-        box("Lines of type",(side*.110,-.065+j*.039,.037),(.135 if j!=3 else .092,.007,.0018),"758D93",page,.001)
-tube("Bound spine",(0,-.12,0),(0,.12,0),.013,"D9A84D",book)
+from models import handheld_screen
+phone=handheld_screen("Maya's phone",maya)
 rock=ell("Loose stone",(0,0,0),(.21,.16,.115),"697887",facets=True)
 # A hollow enameled wagon. The two brass bolts on each wheel expose rotation.
 wagon=pivot("Red wagon")
@@ -459,7 +451,7 @@ def act(t,condition):
 
     # Maya keeps her walking speed through the toe catch. One leg trails in the
     # air, then she catches her weight on the rim and takes a recovery step.
-    accident=condition=="Accidental"; reading=condition=="Careless"
+    accident=condition=="Accidental"; using_phone=condition=="Careless"
     if condition=="Intentional":
         mx=travel(t,[(8.90,-6.85),(9.7,-6.68),(13.35,-4.53),(14.0,-4.18),(14.48,-4.12),(15.39,-4.12),(15.98,-3.88),(16.68,-3.76)])
     else:
@@ -473,9 +465,9 @@ def act(t,condition):
     distance=math.hypot(mx+6.85,my+2.42)
     weight=ease(8.9,9.65,t)*(1-ease(13.65 if condition=="Intentional" else 15.26,14.47 if condition=="Intentional" else 15.67,t))
     pelvis,legs,ankles,swing=gait(distance,weight,phase_offset=.16)
-    pitch=4*weight;gaze=22 if reading else -2;turn=0;roll=0
+    pitch=4*weight;gaze=28 if using_phone else -2;turn=0;roll=0
     arms=((.64*swing,-18,7),(-.64*swing,-15,5))
-    if reading:arms=((-31,-65,-9),(-32,-60,-8))
+    if using_phone:arms=((-31,-65,-9),(-32,-60,-8))
     if condition!="Intentional":
         catch=15.25 if accident else 15.51
         u=t-catch
@@ -532,17 +524,17 @@ def act(t,condition):
                 h,k=foot_angles(forward,down)
                 hip.rotation_euler.x=rad(h);knee.rotation_euler.x=rad(k)
                 maya['ankles'][i].rotation_euler.x=rad(-h-k)
-    if reading:
-        # The book follows the hands through the stumble, then lowers as she watches.
-        book.rotation_euler.x=rad(26-28*ease(15.58,16.16,t))
-        for i,side in enumerate((-1,1)):reach(maya,i,transform(book)@Vector((side*.205,-.02,.01)),1)
+    if using_phone:
+        phone.rotation_euler.x=rad(-48+12*ease(15.79,16.32,t))
+        for i,side in enumerate((-1,1)):
+            reach(maya,i,transform(phone)@Vector((side*.073,-.045-.016*i,.005)),1)
     elif accident:
         reach(maya,1,transform(wagon)@Vector((-.85,-.28,.86)),ease(15.52,15.77,t)*(1-ease(15.88,16.24,t)))
     else:
         for i,side in enumerate((-1,1)):reach(maya,i,transform(wagon)@Vector((-.86,side*.17,.84)),ready*(1-letgo))
     rock.location=translate(-4.32,-.64,.052) if accident else (0,0,-20)
     rock.scale=(.226,.163,.146)
-    book.scale=(1,)*3 if reading else (.00001,)*3
+    phone.scale=(1,)*3 if using_phone else (.00001,)*3
 
 cam_data=bpy.data.cameras.new("Orchard ensemble lens");cam_data.type='ORTHO';cam_data.ortho_scale=13.3
 camera=bpy.data.objects.new("Story camera",cam_data);scene.collection.objects.link(camera);scene.camera=camera
@@ -556,7 +548,7 @@ def light(name,location,energy,size):
 light("Sunlit softbox",(-7,-10,15),2400,9)
 light("Sky fill",(4,4,12),1800,11)
 bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
-animated=[wagon,tow,book,rock,knee_mark,*wheels]
+animated=[wagon,tow,phone,rock,knee_mark,*wheels]
 for p in (leo,maya,sam):
     animated.extend([p['root'],p['body'],p['head'],*p['ankles'],*p['eyes'],p['mouth'],p['gasp']])
     for pair in p['arms']+p['legs']:animated.extend(pair)

@@ -29,10 +29,16 @@ const RoomStage=(()=>{
       const surface=OrchardFinish.surface('cloth',4);m.map=surface.map;m.normalMap=surface.normalMap;m.normalScale=surface.normalScale.clone().multiplyScalar(.22);
     }
     m.roughness=/^(282B32|645043|FFF7E5)$/.test(m.name)?.23:.60;m.envMapIntensity=.46;
+    if(m.name==='66B9C1'){m.transparent=true;m.opacity=.43;m.roughness=.16;m.depthWrite=false;o.castShadow=false;}
   });
   const node=n=>glb.scene.getObjectByName(T.PropertyBinding.sanitizeNodeName(n));
   const mixer=new T.AnimationMixer(glb.scene),actions=glb.animations.map(c=>{const a=mixer.clipAction(c);a.clampWhenFinished=true;a.setLoop(T.LoopOnce,1);a.play();return a;});
-  function at(c,t){for(const a of actions)a.paused=false;mixer.setTime(conditions.indexOf(c)*OrchardStory.takeLengths[room]+Math.min(OrchardStory.takeLengths[room]-1/24,Math.max(0,t)));glb.scene.updateMatrixWorld(true);}
+  function at(c,t){
+    if(room==='blocks'){
+      const flash=c==='accidental'?T.MathUtils.smoothstep(t,7.22,7.37)*(1-T.MathUtils.smoothstep(t,7.69,7.96)):0;
+      fill.intensity=.43+1.35*flash;
+    }
+    for(const a of actions)a.paused=false;mixer.setTime(conditions.indexOf(c)*OrchardStory.takeLengths[room]+Math.min(OrchardStory.takeLengths[room]-1/24,Math.max(0,t)));glb.scene.updateMatrixWorld(true);}
   const ensemble=Ensemble.create(room,renderer,scene);
   return {scene,ensemble,at,node};
  }

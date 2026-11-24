@@ -5,9 +5,9 @@ const Ensemble = (() => {
     wagon:{eye:[1.0,3.35,16],portraitEye:[-4.8,5.0,15],bounds:[
       [-7.18,3.63,2.50],[-6.46,5.47,2.44],[-5.84,3.50,-1.72],[-5.26,5.65,-1.70],
       [-3.4,5.14,0],[4.67,.08,.40],[4.18,2.05,0]]},
-    picnic:{eye:[1.2,4.0,12],portraitEye:[2.2,4.2,11],bounds:[[-2.41,.02,.63],[-2.39,1.77,.63],[-1.80,1.88,-1.45],[1.73,.04,.24],[1.67,1.67,.4],[-1.45,3.12,-2.95]]},
+    picnic:{eye:[4.3,3.75,10],portraitEye:[4.3,3.75,10],bounds:[[-2.3,0,.63],[-2.15,1.78,.6],[-.75,1.94,-.94],[1.65,.02,.25],[2.02,2.85,-2.14]]},
     puddle:{eye:[.60,3.5,11],portraitEye:[1.5,3.8,12],bounds:[[-2.55,0,-.86],[-2.49,1.84,-.85],[2.58,1.80,-1.38],[2.20,.0,.20],[1.99,1.64,.04]]},
-    steps:{eye:[2.05,3.11,11],portraitEye:[2.46,3.90,12],bounds:[[-3.22,.64,.15],[-2.25,2.64,-1.34],[-1.96,2.43,-.80],[2.42,.03,.39],[2.35,1.22,.11]]},
+    steps:{eye:[3.7,3.15,10],portraitEye:[3.7,3.15,10],bounds:[[-3.3,.65,-.86],[-3.13,2.60,-.86],[-2.18,2.83,-.86],[-.26,.02,1.47],[.2,1.26,1.49]]},
     blocks:{eye:[2.50,2.90,11],portraitEye:[3.6,3.25,10],bounds:[
       [-3.48,.02,-.65],[-3.3,1.84,-.67],[-1.69,1.83,-1.9],[-.48,2.18,-.32],
       [1.62,.02,.05],[1.55,1.84,-.20]]},
@@ -57,37 +57,31 @@ const Ensemble = (() => {
         weight=ease(t,11.8,16.10)*(1-ease(t,20.35,23.8));
         const follow=ease(t,17.58,19.65);
         if(id==='picnic'){
-          const setting=(1-ease(t,7.32,10.15));
-          weight=Math.max(weight,setting);
-          aim=new T.Vector3(.20+.22*follow-.30*(1-ease(t,.05,2.42)),1.18,.12);
-          height=Math.max(2.98,3.85/aspect);view=new T.Vector3(8.0,4.0,5.0);
+          weight=1;
+          aim=new T.Vector3(.40,1.24,-.42);
+          height=Math.max(3.21,3.89/aspect);view=new T.Vector3(7.45,3.6,8.0);
         }else if(id==='puddle'){
-          weight=ease(t,10.03,12.35)*(1-ease(t,20.35,23.8));
-          aim=new T.Vector3(-2.42+1.39*ease(t,13.65,16.24)+1.94*ease(t,16.10,19.28),.90,.04);
-          height=Math.max(2.62,3.10/aspect);view=new T.Vector3(3.30,2.95,11);
+          const spill=1-ease(t,5.18,8.25);
+          weight=Math.max(spill,ease(t,10.03,12.35)*(1-ease(t,20.35,23.8)));
+          aim=spill>0?new T.Vector3(.20,1.04,-.72):new T.Vector3(-2.42+1.39*ease(t,13.65,16.24)+1.94*ease(t,16.10,19.28),.90,.04);
+          height=spill>0?Math.max(2.94,3.33/aspect):Math.max(2.62,3.10/aspect);
+          view=spill>0?new T.Vector3(-4.0,4.20,10):new T.Vector3(3.30,2.95,11);
         }else{
-          aim=new T.Vector3(-.57+1.48*follow,1.14,-.25);
-          height=Math.max(3.06,3.75/aspect);view=new T.Vector3(2.65,3.59,12);
+          weight=ease(t,9.4,12.65)*(1-ease(t,20.85,23.8));
+          aim=new T.Vector3(-1.15,1.30,-.12);
+          height=Math.max(3.42,3.46/aspect);view=new T.Vector3(3.7,3.15,10);
         }
-      }else if(condition==='careless'&&id==='blocks'){
-        weight=ease(t,4.5,7.62)*(1-ease(t,11.46,14.65));
-        aim=new T.Vector3(-.64+.90*ease(t,9.62,10.73),1.10,-.41);
-        height=Math.max(2.76,3.42/aspect);// Look along the edge of the supply stool to expose the bag and
-        // the first moving block. Follow the fall across to June.
-        view=new T.Vector3(-11.7,4.4,.55).lerp(new T.Vector3(-2.0,3.25,10.8),ease(t,9.72,10.61));
       }else{
-        // Follow Eli while keeping the window, his feet and the tower
-        // within the same shot in every condition.
-        weight=ease(t,4.5,6.66)*(1-ease(t,11.15,13.65));
-        view=master.getWorldDirection(new T.Vector3()).negate();
-        aim=master.position.clone().addScaledVector(view,-22);aim.y+=aspect<1?.24:.56;
-        height=2*master.top*1.05;
+        // Settle before Eli reaches the tower and keep the lens still until the blocks land.
+        weight=ease(t,3.80,6.35)*(1-ease(t,11.88,15.3));
+        view=new T.Vector3(-5.7,4.55,8.20);
+        aim=new T.Vector3(.06,1.16,.05);height=Math.max(2.67,2.97/aspect);
       }
       if(!weight)return draw();
       const direction=master.getWorldDirection(new T.Vector3());
       const center=master.position.clone().addScaledVector(direction,22).lerp(aim,weight);
       direction.negate().lerp(view.normalize(),weight).normalize();
-      moving.position.copy(center).addScaledVector(direction,id==='blocks'&&condition==='careless'?22-17*weight:22);moving.lookAt(center);
+      moving.position.copy(center).addScaledVector(direction,id==='blocks'?22-18.8*weight:22);moving.lookAt(center);
       moving.top=T.MathUtils.lerp(master.top,height/2,weight);moving.bottom=-moving.top;
       moving.right=moving.top*aspect;moving.left=-moving.right;
       moving.updateProjectionMatrix();renderer.render(scene,moving);

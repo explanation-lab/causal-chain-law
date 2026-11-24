@@ -6,17 +6,17 @@ const MapleReview=(()=>{
   // Chapter anchors are rig poses. Use the same condition-specific clock
   // as the films and captions when opening the chapter or saving a link.
   const moments={
-    picnic:[['place','Basket at the edge',3.6],['risk','Cloth trails into the path',8.2],['approach',['Finn watches the kite','Finn stumbles','Finn reaches for the cloth'],14.5],['contact',['Sleeve snags the cloth','Finn catches the cloth for balance','Finn pulls the corner'],17.85],['outcome','Basket bumps Zoe’s knee',19.65]],
-    puddle:[['place','Omar drops his bottle',1.43],['risk','Omar leaves the wet floor',8.4],['approach','Ivy comes around the corner',14.35],['contact',['Ivy runs through the puddle','Ivy slips at the wet edge','Ivy slides on purpose'],17.1],['outcome','Ivy bumps Max',19.15]],
-    steps:[['place','Lina sets the ball down',3.6],['risk','Ball at the edge of the top step',8.2],['approach',['Theo watches the pinwheel','Theo catches his toe at the doorway','Theo lines up his foot'],15.15],['contact','Theo’s foot touches the ball',17.9],['roll','Ball bounces down the steps',18.9],['outcome','Ball hits Milo’s leg',19.92]],
+    picnic:[['place','Basket at the edge',3.6],['risk','Cloth trails into the path',8.2],['approach',['Finn watches the kite','Finn stumbles','Finn reaches for the cloth'],14.5],['contact',['Sleeve snags the cloth','Finn catches the cloth for balance','Finn pulls the corner'],17.85],['tight','Cloth pulls tight',17.97],['slide','Basket slides off',18.65],['outcome','Basket bumps Zoe’s knee',19.65]],
+    puddle:[['place','Omar drops his bottle',1.43],['clear','Bottle rolls to the wall',3.73],['risk','Omar leaves the wet floor',8.4],['approach','Ivy comes around the corner',14.35],['contact',['Ivy runs through the puddle','Ivy slips at the wet edge','Ivy slides on purpose'],17.1],['outcome','Ivy bumps Max',19.15]],
+    steps:[['place','Lina sets the ball down',3.6],['risk','Ball at the edge of the top step',8.2],['approach',['Theo watches the pinwheel','Theo catches his toe at the doorway','Theo lines up his foot'],15.98],['contact','Theo’s foot touches the ball',17.9],['roll','Ball bounces down the steps',18.9],['outcome','Ball hits Milo’s leg',19.92]],
     wagon:[
-      ['release','Leo releases the handle',4.1],['risk','The wagon creeps',4.52],['approach','Maya approaches',11],
+      ['release','Leo releases the handle',4.1],['risk','The wagon creeps',4.52],['approach',['Maya looks at her phone','Maya approaches','Maya approaches'],11],
       ['trip',[null,'Maya’s foot catches the rock',null],15.25],
       ['contact',['Maya bumps the wagon','Maya falls against the wagon','Maya pushes the wagon on purpose.'],[15.76,15.79,15.62]],
       ['roll','Wagon rolls downhill',16.20],['impact','Wagon reaches Sam',18.12]
     ],
     blocks:[
-      ['build','Nora places the top block',2.37],['risk','Tower wobbles',2.88],['approach','Eli approaches',4.65],
+      ['build','Nora places the top block',2.37],['risk','Tower wobbles',2.88],['approach',['Eli plays on his iPad','Eli approaches','Eli approaches'],6.1],
       ['storm',[null,'Lightning at the window',null],7.38],['startle',[null,'Eli startles at the thunder',null],8.94],
       ['contact',['Bag catches the tower','Eli bumps the tower','Eli pushes the block tower on purpose.'],[9.63,9.62,9.43]],
       ['outcome','Blocks hit June',10.67]

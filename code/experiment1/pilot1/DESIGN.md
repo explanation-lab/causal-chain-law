@@ -12,8 +12,8 @@ The reviewer includes all eighteen versions. If the context pool grows, the part
 
 | Place | Hazard creator | Triggering actor | Injured child | What varies |
 | --- | --- | --- | --- | --- |
-| Orchard Hill | Leo | Maya | Sam | Maya reads and bumps the wagon, trips over a stone, or deliberately pushes it. The wagon rolls downhill and hits Sam. |
-| Maplewood School | Nora | Eli | June | Eli’s bag catches the tower while he reads, a thunderstorm startles him into it, or he pushes the tower on purpose. The blocks strike her shoulder. |
+| Orchard Hill | Leo | Maya | Sam | Maya looks at her phone and bumps the wagon, trips over a stone, or deliberately pushes it. The wagon rolls downhill and hits Sam. |
+| Maplewood School | Nora | Eli | June | Eli’s bag catches the tower while he plays on his iPad, a thunderstorm startles him into it, or he pushes the tower on purpose. The blocks strike her shoulder. |
 | Maplewood Library | Ravi | Tess | Ben | Tess brushes the shelf with her shoulder while reading a book, trips into the shelf, or pushes it deliberately. The box falls on Ben. |
 | Picnic Green | Ava | Finn | Zoe | Finn snags the cloth with his sleeve while watching a kite, stumbles and grabs it for support, or tugs it on purpose. The picnic basket slides off the table and bumps Zoe’s knee. |
 | School hallway | Omar | Ivy | Max | Ivy runs through the puddle while looking back, slips while walking around the corner, or slides across the water on purpose. She bumps Max, who falls and hurts his knee. |

@@ -103,22 +103,31 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
   window.prepareTown=async phase=>{
     const id=phase.replace(/^(to|from)-/,'');
     if(!OrchardStory.contexts[id]||id==='wagon'||entrances.has(id))return;
-    const park=id==='picnic'||id==='steps';
-    const name=id==='shelf'?'library':'school';
-    const threshold=park?V(id==='picnic'?8.15:21.95,.18,id==='picnic'?.83:-2.5):node(name+' threshold').getWorldPosition(V(0,0,0));
-    const gate=new T.Group();
-    if(park){
-      const timber=new T.MeshStandardMaterial({color:0xa47e51}),paint=new T.MeshStandardMaterial({color:0x438473});
-      const rail=(x,y,w,h,d,material)=>{const ob=new T.Mesh(new T.BoxGeometry(w,h,d),material);ob.position.set(x,y,0);ob.castShadow=true;gate.add(ob);};
-      for(const side of [-1,1]){rail(side*.64,1,.13,2,.16,timber);rail(side*1.22,.64,1.03,.10,.10,paint);rail(side*1.24,.29,1.04,.09,.09,paint);}
-      rail(0,2.05,1.48,.30,.18,paint);
-      const tag=document.createElement('canvas');tag.width=512;tag.height=96;const ink=tag.getContext('2d');ink.fillStyle='#3c7669';ink.fillRect(0,0,512,96);
-      ink.textAlign='center';ink.textBaseline='middle';ink.fillStyle='#fff8e1';ink.font='bold 59px sans-serif';ink.fillText(OrchardStory.contexts[id].name,256,49);
-      const tex=new T.CanvasTexture(tag);tex.colorSpace=T.SRGBColorSpace;
-      const plaque=new T.Mesh(new T.PlaneGeometry(1.36,.253),new T.MeshBasicMaterial({map:tex}));plaque.position.set(0,2.05,.094);gate.add(plaque);
-      gate.position.copy(threshold);gate.visible=false;scene.add(gate);
+    const room=await RoomStage.load(id,renderer);
+    if(id==='picnic'||id==='steps'){
+      // The square and destination are in one continuous exterior. The picnic
+      // route passes between the actual fence posts, and the garden route
+      // stays on the paving in front of Milo and the shed throughout.
+      const picnic=id==='picnic',origin=picnic?3.0:28.7;
+      const village=node('Maplewood town').clone(true);
+      village.position.x-=origin;
+      const townZ=picnic?-2.45:0;village.position.z+=townZ;room.scene.add(village);
+      const local=v=>v.clone().add(V(-origin,0,townZ));
+      const positions=picnic?
+        [V(12.7,3.35,6.7),V(10.5,2.04,1.81),V(7.0,1.63,-.11),V(4.72,1.55,-.98),
+         V(3.51,1.52,-1.16),V(2.80,1.71,-1.02),V(2.95,1.95,1.41)]:
+        [V(-10.3,3.0,5.83),V(-8.1,1.96,2.64),V(-6.48,1.58,1.80),V(-4.58,2.06,3.23),
+         V(-2.70,2.16,3.76),V(-.86,2.26,4.08),V(.48,2.12,4.04)];
+      const sights=picnic?
+        [V(8.6,1.08,-.75),V(4.63,1.00,-1.08),V(2.19,1.05,-1.11),V(.71,1.08,-.55),
+         V(.02,1.06,-.44),V(-.18,1.03,-.39),V(-.15,1.1,-.35)]:
+        [V(-6.0,.82,.94),V(-3.67,1.16,-.82),V(-2.40,1.15,-.65),V(-1.55,1.09,-.47),
+         V(-1.36,1.16,-.30),V(-1.33,1.18,-.28),V(-1.28,1.19,-.25)];
+      entrances.set(id,{room,village,positions:[local(path.getPoint(0)),...positions],sights:[local(sight.getPoint(0)),...sights]});
+      return;
     }
-    const room=await RoomStage.load(id,renderer),target=new T.WebGLRenderTarget(1,1);
+    const name=id==='shelf'?'library':'school';
+    const threshold=node(name+' threshold').getWorldPosition(V(0,0,0)),target=new T.WebGLRenderTarget(1,1);
     const material=new T.ShaderMaterial({
       uniforms:{view:{value:target.texture},resolution:{value:new T.Vector2()}},
       vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -126,10 +135,36 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     });
     const opening=new T.Mesh(new T.PlaneGeometry(1.125,1.82),material);
     opening.position.copy(threshold).add(V(0,.89,-.108));opening.visible=false;scene.add(opening);
-    entrances.set(id,{threshold,opening,target,material,room,gate,hinge:park?null:node(name+' door hinge'),camera:new T.PerspectiveCamera()});
+    entrances.set(id,{threshold,opening,target,material,room,hinge:node(name+' door hinge'),camera:new T.PerspectiveCamera()});
   };
   function journey(id,u,outbound,condition){
-    const {threshold:q,opening,target,material,room,hinge,gate,camera}=entrances.get(id);
+    const route=entrances.get(id);
+    if(route.village){
+      const {room,positions,sights}=route;
+      room.at(condition,outbound?0:OrchardStory.takeLengths[id]-1/24);
+      const fixed=room.ensemble.camera(),direction=fixed.getWorldDirection(V(0,0,0));
+      const target=fixed.position.clone().addScaledVector(direction,22);
+      // Orthographic composition at the destination determines the final visitor lens.
+      const fov=aspect()<1?53:43,distance=fixed.top/Math.tan(T.MathUtils.degToRad(fov/2));
+      const end=target.clone().addScaledVector(direction,-distance);
+      const progress=ease(0,1,u);
+      const pos=new T.CatmullRomCurve3([...positions,end]).getPoint(progress);
+      const aim=new T.CatmullRomCurve3([...sights,target]).getPoint(progress);
+      if(aspect()<1){const lift=1-ease(0,.29,u);pos.y+=1.5*lift;pos.z+=3.4*lift;}
+      frame(pos,aim,fov);
+      // Finish on the same orthographic ensemble view that opens the greetings.
+      const settle=ease(.88,1,u);
+      if(settle){
+        cam.position.lerp(fixed.position,settle);cam.lookAt(aim);
+        const d=cam.position.distanceTo(aim);
+        cam.fov=T.MathUtils.radToDeg(2*Math.atan(fixed.top/d));cam.updateProjectionMatrix();
+        const m=cam.projectionMatrix.elements,n=fixed.projectionMatrix.elements;
+        for(let k=0;k<16;k++)m[k]=T.MathUtils.lerp(m[k]/d,n[k],settle);
+        cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+      }
+      renderer.render(room.scene,cam);return;
+    }
+    const {threshold:q,opening,target,material,room,hinge,camera}=route;
     const start=path.getPoint(0),x=q.x,y=q.y,z=q.z;
     const pos=new T.CatmullRomCurve3([start,V(15.1,4.0,8.7),V(13.9,2.44,3.3),
       V(14.1,1.77,-2.48),V(x,1.32+y,z+1.98),V(x,1.18+y,z+.58),V(x,1.18+y,z-.40)]).getPoint(Math.min(u/.8,1));
@@ -137,7 +172,7 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
     const wide=aspect()>=1,establishing=1-ease(.13,.64,u);
     if(!wide){pos.y+=1.5*establishing;pos.z+=3.4*establishing;}
     frame(pos,aim,wide?43:53);keyLight(x);
-    if(hinge)hinge.rotation.y=1.48*ease(.39,.65,u);else gate.visible=true;
+    hinge.rotation.y=1.48*ease(.39,.65,u);
     opening.visible=true;
     // The room is rendered from the visitor's eye into the open doorway.
     // Once the eye crosses the plane, draw that same view full frame.
@@ -169,7 +204,7 @@ if(!new URLSearchParams(location.search).has("room")) window.sceneReady = (async
       renderer.setRenderTarget(target);renderer.render(room.scene,camera);
       renderer.setRenderTarget(null);renderer.render(scene,cam);
     }else renderer.render(room.scene,camera);
-    opening.visible=false;if(hinge)hinge.rotation.y=0;gate.visible=false;
+    opening.visible=false;hinge.rotation.y=0;
   }
   window.drawTown=(phase,t=0,condition='intentional')=>{
     const visibility=sceneProps.map(o=>o.visible);
