@@ -50,7 +50,7 @@ const RecessSquare=(()=>{
     let moves=isTest?[...(saved?.moves||[])]:[],events=isTest?[...(saved?.events||[])]:[];
     let selected=isTest?saved?.selected||null:null,pending=isTest?saved?.pending||null:null;
     let confirmation=isTest?saved?.confirmation||null:null,asking=isTest&&!!saved?.asking;
-    let joUsed=0;
+    let joUsed=0,practiceChoosing=false;
     let yard,pointer,pose=null,greeting=null,cue=null,accept=false,stopped=false,beat=0;
     let pausedAt=null,pausedTotal=0,timer=0,frame=0,deadline=0,afterTimer=null;
     const now=()=>(pausedAt??performance.now())-pausedTotal;
@@ -85,7 +85,7 @@ const RecessSquare=(()=>{
     }
     const left=n=>capacities-moves.filter(m=>m.name===n).length;
     function state(){
-      const pickable=accept&&step.id!=='keep-try'?donors.filter(n=>left(n)>0):[];
+      const pickable=accept&&(step.id!=='keep-try'||practiceChoosing)?donors.filter(n=>left(n)>0):[];
       const counts=Object.fromEntries(donors.map(n=>[n,left(n)]));
       if(practiceStep)counts.Jo-=joUsed;
       counts[guest]=capacities+moves.filter(m=>m.outcome==='other').length;
@@ -120,18 +120,21 @@ const RecessSquare=(()=>{
     }
     function choose(name){
       if(!accept||!left(name))return;
-      if(challenge&&name!==challenge[0]){hint(selected?coachLines[step.id].hint:coachLines[step.id].rider);return;}
+      if(challenge&&!practiceChoosing&&name!==challenge[0]){hint(selected?coachLines[step.id].hint:coachLines[step.id].rider);return;}
       selected=selected===name?null:name;record(selected?'select':'deselect',{name});persist();free();
     }
     function free(){
       stopClock();pointer.hide();cue=null;
       const spent=donors.every(n=>!left(n));
-      const text=isTest?(selected?ask(selected,guest):(spent?allDecided:decisionLine(cast))+' '+signReminder):(step.id==='keep-try'?lines[0]:lines[1]);
+      let text;
+      if(isTest||practiceChoosing){
+        text=selected?ask(selected,guest):(spent?allDecided:decisionLine(isTest?cast:practice))+' '+signReminder;
+      }else text=step.id==='keep-try'?lines[0]:lines[1];
       screen(selected?'selected':'ready',text);accept=true;state();
       if(isTest||step.id==='keep-try')showSign(openSign);
       if(challenge){
         button(tools,'Watch again','watch-again',()=>demo(challenge[2],true));
-        later(()=>hint(),6000);
+        if(!practiceChoosing)later(()=>hint(),6000);
       }
     }
     function signChoices(back,go){
@@ -153,7 +156,8 @@ const RecessSquare=(()=>{
       screen('sign-confirm',question);
       if(!isTest)thumbCaption(lines[2]);
       const buttons=signChoices(()=>{
-        asking=false;record('keep_choosing');persist();free();
+        asking=false;if(!isTest)practiceChoosing=true;
+        record('keep_choosing');persist();free();
       },()=>{
         if(!asking)return;asking=false;
         if(!isTest){finish({});return;}
@@ -186,13 +190,17 @@ const RecessSquare=(()=>{
     }
     function move(outcome){
       if(!accept||pending)return;
-      if(challenge&&!selected){hint(coachLines[step.id].rider);return;}
+      if(challenge&&!practiceChoosing&&!selected){hint(coachLines[step.id].rider);return;}
       if(!selected||!left(selected))return;
-      if(challenge&&challenge[1]!==outcome){hint(coachLines[step.id].destination);return;}
+      if(challenge&&!practiceChoosing&&challenge[1]!==outcome){hint(coachLines[step.id].destination);return;}
       const name=selected,start=now();accept=false;
       if(isTest){
         pending={name,turn:capacities-left(name)+1,outcome,at_ms:elapsed()};
         record('choose',pending);persist();playPending(start);
+      }else if(practiceChoosing){
+        perform(name,outcome,outcomeLine(name,guest,outcome),()=>{
+          moves.push({name,outcome});pose=null;selected=null;free();
+        },{test:true,start});
       }else perform(name,outcome,outcomeLine(name,guest,outcome),()=>{
         selected=null;screen('complete',outcomeLine(name,guest,outcome));next(()=>finish({}));
         button(tools,'Watch again','watch-again',()=>demo(challenge[2],true));
@@ -225,9 +233,9 @@ const RecessSquare=(()=>{
       });
     }
     function signDemo(returnToTry){
-      const words=lessons['keep-demo'];
-      clean();joUsed=0;screen('reset',resetLine);
-      later(()=>{
+      const words=lessons['keep-demo'],previousRider=selected;
+      clean();joUsed=0;
+      function teach(){
         screen('demonstrating',signReminder);showSign(null);
         later(()=>pointer.tap(sign,animate,()=>{},()=>{
           pointer.hide();screen('sign-demo-confirm',question);
@@ -236,11 +244,12 @@ const RecessSquare=(()=>{
             thumbCaption(words[3]);
             later(()=>pointer.tap(down,animate,()=>{},()=>{
               pointer.hide();screen('back-at-slides','');showSign(null);
-              later(()=>returnToTry?free():finish({}),550);
+              later(()=>{if(returnToTry){selected=previousRider;free();}else finish({});},550);
             }),850);
           },1700);
         }),1800);
-      },1500);
+      }
+      if(returnToTry)teach();else{screen('reset',resetLine);later(teach,1500);}
     }
     function demo(id,returnToTry=false){
       if(id==='keep-demo'){signDemo(returnToTry);return;}

@@ -16,6 +16,15 @@ for(const step of S.itinerary([]).slice(1,-1)){
  if(lesson){
    const block=add(main,'ol');
    for(const line of lesson)add(block,'li',line);
+   if(step.id==='keep-try'){
+     add(main,'h3','If the child taps thumbs-down');
+     const kids=['Jo','Kit','Pip'];add(main,'p',RecessSquare.decisionLine(kids)+' '+RecessSquare.signReminder);
+     for(const rider of kids.slice(0,2)){
+       add(main,'p',RecessSquare.ask(rider,'Pip'));
+       for(const outcome of ['other','empty'])add(main,'p',RecessSquare.outcomeLine(rider,'Pip',outcome));
+     }
+     add(main,'p',RecessSquare.allDecided+' '+RecessSquare.signReminder);
+   }
    if(RecessSquare.coachLines[step.id]){
      add(main,'h3','Help during this practice');
      const coaching=RecessSquare.coachLines[step.id];
