@@ -17,19 +17,23 @@ const OrchardStory = (() => {
   const contexts={
     wagon:{name:'Orchard Hill',cast,beats,out:'to-hill',back:'to-square'},
     blocks:{name:'Maplewood School',cast:['Nora','Eli','June'],out:'to-blocks',back:'from-blocks',beats:[
-      {id:'build',at:0,slides:[2,6,10],text:'Nora stacks the blocks very high.'},
-      {id:'risk',at:2.42,slides:[2,6,10],text:'The tower wobbles.'},
-      {id:'approach',at:4.48,slides:[3,7,11],texts:['Eli walks by, playing a game on his iPad.','Eli comes over to watch Nora.','Eli comes over to watch Nora.']},
+      {id:'build',at:0,slides:[2,6,10],text:'Nora picks up the green block.'},
+      {id:'place',at:1.47,slides:[2,6,10],text:'She puts it on top of her tall tower.'},
+      {id:'risk',at:3.10,slides:[2,6,10],text:'The tower wobbles.'},
+      {id:'approach',at:4.48,slides:[3,7,11],texts:['Eli walks by, playing a game on his iPad.','Eli walks up to the table.','Eli walks up to the table.']},
       {id:'storm',at:6.88,slides:[null,8,null],texts:[null,'Lightning flashes. Then Eli hears thunder.',null]},
-      {id:'contact',at:[8.07,8.52,8.16],slides:[4,8,12],texts:['Eli doesn’t see the tower. His bag bumps it.','Eli jumps and bumps the tower.','Eli pushes the block tower on purpose.']},
-      {id:'outcome',at:10.67,slides:[null,null,null],text:'The blocks hit June. Her shoulder hurts.'}]},
+      {id:'contact',at:[8.07,8.52,8.16],slides:[4,8,12],texts:['Eli walks past. His hip bumps the table.','Eli jumps at the thunder and stumbles into the table.','Eli pushes the table on purpose.']},
+      {id:'fall',at:9.66,slides:[null,null,null],text:'The table shakes. Blocks fall.'},
+      {id:'outcome',at:10.67,slides:[null,null,null],text:'A block bumps June’s shoulder. Her shoulder hurts.'}]},
     shelf:{name:'Maplewood Library',cast:['Ravi','Tess','Ben'],out:'to-shelf',back:'from-shelf',beats:[
-      {id:'place',at:0,slides:[2,7,12],text:'Ravi puts a box on the top shelf.'},
-      {id:'risk',at:2.50,slides:[2,7,12],text:'The box hangs over the edge.'},
+      {id:'place',at:0,slides:[2,7,12],text:'Ravi lifts his box up high.'},
+      {id:'lower',at:1.33,slides:[2,7,12],text:'He sets it on top.'},
+      {id:'risk',at:2.69,slides:[2,7,12],text:'The box hangs over the edge.'},
       {id:'approach',at:4.5,slides:[3,8,13],texts:['Ben is standing beside the shelf.','Ben looks at the shelf. Tess walks in.','Ben looks at the shelf. Tess walks in.']},
       {id:'book',at:7.36,slides:[4,null,null],texts:['Tess walks by, reading her book.',null,null]},
       {id:'contact',at:[8.93,8.33,8.30],slides:[4,9,14],texts:['As she walks, her shoulder brushes the shelf.','Tess trips and falls against the shelf.','Tess pushes the shelf on purpose.']},
-      {id:'outcome',at:10.59,slides:[5,10,15],text:'The box falls and hits Ben.'}]}
+      {id:'outcome',at:10.59,slides:[5,10,15],text:'The box hits Ben.'},
+      {id:'notice',at:12.38,slides:[null,null,null],text:'Tess stops and looks at Ben.'}]}
   };
   // The three town visits share one 24-second sequence from placing the
   // hazard to the injury. Conditional lines change only the second child's act.
@@ -37,12 +41,12 @@ const OrchardStory = (() => {
     picnic:{name:'Picnic Green',cast:['Ava','Finn','Zoe'],beats:[
       [0,'Ava puts her picnic basket at the edge of the picnic table.'],
       [3.9,'Ava leaves the basket there and walks away.'],
-      [7.1,'A corner of the cloth hangs into the path.'],
+      [7.1,'The basket hangs over the edge.'],
       [10.2,'Zoe is sitting on the grass beside the table.'],
-      [13.2,['Finn walks by, looking up at a kite.','Finn walks along the path. Suddenly he stumbles.','Finn walks up to the corner of the cloth.']],
-      [15.83,['His sleeve catches the cloth.','He grabs the cloth to steady himself.','Finn tugs the corner on purpose.']],
-      [17.94,'The cloth tightens. The basket slides.'],
-      [19.72,'It falls and bumps Zoe’s knee.']]},
+      [13.2,['Finn walks by, looking up at a kite.','Finn walks along the path.','Finn looks at the picnic table.']],
+      [15.83,['He bumps the table as he walks past.','He stumbles and falls against the table.','Finn pushes the table on purpose.']],
+      [17.94,'The table moves. The basket tips.'],
+      [19.72,'The basket falls and bumps Zoe’s knee.']]},
     puddle:{name:'Maplewood School Hallway',cast:['Omar','Ivy','Max'],beats:[
       [0,'Omar drops his water bottle by accident. Water spills out.'],
       [4.15,'Omar sees the puddle. He walks away.'],
@@ -69,9 +73,9 @@ const OrchardStory = (() => {
   // out. After release, the moving objects and falls run at the rig's speed.
   const timing={
     wagon:{all:[[4.20,8.10,1.30],[8.95,14.8,1.6],[14.3,16,.6]]},
-    blocks:{all:[[2.10,4.10,1.25],[4.5,7,.75]],
+    blocks:{all:[[.05,1.4,.85],[2.10,4.10,1.25],[4.5,7,.75],[9.55,10.62,.84]],
       careless:[[4.75,8.98,1.8],[8.98,9.63,.2]],accidental:[[6.7,8.62,1.55],[9.10,9.65,.45]],intentional:[[6.4,9.14,1.7],[9.13,9.64,.3]]},
-    shelf:{all:[[2.48,4.55,1.25],[4.75,7.83,1.25]],
+    shelf:{all:[[.04,1.23,.70],[2.48,4.55,1.25],[4.75,7.83,1.25]],
       careless:[[7.65,8.83,.75],[8.55,9.14,1.1],[9.19,9.9,.65]],accidental:[[4.85,8.36,1.25],[6.65,8.8,.95],[8.8,9.4,.30]],intentional:[[5.1,8.15,1.15],[7.55,9.06,1.10],[8.7,9.4,.25]]}
   };
   function filmTime(id,condition,pose){

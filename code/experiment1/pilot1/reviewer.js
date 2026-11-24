@@ -6,8 +6,11 @@ const MapleReview=(()=>{
   // Chapter anchors are rig poses. Use the same condition-specific clock
   // as the films and captions when opening the chapter or saving a link.
   const moments={
-    picnic:[['place','Basket at the edge',3.6],['risk','Cloth trails into the path',8.2],['approach',['Finn watches the kite','Finn stumbles','Finn reaches for the cloth'],14.5],['contact',['Sleeve snags the cloth','Finn catches the cloth for balance','Finn pulls the corner'],17.85],['tight','Cloth pulls tight',17.97],['slide','Basket slides off',18.65],['outcome','Basket bumps Zoe’s knee',19.65]],
-    puddle:[['place','Omar drops his bottle',1.43],['clear','Bottle rolls to the wall',3.73],['risk','Omar leaves the wet floor',8.4],['approach','Ivy comes around the corner',14.35],['contact',['Ivy runs through the puddle','Ivy slips at the wet edge','Ivy slides on purpose'],17.1],['outcome','Ivy bumps Max',19.15]],
+    picnic:[['place','Ava lowers the basket onto the wood',3.47],['risk','Basket overhangs the bare table',8.2],
+      ['approach',['Finn watches the kite','Finn loses his balance','Finn plants his feet'],16.07],
+      ['contact',['Finn bumps the table in stride','Finn falls against the table','Finn pushes the table'],17.56],
+      ['jolt','Table jolts',17.76],['tip','Basket tips over the end',18.53],['outcome','Basket bumps Zoe’s knee',19.49]],
+    puddle:[['grip','Omar holds the bottle',.46],['release','Omar’s fingers open',.91],['place','The bottle drops from his hand',1.22],['clear','Bottle rolls to the wall',3.73],['risk','Omar leaves the wet floor',8.4],['approach','Ivy comes around the corner',14.35],['contact',['Ivy runs through the puddle','Ivy slips at the wet edge','Ivy slides on purpose'],17.1],['outcome','Ivy bumps Max',19.15]],
     steps:[['place','Lina sets the ball down',3.6],['risk','Ball at the edge of the top step',8.2],['approach',['Theo watches the pinwheel','Theo catches his toe at the doorway','Theo lines up his foot'],15.98],['contact','Theo’s foot touches the ball',17.9],['roll','Ball bounces down the steps',18.9],['outcome','Ball hits Milo’s leg',19.92]],
     wagon:[
       ['release','Leo releases the handle',4.1],['risk','The wagon creeps',4.52],['approach',['Maya looks at her phone','Maya approaches','Maya approaches'],11],
@@ -16,16 +19,16 @@ const MapleReview=(()=>{
       ['roll','Wagon rolls downhill',16.20],['impact','Wagon reaches Sam',18.12]
     ],
     blocks:[
-      ['build','Nora places the top block',2.37],['risk','Tower wobbles',2.88],['approach',['Eli plays on his iPad','Eli approaches','Eli approaches'],6.1],
+      ['build','Nora grips the green block',.74],['lift','Block clears the supply table',1.36],['place','Block rests on the tower',2.76],['release','Nora withdraws her hand',3.03],['risk','Tower wobbles',3.32],['approach',['Eli plays on his iPad','Eli approaches','Eli approaches'],6.1],
       ['storm',[null,'Lightning at the window',null],7.38],['startle',[null,'Eli startles at the thunder',null],8.94],
-      ['contact',['Bag catches the tower','Eli bumps the tower','Eli pushes the block tower on purpose.'],[9.63,9.62,9.43]],
-      ['outcome','Blocks hit June',10.67]
+      ['contact',['Eli’s hip bumps the table','Eli stumbles into the table','Eli pushes the table'],9.47],
+      ['jolt','Table moves under the tower',9.62],['fall','Blocks separate',10.17],['outcome','Green block bumps June’s shoulder',10.64],['after','June touches her shoulder',11.49]
     ],
     shelf:[
-      ['place','Ravi places the box',2.45],['risk','Box overhangs the shelf',2.68],['approach','Tess and Ben approach',4.75],
+      ['lift','Ravi lifts the box clear',1.21],['across','Box crosses above the shelf end',1.75],['place','Box settles onto the top',2.64],['risk','Ravi withdraws his hands',3.09],['approach','Tess and Ben approach',4.75],
       ['book',['Tess walks by reading',null,null],8.10],['trip',[null,'Tess trips',null],8.91],
       ['contact',['Tess’s shoulder bumps the shelf','Tess falls against the shelf','Tess pushes the shelf on purpose.'],[9.24,9.42,9.40]],
-      ['rock','Shelf rocks',[9.32,9.51,9.51]],['tip','Orange box tips',[9.80,9.70,9.70]],['outcome','Box hits Ben',10.60]
+      ['rock','Shelf rocks',[9.32,9.51,9.51]],['tip','Orange box tips',[9.80,9.70,9.70]],['outcome','Box hits Ben',10.60],['notice','Tess stops and looks toward Ben',11.37]
     ]
   };
   function state(){

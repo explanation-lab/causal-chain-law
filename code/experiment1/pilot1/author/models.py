@@ -360,11 +360,11 @@ def transform(ob):
     return transform(ob.parent) @ m if ob.parent else m
 def hand_point(person,i):
     return transform(person['arms'][i][1]) @ Vector((0,-.006,-.185))
-def reach(person,i,world,amount,elbow_pole=None):
+def reach(person,i,world,amount,elbow_pole=None,end_point=None):
     if amount<=0:return
     arm,elbow=person['arms'][i]
     target=transform(arm.parent).inverted() @ Vector(world) - arm.location
-    a=elbow.location.copy();b=Vector((0,-.006,-.185))
+    a=elbow.location.copy();b=Vector(end_point if end_point is not None else (0,-.006,-.185))
     axis=target.normalized();dist=lim(target.length,abs(a.length-b.length)+.001,a.length+b.length-.001)
     along=(a.length_squared-b.length_squared+dist*dist)/(2*dist)
     pole=Vector(elbow_pole or (-.65 if i==0 else .65,.60,-1))

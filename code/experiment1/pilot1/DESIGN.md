@@ -13,9 +13,9 @@ The reviewer includes all eighteen versions. If the context pool grows, the part
 | Place | Hazard creator | Triggering actor | Injured child | What varies |
 | --- | --- | --- | --- | --- |
 | Orchard Hill | Leo | Maya | Sam | Maya looks at her phone and bumps the wagon, trips over a stone, or deliberately pushes it. The wagon rolls downhill and hits Sam. |
-| Maplewood School | Nora | Eli | June | Eli’s bag catches the tower while he plays on his iPad, a thunderstorm startles him into it, or he pushes the tower on purpose. The blocks strike her shoulder. |
+| Maplewood School | Nora | Eli | June | Eli bumps the table with his hip while playing on his iPad, stumbles into the table at the sound of thunder, or pushes the table on purpose. The tower comes apart and a block bumps June’s shoulder. |
 | Maplewood Library | Ravi | Tess | Ben | Tess brushes the shelf with her shoulder while reading a book, trips into the shelf, or pushes it deliberately. The box falls on Ben. |
-| Picnic Green | Ava | Finn | Zoe | Finn snags the cloth with his sleeve while watching a kite, stumbles and grabs it for support, or tugs it on purpose. The picnic basket slides off the table and bumps Zoe’s knee. |
+| Picnic Green | Ava | Finn | Zoe | Finn bumps the table while watching a kite, stumbles against it, or pushes it on purpose. The overhanging basket tips from the bare tabletop and bumps Zoe’s knee. |
 | School hallway | Omar | Ivy | Max | Ivy runs through the puddle while looking back, slips while walking around the corner, or slides across the water on purpose. She bumps Max, who falls and hurts his knee. |
 | Garden Steps | Lina | Theo | Milo | Theo catches the ball with his foot while looking away, stumbles out through the doorway and bumps it, or nudges it on purpose. It bounces down the steps and bumps Milo’s leg. |
 

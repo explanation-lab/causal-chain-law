@@ -101,38 +101,30 @@ from models import handheld_screen
 held=handheld_screen("Eli’s iPad",trigger,tablet=True) if blocks else open_book(trigger)
 dynamic=[];count=8;basez=.64;size=.155
 if blocks:
-    bag=pivot("Canvas bag",(.244,.305,.103),trigger['body'])
-    box("Bag body",(0,0,0),(.16,.32,.27),"B37849",bag,.046)
-    box("Flap",(.081,-.001,.057),(.033,.29,.143),"CC9B64",bag,.022)
-    tube("Cross-body strap",(.211,.205,.103),(-.177,-.12,.444),.021,"AA744D",trigger['body'])
-    # The return side of the strap lies over the shoulder and reaches both
-    # corners of the bag, including when the camera sees Eli from behind.
-    points=[(-.177,-.12,.444),(-.176,.02,.482),(-.142,.150,.433),(.067,.195,.303),(.220,.253,.235),(.246,.393,.225)]
-    for a,b in zip(points,points[1:]):tube("Satchel shoulder strap",a,b,.028,"995E38",trigger['body'])
-    box("Bag buckle",(.101,0,.003),(.014,.044,.048),"E6C887",bag,.007)
-if blocks:
-    wallbox("Activity table",(.48,.25,.586),(1.05,.77,.11),"D9AA72",.044)
+    table=pivot("Activity table assembly")
+    box("Activity table",(.48,.25,.586),(1.05,.77,.11),"D9AA72",table,.044)
     for x in (.055,.91):
-        for y in (-.035,.54):wallbox("Table leg",(x,y,.275),(.09,.09,.55),"6D9293")
-    wallbox("Classroom step",(-.48,.34,.209),(.97,.67,.418),"439F98",.038)
-    wallbox("Step tread",(-.48,.34,.426),(.99,.69,.043),"C6CDB2",.025)
-    # A small supply table beside the tower supports the block during introductions.
-    wallbox("Block supply table",(-.56,.079,1.107),(.39,.34,.071),"F1B758",.025)
-    for legx in (-.70,-.42):
-        for legy in (.022,.198):wallbox("Supply table leg",(legx,legy,.75),(.046,.046,.65),"316D71",.01)
+        for y in (-.035,.54):box("Table leg",(x,y,.275),(.09,.09,.55),"6D9293",table,.028)
+    # Nora stands on the rear half of the podium. The small table and its
+    # legs occupy the front half, clear of both sneakers.
+    wallbox("Classroom step",(-.40,.48,.261),(1.10,.99,.522),"439F98",.038)
+    wallbox("Step tread",(-.40,.48,.532),(1.12,1.01,.043),"C6CDB2",.025)
+    wallbox("Block supply table",(-.39,.125,1.236),(.42,.245,.070),"F1B758",.022)
+    for x in (-.55,-.23):
+        for y in (.050,.209):wallbox("Supply table leg",(x,y,.881),(.041,.041,.685),"316D71",.009)
     tower=[]
     for j in range(count):
         node=pivot("Tower block "+str(j+1));tower.append(node)
         box("Painted block",(0,0,0),([.26,.23,.16,.27,.22,.28,.20,.29][j],.205,size),["EA5342","FFB522","288DC2","49A867"][j%4],node,.012)
         for side in (-1,1):box("Inset grain",(0,side*.103,0),(.075,.002,.032),["DB7D6A","EEC677","7BA8B7","98BA85"][j%4],node,.003)
     dynamic+=tower
-    for k in range(3):wallbox("Spare block",(.30+.20*k,.49,.709),(.153,.15,.127),["75A6B7","DCA165","AC7C98"][k],.012)
+    for k in range(3):box("Spare block",(.30+.20*k,.55,.705),(.153,.138,.128),["75A6B7","DCA165","AC7C98"][k],table,.012)
     storm=pivot("Distant storm", (wx,3.00,2.37))
     for j in range(4):ell("Storm cloud",(-.57+.34*j,0,.11*math.sin(j)),(.43,.027,.159),"8499A5",storm)
     flash=pivot("Lightning in window",(wx+.55,2.96,2.18))
     pts=[(-.03,0,.28),(-.20,0,-.03),(-.055,0,.014),(-.18,0,-.31)]
     for a,b in zip(pts,pts[1:]):tube("Distant lightning",a,b,.035,"FFF0AC",flash)
-    dynamic+=[storm,flash,held,bag]
+    dynamic+=[storm,flash,held,table]
 else:
     unit=pivot("Freestanding shelf",(0,.25,0));shelves("Oak shelf",0,0,1.84,1.75,unit)
     parcel=pivot("Overhanging box")
@@ -140,7 +132,7 @@ else:
     box("Lid",(0,0,.168),(.676,.438,.051),"FFB748",parcel,.018)
     box("Handle",(0,-.209,.050),(.121,.012,.035),"916B43",parcel,.012)
     stool=pivot("Library step")
-    for j in range(2):box("Step",(0,.085*j,.105+.15*j),(.60,.49-.105*j,.19),"699B9C",stool,.025)
+    for j in range(2):box("Step",(0,.085*j,.105+.15*j),(.83-.085*j,.73-.080*j,.19),"699B9C",stool,.025)
     dynamic+=[unit,parcel,stool,held]
 # Batch geometry by the pivot it follows, preserving independent hands, joints and props.
 bpy.context.view_layer.update()
@@ -164,97 +156,112 @@ def victim_pose(t,x,y,hit):
           pitch=-16*recoil+23*rest,gaze=-8+22*rest,turn=-16+15*rest,arms=arms,
           legs=blend_angles(((0,0),(0,0)),((-21,34),(-12,23)),recoil))
     if rest:reach(victim,1,transform(victim['body'])@Vector((-.057,-.17,.31)),rest)
+def falling_course(j,t,at_rest):
+    # Lower courses skid, while the top four separate in the air. Only the
+    # green block reaches June. Each landing follows its own flight and spin.
+    ends=[(.18,.11,.718),(.37,.09,.718),(.5,.29,.718),(.59,-.003,.718),
+          (.74,.32,.718),(.91,.046,.718),(.74,-.36,.080),(1.04,-.40,.080)]
+    start=[9.62,9.69,9.74,9.78,9.80,9.82,9.84,9.85][j]
+    first=[10.09,10.30,10.44,10.52,10.56,10.64,10.85,10.64][j]
+    u=lim((t-start)/(first-start));angle=[0,.22,-.43,.81,-1.24,1.70,-2.16,2.48][j]
+    dest=Vector(ends[j])
+    if j==7:dest=Vector((1.011,.085,1.11))
+    node=at_rest.lerp(dest,u);node.z=mix(at_rest.z,dest.z,u*u)+.012*math.sin(math.pi*u)
+    if j==6:
+        # Clear the front lip before dropping below tabletop height.
+        node.y=mix(at_rest.y,dest.y,min(1,u*1.58))
+    spin=(angle*u,.40*u*math.sin(j*1.7))
+    if j==7 and t>first:
+        # Deflect off the outside of the sleeve, back toward the near floor.
+        v=lim((t-first)/.69)
+        node=dest.lerp(Vector(ends[j]),v);node.x-=.10*math.sin(v*math.pi)
+        node.z=mix(dest.z,ends[j][2],v*v)
+        spin=(angle+1.03*v,.40*math.sin(j*1.7)-.44*v)
+    settled=ease(first+(0.69 if j==7 else 0),first+(0.95 if j==7 else .24),t)
+    return node,(mix(spin[1],0,settled),mix(spin[0],round(spin[0]/math.pi)*math.pi,settled),.33*u*math.sin(2*j))
+
 def block_story(t,c):
-    leave=ease(3.23,5.1,t);fall=ease(9.66,10.79,t);scatter=ease(10.77,11.52,t)
-    tx,ty=.048,.050
-    x=mix(-.72,-.34,ease(.2,2.18,t))-1.46*leave
-    pelvis,legs,ankles,swing=gait(2.13*leave,math.sin(math.pi*leave)**.45)
-    walking=ease(3.01,3.84,t)
-    arms=blend_angles(((-15,-35,5),(-42,-44,9)),((swing*.64,-17,5),(-swing*.64,-16,5)),walking)
-    place(builder,x,.105+1.78*leave,.448*(1-ease(3.55,4.44,t))+pelvis,47-193*walking+168*ease(4.60,5.56,t),gaze=-6+10*walking,turn=18*(1-walking),pitch=4-3*walking,arms=arms,legs=legs)
+    tx,ty=.048,.105
+    lift=ease(.83,1.49,t);carry=ease(1.44,2.37,t);lower=ease(2.39,2.75,t)
+    leave=ease(3.46,5.29,t)
+    # Lift vertically from the supply table, step sideways behind it, then lower.
+    maker_x=-.65+.398*carry-1.60*leave;maker_y=.456+.045*carry+1.32*leave
+    pelvis,legs,ankles,swing=gait(.495*carry+2.13*leave,
+                                 .7*math.sin(math.pi*carry)**.55+math.sin(math.pi*leave)**.55)
+    walking=ease(3.31,4.02,t)
+    place(builder,maker_x,maker_y,.554*(1-ease(3.85,4.60,t))+pelvis,
+          16+21*carry-165*walking+151*ease(4.72,5.57,t),
+          pitch=(11+12*ease(.14,.69,t)-8*lift+11*carry)*(1-walking),
+          gaze=18-12*carry,legs=legs,stride=swing)
     ankle_pose(builder,ankles)
-    # The upper courses overhang successively. Once the last block leaves
-    # Nora's hand, the load rocks around the narrow third course.
+    # The table gives a short horizontal jolt before a single block loses its bearing.
+    shove=.115*ease(9.45,9.63,t)-.070*ease(9.67,9.95,t)
+    table.location=(shove,.012*ease(9.45,9.70,t),0)
     offsets=[0,-.022,.025,.052,.092,.114,.157,.193]
-    u=max(0,t-2.64)
-    rocking=math.radians(3.0)*ease(0,.18,u)+math.radians(9.4)*math.exp(-1.08*u)*math.sin(8.6*u) if t>2.64 else 0
+    u=max(0,t-3.11)
+    rocking=rad(2.6)*ease(0,.19,u)+rad(9.1)*math.exp(-1.22*u)*math.sin(9.3*u)
     for j,n in enumerate(tower):
-        z=(j+.5)*size
-        upper=max(0,z-2.5*size)
-        tip=math.radians(68)*fall
-        # The bag rocks the second course first. The upper blocks follow
-        # the new bearing before the tower comes down onto June.
-        struck=(rad(10)*ease(9.57,9.72,t)*(1-ease(9.84,10.17,t))) if c==0 else 0
-        lead=struck*(1 if j==1 else .42 if j>1 else 0)
-        tip+=lead
+        z=(j+.5)*size;upper=max(0,z-2.5*size)
         lean=rocking if j>=3 else 0
-        ox=offsets[j]+upper*math.sin(lean)
-        px=tx+ox*math.cos(tip)+z*math.sin(tip)
-        pz=basez+z*math.cos(tip)-ox*math.sin(tip)-upper*(1-math.cos(lean))
-        twist=[-.12,.18,-.16,.13,-.12,.15,-.18,.20][j]
-        if j==count-1 and t<2.64:
-            xblock=mix(-.56,tx+offsets[j],ease(.74,2.37,t))
-            n.location=(xblock,mix(.079,ty,ease(.74,2.37,t)),mix(1.22,basez+z+.075,ease(.74,1.90,t))-.075*ease(2.06,2.64,t))
-            n.rotation_euler=(0,-.10*math.sin(math.pi*ease(.74,2.64,t)),twist)
-        else:
-            end=[(.07,.24,.718),(.28,.17,.718),(.42,.38,.718),(.53,.10,.718),
-                 (.68,.35,.718),(.84,-.015,.718),(1.15,-.16,.082),(1.43,-.31,.082)][j]
-            dt=max(0,t-(10.67+.018*(7-j)))
-            flight=min(1,dt/(.54 if j>=6 else .40))
-            zfall=mix(pz,end[2],flight*flight)
-            bounce=.05*math.exp(-9*max(0,dt-.54))*abs(math.sin(17*max(0,dt-.54))) if j>=6 and flight==1 else 0
-            n.location=(mix(px,end[0],flight),mix(ty,end[1],flight),zfall+bounce)
-            n.rotation_euler=(.070*j/7*fall*(1-flight),mix(tip+lean,math.pi if j>=6 else 0,flight),twist+.39*flight*math.cos(j))
-    # The near hand places the top block. The other visibly steadies the
-    # preceding course, then opens away from the stack as she steps down.
-    left=transform(builder['body']) @ Vector((-.34,-.11,.19))
-    reach(builder,0,left,1-ease(2.65,3.35,t),elbow_pole=(-1,-.18,-.85))
-    grip=tower[-1].location+Vector((-.147,-.044,-.023))
-    reach(builder,1,grip,ease(.12,.69,t)*(1-ease(2.66,3.12,t)),elbow_pole=(.2,-1,-1.6))
-    victim_pose(t,1.12,.130,10.67)
-    approach=ease(4.55,8.62,t);contact=ease(9.04,9.73,t);recovery=ease(9.90,10.70,t)
-    ex=mix(-3.10,-.47,approach);ey=.642
-    pace=25*math.sin(ex*10)*(1-ease(8.0,8.65,t));tilt=2;gaze=1;yaw=75
-    arms=None
+        base=Vector((tx+offsets[j]+upper*math.sin(lean),ty,basez+z-upper*(1-math.cos(lean))))
+        # Inertia gives successive upper courses a shorter response to the shove.
+        base.x+=shove*(1-.075*j)
+        twist=[-.05,.10,-.09,.07,-.08,.09,-.09,.07][j]
+        n.location=base;n.rotation_euler=(0,lean,twist)
+        if j==7 and t<2.80:
+            n.location=(mix(-.251,tx+offsets[j],carry),mix(.156,ty,carry),
+                        mix(1.3485,basez+z+.079,lift)-.079*lower)
+            n.rotation_euler=(0,0,twist)
+        elif t>9.62:
+            n.location,angles=falling_course(j,t,base)
+            n.rotation_euler=(angles[0],angles[1]+lean*(1-ease(9.7,10.1,t)),angles[2]+twist)
+    green=tower[-1]
+    # Open the hand away from the block before lowering it beside her.
+    withdraw=ease(2.80,3.09,t)
+    grip=green.location+Vector((-.114-.13*withdraw,.067+.135*withdraw,-.008+.018*withdraw))
+    reach(builder,1,grip,ease(.18,.74,t)*(1-ease(3.09,3.38,t)),elbow_pole=(.63,-.15,-1))
+    # The incoming block meets June's left, outside shoulder. Her right
+    # hand crosses to that same sleeve after the contact.
+    hit=ease(10.61,10.89,t);guard=ease(10.77,11.39,t)
+    place(victim,1.34+.075*hit,.085,-.032-.031*hit,-6+9*guard,
+          roll=-5*hit,pitch=-6*hit+10*guard,gaze=15*guard,turn=-17*guard,
+          legs=blend_angles(((0,0),(0,0)),((-12,19),(-8,14)),hit))
+    reach(victim,1,transform(victim['body'])@Vector((-.154,-.07,.382)),guard,elbow_pole=(.1,-1,-.5))
+    arrive=ease(4.45,8.49,t);contact=ease(9.04,9.55,t);recover=ease(9.67,10.70,t)
     if c==0:
-        ex=travel(t,[(4.10,-3.10),(4.8,-2.91),(8.75,-.36),(9.67,.23),(10.11,.53),(10.84,.970)])
-        # The satchel trails behind his hip on the tower side of the aisle.
-        # Eli keeps the screen in front; only the bag crosses the block face.
-        ey=-.336-.13*(1-ease(8.48,9.63,t))-.67*ease(9.72,10.87,t);yaw=84-35*ease(9.70,10.85,t)
-        gaze=29-9*recovery;tilt=8-4*recovery
-        arms=((-34,-59,-7),(-33,-61,-6))
-    elif c==1:
-        ey=-.42;yaw=75+62*ease(7.65,8.86,t);ex+=.21*approach+.17*contact-.15*recovery;tilt=-9*ease(8.80,9.14,t)+32*contact-16*recovery
-        gaze=-18*ease(8.24,8.96,t)+19*contact
-        arms=blend_angles(((-10,-18,5),(-8,-21,5)),((-72,-17,18),(-68,-14,10)),contact)
+        keys=[(4.35,-2.80),(7.94,-.73),(9.09,-.36),(9.49,-.235),(9.90,-.217),(10.85,-.46),(11.38,-.57)]
+        ex=travel(t,keys);ey=travel(t,[(4.35,-.45),(8.35,-.22),(9.48,-.045),(9.81,-.23),(11.38,-1.16)])
+        yaw=82-108*ease(9.01,10.26,t);gaze=31;pitch=6;drop=0
+        distance=(ex+2.8)+1.23*ease(9.47,11.38,t)
+        walk=ease(4.35,4.96,t)*(1-ease(10.84,11.4,t));arms=None
     else:
-        ey=-.42;yaw=75+62*ease(7.65,8.86,t);ex+=.19*approach+.17*contact-.10*recovery;tilt=3+17*contact-16*recovery
-        arms=blend_angles(((-7,-16,5),(-6,-14,5)),((-62,-19,3),(-63,-16,4)),ease(8.4,9.35,t)*(1-recovery))
-    walk=ease(4.12,4.85,t)*(1-ease(9.92 if c==0 else 8.11,10.89 if c==0 else 8.68,t))
-    pelvis,legs,ankles,swing=gait(ex+3.1,walk)
-    if c==1:
-        flinch=ease(8.80,9.08,t)*(1-ease(9.72,10.39,t))
-        legs=blend_angles(legs,((-26,52),(15,27)),flinch)
-        pelvis-=.089*flinch
-    place(trigger,ex,ey,pelvis-.025*contact,yaw,pitch=tilt,gaze=gaze,stride=swing,legs=legs,arms=arms)
+        flinch=ease(8.73,9.08,t)*(1-recover) if c==1 else 0
+        ex=mix(-2.80,-.56,arrive)+(.228 if c==1 else .14)*contact-.15*recover
+        ey=-.19+.033*contact;yaw=105+8*contact
+        pitch=(7*arrive-16*flinch+42*contact)*(1-recover)+3*recover
+        gaze=(-21*flinch if c==1 else 22*arrive)*(1-recover)
+        drop=.16*contact*(1-recover);distance=ex+2.8
+        walk=ease(4.42,5.13,t)*(1-ease(7.91,8.69,t))
+        arms=blend_angles(((-7,-20,7),(-9,-18,7)),((-57,-29,17),(-53,-25,16)),max(flinch,contact)*(1-recover))
+    pelvis,legs,ankles,swing=gait(distance,walk)
+    if drop:
+        lower=[foot_angles(v,.61-drop) for v in (-.082,.10)]
+        legs=blend_angles(legs,lower,contact*(1-recover));ankles=[-sum(leg) for leg in legs]
+    place(trigger,ex,ey,pelvis-drop,yaw,pitch=pitch,gaze=gaze,stride=swing,arms=arms,legs=legs)
     ankle_pose(trigger,ankles)
     held.scale=(1,)*3 if c==0 else (.00001,)*3
     if c==0:
-        reach(trigger,0,transform(held)@Vector((-.202,-.043,.012)),1)
-        # The near hand supports the case while the other thumb works the game.
-        press=.5+.5*math.sin(t*8.0)
-        reach(trigger,1,transform(held)@Vector((.187-.017*press,-.045,.021+.01*(1-press))),1)
-    if c==1:
-        reach(trigger,1,(tx+.02,ty-.103,1.06),ease(9.19,9.62,t)*(1-ease(9.84,10.36,t)))
-    if c==2:
-        for i,s in enumerate((-1,1)):
-            target=Vector((tx+.03-s*.075+fall*.34,ty-.104,1.12+.03*s))
-            reach(trigger,i,target,ease(8.40,9.43,t)*(1-recovery))
+        for i,side in enumerate((-1,1)):
+            reach(trigger,i,transform(held)@Vector((side*(.192-.010*i*math.sin(8*t)), -.043,.014)),1)
+    else:
+        for i,offset in enumerate((-.05,.115)):
+            target=(-.040+shove,offset,.647)
+            reach(trigger,i,target,ease(9.12 if c==1 else 8.62,9.47,t)*(1-recover))
     storm.scale=(1,)*3 if c==1 else (.00001,)*3
     light=ease(7.23,7.37,t)*(1-ease(7.69,7.96,t)) if c==1 else 0
     flash.scale=(max(.00001,light),)*3
 def shelf_story(t,c):
-    lift=ease(.42,2.65,t);depart=ease(3.16,4.80,t)
+    depart=ease(3.16,4.80,t)
     # The parcel sits beyond the right-hand edge before Tess enters the room.
     release=ease(9.57 if c==0 else 9.43,10.05,t);drop=ease(9.98,10.61,t);land=ease(10.61,11.34,t)
     rock_start=9.24 if c==0 else 9.42
@@ -271,25 +278,27 @@ def shelf_story(t,c):
     airborne=lim((t-10.04)/.57)
     px+=.17*airborne
     pz-=.39*airborne**2
+    raised=ease(.28,1.18,t);across=ease(1.30,2.08,t);lower=ease(2.17,2.64,t)
     if t<2.64:
-        px=mix(1.12,lip+dx,ease(.82,2.40,t))
-        pz=mix(1.46,2.045,ease(.33,1.63,t))-.083*ease(1.98,2.64,t)
+        # Even the widest part of the lid clears the end before translating left.
+        px=mix(1.368,lip+dx,across)
+        pz=1.57+.469*raised-.077*lower
     floorTime=lim((t-10.61)/.72)
-    parcel.location=(px-.26*land,mix(.33,.085,lift)-.28*airborne-.45*land,
+    parcel.location=(px-.26*land,.085-.28*airborne-.45*land,
                      mix(pz,.19,floorTime**2)+.052*math.exp(-9*max(0,t-11.33))*abs(math.sin(18*max(0,t-11.33))))
     shelf_motion=wobble*(1-airborne)
     parcel.location.x+=1.79*math.sin(shelf_motion)
     parcel.location.z-=lip*math.sin(shelf_motion)
     parcel.rotation_euler=(.19*drop*(1-land),mix(tilt+shelf_motion,math.pi,land),-.19*land)
-    stool.location=(1.32,.37,0)
-    stool.scale.z=1.68
+    stool.location=(1.74,.13,0)
+    stool.scale.z=1.86
     pelvis,legs,ankles,swing=gait(2.11*depart,math.sin(math.pi*depart)**.45)
-    place(builder,1.32+1.44*depart,.315+1.385*depart,.58*(1-ease(3.13,3.85,t))+pelvis,
-          -65-142*ease(2.95,3.80,t)-101*ease(4.31,5.29,t),gaze=-15+15*depart,pitch=-3+4*depart,
+    place(builder,1.718+1.23*depart,.190+1.51*depart,.651*(1-ease(3.13,3.85,t))+pelvis,
+          -77-4*across-107*ease(2.95,3.80,t)-113*ease(4.31,5.29,t),gaze=6-21*raised+15*depart,pitch=(5+23*across)*(1-depart),
           stride=swing,legs=legs)
     ankle_pose(builder,ankles)
     for i,side in enumerate((-1,1)):
-        grip=parcel.location+Vector((.15+.08*lift,-side*.172,-.171))
+        grip=parcel.location+Vector((.216+.072*across,-side*.164,-.173))
         reach(builder,i,grip,1-ease(2.68,3.12,t),elbow_pole=(side,-.3,-1))
     # Ben enters only after the box has been released.
     enter=ease(4.74,7.20,t);hit=10.60
@@ -303,7 +312,7 @@ def shelf_story(t,c):
     if c==0:
         # Walk past the leading corner in profile. The near sleeve clears
         # the upright immediately after brushing it; both hands hold the pages.
-        x=travel(t,[(4.62,-2.81),(5.4,-2.62),(8.3,-1.48),(9.28,-.96),(10.26,-.40),(12.46,.66)])
+        x=travel(t,[(4.62,-2.81),(5.4,-2.62),(8.3,-1.48),(9.28,-.96),(10.26,-.40),(10.63,-.23),(11.01,-.17)])
         y=-.252+.04*ease(8.31,9.25,t)-.25*ease(9.29,10.24,t)
         yaw=82-14*ease(9.28,10.13,t);pitch=4;gaze=31
     elif c==1:
@@ -321,7 +330,7 @@ def shelf_story(t,c):
         yaw=87;y=.13;x-=.27*arrive;x+=.15*hitwall-.12*after;pitch=13*hitwall-11*after;gaze=-4+8*hitwall
         arms=blend_angles(((-4,-17,5),(-4,-17,5)),((-70,-14,3),(-69,-12,3)),ease(8.24,9.41,t)*(1-after))
     walk=ease(4.62,5.31,t)*(1-ease(8.83 if c==1 else 7.62,9.20 if c==1 else 8.20,t))
-    if c==0:walk=ease(4.62,5.32,t)*(1-ease(11.93,12.46,t))
+    if c==0:walk=ease(4.62,5.32,t)*(1-ease(10.51,11.01,t))
     pelvis,walking_legs,ankles,swing=gait(x+(2.86 if c==1 else 2.7),walk)
     blend=ease(7.76,8.5,t) if c==0 else ease(8.79,9.12,t) if c==1 else ease(8.17,9.0,t)
     if legs is not None:walking_legs=blend_angles(walking_legs,legs,blend)
@@ -329,7 +338,13 @@ def shelf_story(t,c):
         ankles=[mix(a,-sum(l),blend) for a,l in zip(ankles,walking_legs)]
     tilt=0
     if c==0:tilt=2.5*ease(8.5,9.25,t)*(1-ease(9.28,9.77,t))
-    place(trigger,x,y,z+pelvis,yaw,pitch=pitch,gaze=gaze,roll=tilt,stride=swing,arms=arms,legs=walking_legs)
+    notice=ease(10.65,11.29,t)
+    # A common quiet look toward Ben after impact. The book lowers in her hands.
+    angle=math.degrees(math.atan2(1.58-x,-(-.10-y)))
+    turn=(angle-yaw+180)%360-180
+    held.location=(0,-.335-.015*notice,.285-.17*notice)
+    held.rotation_euler.x=rad(22-24*notice)
+    place(trigger,x,y,z+pelvis,yaw,pitch=mix(pitch,3,notice),gaze=mix(gaze,4,notice),turn=turn*notice,roll=tilt,stride=swing,arms=arms,legs=walking_legs)
     ankle_pose(trigger,ankles)
     held.scale=(1,)*3 if c==0 else (.00001,)*3
     if c==0:
@@ -361,7 +376,8 @@ for c,label in enumerate(('Careless','Accidental','Intentional')):
         (block_story if blocks else shelf_story)(t,c)
         expression(builder,t,9.8,.27)
         expression(trigger,t,(8.80 if c==1 else 9.64) if blocks else (8.87 if c==1 else 9.50),1.20)
-        expression(victim,t,10.67 if blocks else 10.60,2.17,True)
+        if not blocks and t>=10.60:expression(trigger,t,10.66,1.20)
+        expression(victim,t,10.64 if blocks else 10.60,2.17,True)
         for ob in tracked:
             for prop in ('location','rotation_euler','scale'):ob.keyframe_insert(data_path=prop,frame=start+frame)
 scene.frame_set(0);bpy.context.preferences.filepaths.save_version=0

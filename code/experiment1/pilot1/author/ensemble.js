@@ -40,10 +40,15 @@ const Ensemble = (() => {
       const master=frame(),aspect=master.right/master.top;
       let aim,height,weight,view;
       if(id==='shelf'){
-        weight=ease(t,4.9,7.55)*(1-ease(t,12,15.85));
-        aim=new T.Vector3(-.25,1.07,-.10);
-        height=Math.max(3.10,4.86/aspect);
-        view=condition==='careless'?new T.Vector3(-5.1,3.1,12):new T.Vector3(-1.05,1.75,12);
+        const opening=1-ease(t,3.30,4.78);
+        weight=Math.max(opening,ease(t,4.9,7.55)*(1-ease(t,13.2,15.85)));
+        if(opening>0){
+          aim=new T.Vector3(1.15,1.37,-.03);height=Math.max(2.97,2.48/aspect);
+          view=new T.Vector3(2.8,2.2,11);
+        }else{
+          aim=new T.Vector3(.06,1.05,.06);height=Math.max(3.10,4.42/aspect);
+          view=condition==='careless'?new T.Vector3(-3.5,2.45,12):new T.Vector3(-1.05,1.75,12);
+        }
       }else if(id==='wagon'){
         weight=ease(t,8.9,13.4)*(1-ease(t,20.3,23.95));
         const p=wagon.getWorldPosition(new T.Vector3());
@@ -58,24 +63,34 @@ const Ensemble = (() => {
         const follow=ease(t,17.58,19.65);
         if(id==='picnic'){
           weight=1;
-          aim=new T.Vector3(.40,1.24,-.42);
-          height=Math.max(3.21,3.89/aspect);view=new T.Vector3(7.45,3.6,8.0);
+          const widen=ease(t,9.18,12.65);
+          aim=new T.Vector3(.69-.92*widen,1.10+.07*widen,-.27);
+          height=T.MathUtils.lerp(Math.max(2.62,2.86/aspect),Math.max(3.10,4.26/aspect),widen);
+          view=new T.Vector3(1.45,1.88,10);
         }else if(id==='puddle'){
           const spill=1-ease(t,5.18,8.25);
           weight=Math.max(spill,ease(t,10.03,12.35)*(1-ease(t,20.35,23.8)));
           aim=spill>0?new T.Vector3(.20,1.04,-.72):new T.Vector3(-2.42+1.39*ease(t,13.65,16.24)+1.94*ease(t,16.10,19.28),.90,.04);
           height=spill>0?Math.max(2.94,3.33/aspect):Math.max(2.62,3.10/aspect);
           view=spill>0?new T.Vector3(-4.0,4.20,10):new T.Vector3(3.30,2.95,11);
+          if(spill>0){
+            const grip=1-ease(t,1.70,3.58);
+            aim.lerp(new T.Vector3(-.03,.98,-.14),grip);
+            height=T.MathUtils.lerp(height,Math.max(2.24,1.92/aspect),grip);
+            view.lerp(new T.Vector3(2.9,2.35,10),grip);
+          }
         }else{
           weight=ease(t,9.4,12.65)*(1-ease(t,20.85,23.8));
           aim=new T.Vector3(-1.15,1.30,-.12);
-          height=Math.max(3.42,3.46/aspect);view=new T.Vector3(3.7,3.15,10);
+          height=Math.max(3.42,3.46/aspect);view=new T.Vector3(-4.9,3.10,10);
         }
       }else{
         // Settle before Eli reaches the tower and keep the lens still until the blocks land.
-        weight=ease(t,3.80,6.35)*(1-ease(t,11.88,15.3));
-        view=new T.Vector3(-5.7,4.55,8.20);
-        aim=new T.Vector3(.06,1.16,.05);height=Math.max(2.67,2.97/aspect);
+        const opening=1-ease(t,3.53,4.72);
+        weight=Math.max(opening,ease(t,4.79,6.54)*(1-ease(t,12.07,15.35)));
+        view=opening>0?new T.Vector3(-3.4,2.45,10):new T.Vector3(-2.85,2.88,10);
+        aim=opening>0?new T.Vector3(-.17,1.39,-.23):new T.Vector3(.12,1.10,.05);
+        height=opening>0?Math.max(2.76,2.55/aspect):Math.max(2.66,3.13/aspect);
       }
       if(!weight)return draw();
       const direction=master.getWorldDirection(new T.Vector3());
