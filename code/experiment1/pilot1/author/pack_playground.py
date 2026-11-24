@@ -20,7 +20,7 @@ CASTS = {"practice": ("practice", ["Kit", "Jo", "Pip"]),
          "picnic": ("picnic", ["Ava","Finn","Zoe"]),
          "puddle": ("puddle", ["Omar","Ivy","Max"]),
          "steps": ("steps", ["Lina","Theo","Milo"])}
-OMIT = {"Maya's phone", "Eli’s iPad", "Sam's scraped knee", "Open blue book"}
+OMIT = {"Maya's phone", "Eli’s iPad", "Sam's scraped knee", "Open blue book", "Zoe’s picture book"}
 
 
 def pack(context, filename, names):

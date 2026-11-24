@@ -89,15 +89,7 @@ cast_specs=([
  ("Ravi","A87554","30292B","008D73","536076","9C6944"),("Tess","EDB99F","B47747","286AC1","814F5F","517D79"),("Ben","915E45","392B29","EEA329","405B73","8B634C")
 ])
 builder,trigger,victim=people=[make_person(*spec) for spec in cast_specs]
-def open_book(person):
-    book=pivot("Open blue book",(0,-.335,.285),person["body"]);book.rotation_euler.x=rad(22)
-    for s in (-1,1):
-        page=pivot("Page half",(0,0,0),book);page.rotation_euler.y=rad(-16*s)
-        box("Blue cover",(s*.11,0,0),(.22,.239,.022),"376D94",page,.008)
-        box("Paper",(s*.108,0,.020),(.208,.226,.030),"FFF2D2",page,.009)
-        for j in range(4):box("Print",(s*.11,.06-j*.033,.036),(.139,.005,.002),"77888A",page,.001)
-    return book
-from models import handheld_screen
+from models import handheld_screen,open_book
 held=handheld_screen("Eli’s iPad",trigger,tablet=True) if blocks else open_book(trigger)
 dynamic=[];count=8;basez=.64;size=.155
 if blocks:
@@ -222,11 +214,28 @@ def block_story(t,c):
     reach(builder,1,grip,ease(.18,.74,t)*(1-ease(3.09,3.38,t)),elbow_pole=(.63,-.15,-1))
     # The incoming block meets June's left, outside shoulder. Her right
     # hand crosses to that same sleeve after the contact.
-    hit=ease(10.61,10.89,t);guard=ease(10.77,11.39,t)
+    hit=ease(10.61,10.89,t);guard=ease(10.77,11.54,t)
     place(victim,1.34+.075*hit,.085,-.032-.031*hit,-6+9*guard,
           roll=-5*hit,pitch=-6*hit+10*guard,gaze=15*guard,turn=-17*guard,
           legs=blend_angles(((0,0),(0,0)),((-12,19),(-8,14)),hit))
-    reach(victim,1,transform(victim['body'])@Vector((-.154,-.07,.382)),guard,elbow_pole=(.1,-1,-.5))
+    # Round the right shoulder forward as the elbow comes out in front.
+    shoulder=victim['arms'][1][0]
+    shoulder.location=(.241-.060*guard,-.045-.131*guard,.405+.008*guard)
+    shoulder.rotation_euler.y=rad(-22)
+    shoulder.rotation_euler.x=rad(-12*(1-guard))
+    injured_shoulder=victim['arms'][0][0]
+    injured_shoulder.location=(-.212+.009*guard,-.1075*guard,.405+.014*guard)
+    injured_shoulder.rotation_euler.x-=rad(10*guard)
+    if t>10.77:
+        lift=ease(10.77,11.12,t)
+        cross=ease(11.02,11.54,t)
+        # Keep the arm in front of the jacket until the fingers reach the far sleeve.
+        body=transform(victim['body'])
+        rest=body.inverted()@hand_point(victim,1)
+        palm=rest.lerp(Vector((.228,-.259,.228)),lift)
+        palm=palm.lerp(Vector((-.170,-.233,.396)),cross)
+        palm.y-=.075*math.sin(math.pi*cross)
+        reach(victim,1,body@palm,lift,elbow_pole=(.55,-1.40,-.83))
     arrive=ease(4.45,8.49,t);contact=ease(9.04,9.55,t);recover=ease(9.67,10.70,t)
     if c==0:
         keys=[(4.35,-2.80),(7.94,-.73),(9.09,-.36),(9.49,-.235),(9.90,-.217),(10.85,-.46),(11.38,-.57)]
@@ -284,7 +293,7 @@ def shelf_story(t,c):
         px=mix(1.368,lip+dx,across)
         pz=1.57+.469*raised-.077*lower
     floorTime=lim((t-10.61)/.72)
-    parcel.location=(px-.26*land,.085-.28*airborne-.45*land,
+    parcel.location=(px-.35*land,.085-.50*airborne-.030*land,
                      mix(pz,.19,floorTime**2)+.052*math.exp(-9*max(0,t-11.33))*abs(math.sin(18*max(0,t-11.33))))
     shelf_motion=wobble*(1-airborne)
     parcel.location.x+=1.79*math.sin(shelf_motion)
@@ -314,10 +323,13 @@ def shelf_story(t,c):
         reach(builder,i,grip,1-ease(2.68,3.12,t),elbow_pole=(side,-.3,-1))
     # Ben enters only after the box has been released.
     enter=ease(4.74,7.20,t);hit=10.60
-    victim_pose(t,mix(3.38,1.47,enter),-.10,hit)
+    # His whole approach follows the open aisle in front of Ravi’s step.
+    # The box falls toward the front corner and meets him in that same spot.
+    ben_y=mix(-.85,-.76,enter)
+    victim_pose(t,mix(3.38,1.65,enter),ben_y,hit)
     if t<hit:
         pelvis,legs,ankles,swing=gait(2.01*enter,math.sin(math.pi*enter)**.45)
-        place(victim,mix(3.38,1.47,enter),-.72+.62*enter,pelvis,-78+37*enter,gaze=-15,turn=-4,stride=swing,legs=legs)
+        place(victim,mix(3.38,1.65,enter),ben_y,pelvis,-78+37*enter,gaze=-15,turn=-4,stride=swing,legs=legs)
         ankle_pose(victim,ankles)
     arrive=ease(4.62,8.16,t);hitwall=ease(8.78,9.52,t);after=ease(9.65,10.58,t)
     x=mix(-2.7,-1.26,arrive);y=-.082;z=0;pitch=2;gaze=-5;legs=None;arms=None
@@ -352,7 +364,7 @@ def shelf_story(t,c):
     if c==0:tilt=2.5*ease(8.5,9.25,t)*(1-ease(9.28,9.77,t))
     notice=ease(10.65,11.29,t)
     # A common quiet look toward Ben after impact. The book lowers in her hands.
-    angle=math.degrees(math.atan2(1.58-x,-(-.10-y)))
+    angle=math.degrees(math.atan2(1.79-x,-(ben_y-y)))
     turn=(angle-yaw+180)%360-180
     held.location=(0,-.335-.015*notice,.285-.17*notice)
     held.rotation_euler.x=rad(22-24*notice)

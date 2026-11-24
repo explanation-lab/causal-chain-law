@@ -50,6 +50,20 @@ def ell(name,loc,size,color,parent=None,facets=False):
     ob.scale=size
     return ob
 
+def open_book(person,name="Open blue book",cover="376D94",picture=False):
+    book=pivot(name,(0,-.335,.285),person["body"]);book.rotation_euler.x=rad(22)
+    for s in (-1,1):
+        page=pivot("Page half",(0,0,0),book);page.rotation_euler.y=rad(-16*s)
+        box("Book cover",(s*.11,0,0),(.22,.239,.022),cover,page,.008)
+        box("Paper",(s*.108,0,.020),(.208,.226,.030),"FFF2D2",page,.009)
+        if picture and s==-1:
+            ell("Sun on the page",(-.151,.055,.037),(.022,.022,.002),"F0AF39",page)
+            box("Tree trunk on the page",(-.090,-.021,.037),(.014,.067,.003),"9F6147",page,.001)
+            ell("Tree on the page",(-.090,.017,.039),(.044,.045,.002),"489D80",page)
+        else:
+            for j in range(4):box("Print",(s*.11,.06-j*.033,.036),(.139,.005,.002),"77888A",page,.001)
+    return book
+
 def handheld_screen(name,person,tablet=False):
     # Local X and Y are the glass face. The top edge tilts up toward the eyes.
     w,h=(.405,.267) if tablet else (.145,.251)
