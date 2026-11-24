@@ -65,8 +65,8 @@ const Ensemble = (() => {
           weight=1;
           const widen=ease(t,9.18,12.65);
           aim=new T.Vector3(.69-.92*widen,1.10+.07*widen,-.27);
-          height=T.MathUtils.lerp(Math.max(2.62,2.86/aspect),Math.max(3.10,4.26/aspect),widen);
-          view=new T.Vector3(1.45,1.88,10);
+          height=T.MathUtils.lerp(Math.max(2.62,2.86/aspect),Math.max(2.95,3.80/aspect),widen);
+          view=new T.Vector3(1.45+11.05*widen,1.88+3.12*widen,10);
         }else if(id==='puddle'){
           const spill=1-ease(t,5.18,8.25);
           weight=Math.max(spill,ease(t,10.03,12.35)*(1-ease(t,20.35,23.8)));
@@ -77,7 +77,7 @@ const Ensemble = (() => {
             const grip=1-ease(t,1.70,3.58);
             aim.lerp(new T.Vector3(-.03,.98,-.14),grip);
             height=T.MathUtils.lerp(height,Math.max(2.24,1.92/aspect),grip);
-            view.lerp(new T.Vector3(2.9,2.35,10),grip);
+            view.lerp(new T.Vector3(-3.4,2.1,10),grip);
           }
         }else{
           weight=ease(t,9.4,12.65)*(1-ease(t,20.85,23.8));
@@ -155,7 +155,7 @@ const Ensemble = (() => {
       const joint=key=>actor.getObjectByName(T.PropertyBinding.sanitizeNodeName(name+' '+key));
       const eye=camera.getWorldDirection(new T.Vector3()).negate();
       const turn=ease(t,0,.53)*(1-ease(t,2.85,3.46));
-      const reading=['Maya','Eli','Tess'].includes(name)&&condition==='careless';
+      const reading=name==='Zoe'||(['Maya','Eli','Tess'].includes(name)&&condition==='careless');
       const holding=reading||['Ravi','Leo','Ava','Omar','Lina','Milo'].includes(name);
       const face=keep(joint('head'));
       const front=new T.Vector3(0,0,1).applyQuaternion(actor.getWorldQuaternion(new T.Quaternion()));

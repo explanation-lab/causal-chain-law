@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -22,7 +22,7 @@ casts = {
 }
 title = {"picnic":"Picnic Green","puddle":"School Hallway","steps":"Garden Steps"}[place]
 bpy.ops.wm.read_factory_settings(use_empty=True)
-from models import (box, ell, tube, pivot, objmesh, finish, mat, form, make_person, pose, reach,
+from models import (box, ell, tube, pivot, objmesh, finish, mat, form, make_person, open_book, pose, reach,
                     travel, gait, foot_angles, expression, transform, ease, mix, lim, rad, blend_angles)
 
 scene=bpy.context.scene
@@ -168,6 +168,8 @@ if place=='picnic':
         pt=lambda u:(.213*math.cos(u),0,.139+.190*math.sin(u))
         tube("Bent willow handle",pt(a),pt(b),.017,"865027",basket)
     for side in (-1,1):ell("Brass handle stud",(side*.218,-.006,.137),(.025,.020,.024),"F0BF62",basket)
+    picture_book=open_book(hurt,"Zoe’s picture book","6461A1",picture=True)
+    tracked.append(picture_book)
     kite=moving("Yellow diamond kite")
     k=finish(objmesh("Kite",[(0,0,.40),(-.28,0,.06),(0,0,-.38),(.28,0,.06)],[(0,1,2),(0,2,3)]),"Kite",(0,0,0),"F4BF38",kite,False)
     k.data.materials.append(mat("EC6655"));k.data.polygons[1].material_index=1
@@ -212,35 +214,26 @@ elif place=='puddle':
     water.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value=.18
     for j,(x,y) in enumerate([(-.24,.13),(.31,-.16)]):
         ell("Window reflected in water",(x,y,.013),(.154,.023,.005),"B6E5DF",wet)
-    # Omar's wrist carries a palm and five jointed digits. Their pads follow
-    # the outside of the bottle barrel, and open before it falls on its own.
+    # Use Omar's ordinary hand. A wrist pivot turns the whole hand palm-up,
+    # with the four fingers resting together beneath the base of the bottle.
     forearm=maker['arms'][1][1]
+    wrist=pivot("Omar bottle wrist",(0,-.004,-.148),forearm)
+    tracked.append(wrist)
     for part in list(forearm.children):
         if part.name.split('.')[0] in ('Palm','Fingertip','Thumb'):
-            bpy.data.objects.remove(part,do_unlink=True)
-    wrist=pivot("Omar bottle wrist",(0,-.004,-.158),forearm);tracked.append(wrist)
-    skin=casts['puddle'][0][1]
-    ell("Holding palm",(0,-.022,-.039),(.062,.035,.067),skin,wrist)
-    centre=Vector((0,-.135,-.040));digits=[]
-    for i in range(5):
-        thumb=i==4;side=-1 if thumb else 1
-        z=[.034,.008,-.018,-.044,.019][i]
-        thickness=.014 if thumb else .012
-        angles=(27,49,70,88,103) if thumb else (30,54,77,99,122-4*i)
-        def pad(degrees):
-            a=rad(degrees)
-            return centre+Vector((side*.096*math.sin(a),.096*math.cos(a),z))
-        points=[pad(a) for a in angles]
-        knuckle=pivot("Omar finger base "+str(i),points[0],wrist)
-        joint=pivot("Omar finger bend "+str(i),points[2]-points[0],knuckle)
-        for parent,base,coords in [(knuckle,points[0],points[:3]),(joint,points[2],points[2:])]:
-            for a,b in zip(coords,coords[1:]):
-                tube("Gripping finger",a-base,b-base,thickness,skin,parent)
-                ell("Finger pad",a-base,(thickness,thickness,thickness),skin,parent)
-            ell("Finger pad",coords[-1]-base,(thickness,thickness,thickness),skin,parent)
-        tracked.extend((knuckle,joint));digits.append((knuckle,joint,side))
+            part.parent=wrist
+            part.location-=wrist.location
+            part.scale.y*=.74
+            part.scale.z*=1.18
+            part.location.z*=1.18
+            part.location.y=.74*part.location.y-.011
+            if part.name.startswith('Thumb'):
+                part.location.y=-.015
+    forward=Vector((.985,-.174,0)).normalized()
+    across=Vector((-forward.y,forward.x,0))
+    palm_up=Matrix((across,Vector((0,0,-1)),-forward)).transposed().to_quaternion()
     cup=moving("Uncapped blue bottle")
-    from models import form
+    cup.scale=(.83,.83,1)
     form("Water bottle",(0,0,0),[(-.15,.063,.064,0),(-.12,.077,.076,0),(.07,.077,.076,0),(.11,.049,.05,0),(.151,.037,.038,0)],"397BAB",cup)
     form("Open rim",(0,0,.145),[(0,.040,.040,0),(.017,.040,.040,0)],"ACDDE2",cup)
     cup.rotation_mode='ZYX'
@@ -318,11 +311,12 @@ def picnic_story(t,c):
         leave=ease(4.33,7.40,t)
         walk(maker,.933+1.83*leave,.719+1.47*leave,0,5+123*ease(4.33,5.04,t)-105*ease(6.98,7.65,t),
              2.35*leave,math.sin(math.pi*leave)**.55)
-        tip=.91*ease(17.84,18.73,t);fall=lim((t-18.73)/.745);ground=ease(19.49,20.38,t)
+        tip=.91*ease(17.84,18.73,t);fall=lim((t-18.73)/.745);ground=ease(19.49,20.06,t)
+        glance=1-(1-lim((t-19.44)/.71))**2
         # Rotate about the end grain while supported; drift down to Zoe's
         # outside knee only after the base loses its purchase.
-        basket.location=(.52+shove-.027*math.cos(tip)+.130*math.sin(tip)+.31*fall-.19*ground,
-                         .322+table.location.y-.040*fall-.28*ground,
+        basket.location=(.52+shove-.027*math.cos(tip)+.130*math.sin(tip)+.31*fall-.065*glance,
+                         .322+table.location.y-.235*fall+.46*glance,
                          .764+.130*math.cos(tip)+.027*math.sin(tip)-.474*fall*fall-.122*ground)
         basket.rotation_euler=(.085*fall,tip+.34*fall+.32*ground,-.07*ground)
     if c==0:
@@ -358,7 +352,23 @@ def picnic_story(t,c):
             grip=Vector((-1.552+shove,.35+offset+table.location.y,.766))
             reach(actor,i,grip,ease(16.96 if c==1 else 16.66,17.55,t)*(1-recover))
     hit=ease(19.44,19.79,t);rest=ease(19.79,20.82,t)
-    sitting(hurt,1.31,.32,0,-73,-3-10*hit+31*rest,4+13*rest,-9+8*hit,rest)
+    # Zoe faces out across the green. The basket approaches her far knee
+    # from the table side while the open pages stay in front of her.
+    sitting(hurt,.81,-.40,0,66,6-13*hit+16*rest,32-21*hit+11*rest,turn=-5+13*hit)
+    for i,spread in enumerate((-30,54)):
+        hip,shin=hurt['legs'][i]
+        # Turn each bent leg out from the hip. The near edge of the basket
+        # can reach the outside knee while the book stays in her lap.
+        hip.rotation_euler.z=rad(spread)
+        shin.rotation_euler.z=rad(-.52*spread)
+    picture_book.location=(-.06-.035*rest,-.290-.025*hit,.295-.065*rest)
+    picture_book.rotation_euler=(rad(-7+6*rest),rad(-7*rest),rad(-8*rest))
+    for i,side in enumerate((-1,1)):
+        page=transform(picture_book)@Vector((side*.179,.025,.043))
+        if i==1:
+            knee=transform(hurt['legs'][1][1])@Vector((.015,-.056,.013))
+            page=page.lerp(knee,rest)
+        reach(hurt,i,page,1,elbow_pole=(side*.85,-.5,-1))
     kite.location=(1.22+.10*math.sin(.7*t),1.69,2.47+.08*math.sin(.64*t))
     kite.rotation_euler.y=.12*math.sin(.78*t)
 def hallway_story(t,c):
@@ -367,26 +377,29 @@ def hallway_story(t,c):
     notice=ease(1.08,1.83,t)*(1-depart)
     walk(maker,x,y,0,11+120*ease(4.6,5.58,t)-159*ease(7.1,8.13,t),2.85*depart,
          math.sin(math.pi*depart)**.5,pitch=11*notice,gaze=33*notice)
-    # His fingers lose the bottle. It hits the tiles and rolls onto its
-    # side before the water spreads. His later departure is a separate beat.
-    tip=rad(-4+14*ease(.46,1.00,t));grip_q=Quaternion((0,1,0),tip)
-    bottle_home=Vector((.100+.015*ease(.46,1.0,t),.070,.968+.014*math.sin(math.pi*ease(.38,1.00,t))))
-    open_hand=ease(.64,1.00,t)*(1-.60*ease(1.54,2.30,t))
-    for base,bend,side in digits:
-        base.rotation_euler.z=side*rad(44*open_hand)
-        bend.rotation_euler.z=side*rad(24*open_hand)
-    relax=ease(1.45,2.30,t)
-    palm_anchor=bottle_home-(grip_q@centre)
-    palm_anchor+=Vector((-.035,.055,.055))*ease(1.01,1.57,t)
-    reach(maker,1,palm_anchor,1-relax,elbow_pole=(.85,.36,-1),end_point=wrist.location)
-    relative=transform(forearm).to_quaternion().inverted()@grip_q
-    wrist.rotation_euler=relative.slerp(Quaternion(),relax).to_euler()
-    # The fingers have let go by the first falling frame. The bottle
-    # continues down and out toward the tile as his hand draws back.
-    drop=lim((t-1.00)/.47)
-    cup.location=bottle_home.lerp(Vector((.238,-.020,.079)),drop*drop)
-    roll=1-(1-lim((t-1.67)/2.18))**2;cup.location.y+=1.95*roll
-    cup.rotation_euler=(-1.95*roll/.077,mix(tip,1.64,ease(1.0,1.49,t))-.069*ease(1.50,1.68,t),0)
+    # The base sits on the open palm. As the wrist dips, the bottle
+    # slides toward the fingertips, then continues forward in free fall.
+    tilt=rad(17)*ease(.73,1.18,t)
+    tilted=Quaternion((0,1,0),tilt)
+    slip=lim((t-.78)/.40)**2
+    hand_home=Vector((.060,.192,.932))
+    hand_home+=Vector((-.016,.012,-.010))*ease(.73,1.18,t)
+    recoil=Vector((-.038,.044,.033))*ease(1.18,1.58,t)
+    relax=ease(1.53,2.32,t)
+    reach(maker,1,hand_home+recoil,1-relax,elbow_pole=(-.30,.45,-1),end_point=wrist.location)
+    local=transform(forearm).to_quaternion().inverted()@tilted@palm_up
+    wrist.rotation_euler=local.slerp(Quaternion(),relax).to_euler()
+    # The flat fingers are slightly thinner than the middle of the palm.
+    palm_surface=.0457-.009*slip+.004*math.sin(math.pi*slip)
+    base=forward*(.038+.132*slip)+Vector((0,0,palm_surface))
+    supported=hand_home+tilted@(base+Vector((0,0,.150)))
+    drop=lim((t-1.18)/.42)
+    cup.location=supported+forward*(.22*drop)
+    cup.location.z=mix(supported.z,.065,drop*drop)
+    roll=1-(1-lim((t-1.70)/2.15))**2
+    roll_distance=1.93-cup.location.y
+    cup.location.y+=roll_distance*roll
+    cup.rotation_euler=(-roll_distance*roll/.064,mix(tilt,math.pi/2,ease(1.18,1.60,t)),0)
     nozzle=transform(cup)@Vector((0,0,.155));stream.location=(nozzle.x,nozzle.y,.014)
     f=ease(1.20,1.34,t)*(1-ease(1.60,1.79,t))
     stream.scale=(max(.001,f),max(.001,f),max(.001,(nozzle.z-.014)/.8*f))
