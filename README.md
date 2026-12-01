@@ -1,5 +1,9 @@
 # Causal chain law
 
+[Open Pilot 2](code/experiment1/pilot2/index.html) · [Pilot 2 recording script](code/experiment1/pilot2/script.html)
+
+Pilot 2 adds an external trigger to each accidental story, a playground lesson covering zero through four changes per rider, and a named picture and replay sign at each decision. An extra green dot turns hollow when the recipient lands. Use **Show reviewer** to explore the six visits and their variants. The materials below describe Pilot 1.
+
 [Open the participant study](code/experiment1/pilot1/index.html) · [Open the study reviewer](code/experiment1/pilot1/review.html) · [Read the recording script](code/experiment1/pilot1/script.html)
 
 Experiment 1, Pilot 1 opens in Recess Square in the town of Maplewood. Participants visit Orchard Hill, the school classroom, Maplewood Library, Picnic Green, the school hallway and the Garden Steps. At each stop they meet three children, watch the full cast in one uninterrupted captioned story and return to the playground to decide whose turn it will be on two side-by-side slides.
