@@ -402,7 +402,7 @@ def plant_ankles(p,angles):
 
 dog=effects.dog_model()
 def act(t,condition):
-    effects.run_dog(dog,t,condition=="Accidental")
+    effects.run_dog(dog,t,condition=="Accidental",ground)
     # A single stage: the crest is at left, the waiting child is downhill at right.
     release= ease(4.1,4.62,t)
     pull=travel(t,[(0,.48),(.75,.08),(3.48,-2.43),(4.23,-2.89)])
@@ -462,12 +462,17 @@ def act(t,condition):
     accident=condition=="Accidental"; using_phone=condition=="Careless"
     if condition=="Intentional":
         mx=travel(t,[(8.90,-6.85),(9.7,-6.68),(13.35,-4.53),(14.0,-4.18),(14.48,-4.12),(15.39,-4.12),(15.98,-3.88),(16.68,-3.76)])
+    elif accident:
+        mx=travel(t,[(8.90,-6.85),(12.80,-5.83),(13.63,-5.64),(14.28,-5.28),
+                     (15.77,-3.63),(16.44,-2.64),(17.46,-1.41),(18.52,-.81),(19.36,-.72)])
     else:
         mx=travel(t,[(8.90,-6.85),(9.7,-6.68),(13.47,-5.36),(15.12,-4.57),
                      (15.43,-4.35),(15.82,-3.94),(16.09,-3.71),(16.48,-3.61),(17.28,-3.51)])
-    if accident:mx=travel(t,[(8.90,-6.85),(12.80,-5.64),(13.64,-5.46),(14.12,-5.42),(14.80,-4.94),(15.76,-3.95),(16.26,-3.67),(17.28,-3.51)])
     progress=lim((mx+6.85)/2.65)
     my=mix(-2.42,-.44,progress)
+    if accident:
+        my=travel(t,[(8.90,-2.42),(13.63,-1.53),(15.43,-.84),(15.77,-.61),(15.96,-.78),
+                     (16.30,-1.07),(17.46,-2.13),(19.36,-2.28)])
     if condition=="Intentional":my=mix(my,-.07,ease(13.0,14.5,t))
     yaw=mix(121,88,ease(12.8,15.15,t))
     distance=math.hypot(mx+6.85,my+2.42)
@@ -476,32 +481,32 @@ def act(t,condition):
     pitch=4*weight;gaze=33 if using_phone else -2;turn=0;roll=0
     arms=((.64*swing,-18,7),(-.64*swing,-15,5))
     if using_phone:arms=((-31,-65,-9),(-32,-60,-8))
-    if condition!="Intentional":
-        catch=15.25 if accident else 15.51
+    if using_phone:
+        catch=15.51
         u=t-catch
         # Reaction order is toe, pelvis, shoulders, then hands.
-        pitch+=curve(u,[(0,0),(.13,7),(.34,24),(.54,40),(.71,36),(1.0,21),(1.52,7),(1.94,1)])*(1 if accident else .75)
+        pitch+=curve(u,[(0,0),(.13,7),(.34,24),(.54,40),(.71,36),(1.0,21),(1.52,7),(1.94,1)])*.75
         pelvis+=curve(u,[(0,0),(.14,-.024),(.39,-.086),(.64,-.158),(.85,-.119),(1.28,-.050),(1.86,0)])
         roll=curve(u,[(0,0),(.36,-5),(.69,-3),(.91,4),(1.55,0)])
         gaze+=curve(u,[(0,0),(.29,-10),(.53,-25),(.83,-12),(1.73,0)])
         # Trip choreography in world space. The caught foot lags behind the
         # pelvis. The other foot steps past it and accepts weight under the rim.
-        fx=-4.61 if accident else -4.13
+        fx=-4.13
         toe_step=ease(.35,1.04,u)
         second=ease(.01,.58,u)
         first_x=mix(fx,-3.71,toe_step)+.15*ease(1.26,1.86,u)
         second_x=mix(fx-.18,-3.78,second)+.34*ease(.99,1.59,u)
-        pins=[(first_x,(.22 if accident else .075)*math.sin(pi*toe_step)),(second_x,.148*math.sin(pi*second)+.082*math.sin(pi*ease(.99,1.59,u)))]
+        pins=[(first_x,.075*math.sin(pi*toe_step)),(second_x,.148*math.sin(pi*second)+.082*math.sin(pi*ease(.99,1.59,u)))]
         blend=ease(-.075,.10,u)*(1-ease(1.65,2.12,u))
         for i,(pin,lift) in enumerate(pins):
             # Heel has its own contact plane as the hill starts to descend.
             h,k=foot_angles(pin-mx,.715+pelvis-.074-(height(pin)-height(mx))-lift)
             legs[i]=(mix(legs[i][0],h,blend),mix(legs[i][1],k,blend))
             ankles[i]=mix(ankles[i],-h-k+9*math.sin(pi*second)*(i==1),blend)
-        catch_arms=((17,-31,66),(-64,-26,18)) if accident else ((-52,-34,4),(-58,-31,14))
+        catch_arms=((-52,-34,4),(-58,-31,14))
         arms=blend_angles(arms,catch_arms,ease(.095,.44,u))
         arms=blend_angles(arms,((-8,-18,8),(-13,-20,6)),ease(.85,2.18,u))
-    else:
+    elif condition=="Intentional":
         ready=ease(14.28,15.36,t);push=ease(15.45,16.01,t);letgo=ease(16.08,16.74,t)
         pelvis+=-.12*ready+.07*push+.05*letgo
         pitch+=12*ready+13*push-20*letgo;gaze+=10*ready-13*push
@@ -510,13 +515,18 @@ def act(t,condition):
         arms=blend_angles(arms,((-81,-8,5),(-79,-8,5)),push)
         arms=blend_angles(arms,((-8,-18,5),(-8,-18,5)),letgo)
     if accident:
-        fright=ease(13.12,13.67,t)*(1-ease(14.42,15.10,t))
-        run=ease(13.78,14.36,t)*(1-ease(15.73,16.33,t))
-        pace=ease(8.93,9.67,t)*(1-ease(15.84,16.74,t))
-        pelvis,legs,ankles,swing=gait(distance*1.42,pace,phase_offset=.16)
-        turn=-81*fright; pitch=3+13*run+11*ease(15.54,15.78,t)*(1-ease(15.92,16.45,t))
-        gaze=12*fright;roll=3*fright
-        arms=blend_angles(((swing*.94,-25-26*run,7),(-swing*.94,-25-26*run,7)),((-64,-32,25),(-59,-37,18)),fright)
+        fright=ease(12.66,13.44,t)*(1-ease(15.42,16.05,t))
+        run=ease(13.53,14.32,t)*(1-ease(17.48,19.29,t))
+        pace=ease(8.93,9.67,t)*(1-ease(18.07,19.35,t))
+        pelvis,legs,ankles,swing=gait(distance,pace,phase_offset=.82)
+        yaw=108-25*ease(15.32,15.78,t)-37*ease(15.78,16.35,t)+28*ease(17.65,19.28,t)
+        turn=-84*fright;pitch=3+12*run;gaze=6*fright
+        graze=ease(15.56,15.77,t)*(1-ease(15.92,16.26,t))
+        roll=-5*graze
+        # Her far hip grazes the near corner mid-stride. Both elbows stay
+        # bent and pump past it; no hand follows or touches the wagon.
+        arms=((swing*.84,-27-61*run,8),(-swing*.84,-25-63*run,9))
+        arms=blend_angles(arms,((22,-106,6),(-11,-95,8)),graze)
     pose(maya,translate(mx,my,pelvis),yaw,pitch,gaze,turn,0,arms,legs,roll)
     plant_ankles(maya,ankles)
     if condition!="Intentional" and 15.06<t<17.65:
@@ -542,8 +552,11 @@ def act(t,condition):
         for i,side in enumerate((-1,1)):
             reach(maya,i,transform(phone)@Vector((side*.071,.089-.014*i,-.006)),1)
     elif accident:
-        reach(maya,1,transform(wagon)@Vector((-.85,-.28,.86)),ease(15.52,15.77,t)*(1-ease(15.88,16.24,t)))
-    else:
+        # Tuck her inside hand to her collar as she glances back. Neither
+        # palm extends toward the wagon during the glancing contact.
+        tucked=ease(14.86,15.43,t)*(1-ease(16.03,16.38,t))
+        reach(maya,1,transform(maya['body'])@Vector((.12,-.17,.56)),tucked,elbow_pole=(-.15,.9,-.8))
+    elif condition=="Intentional":
         for i,side in enumerate((-1,1)):reach(maya,i,transform(wagon)@Vector((-.86,side*.17,.84)),ready*(1-letgo))
     rock.location=(0,0,-20)
     rock.scale=(.226,.163,.146)

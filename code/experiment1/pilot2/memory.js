@@ -8,6 +8,12 @@ const PlaygroundMemory=(()=>{
     puddle:[[3.86,5.23],[12.12,14.57],[15.68,20.11]],
     steps:[[3.40,4.94],[12.57,14.38],[15.44,20.62]]
   };
+  const accidentSpans={
+    wagon:[[4.12,5.60],[12.65,16.60],[17.55,19.25]],
+    blocks:[[2.48,3.62],[7.00,10.99]],
+    puddle:[[3.86,5.23],[12.58,15.18],[16.17,19.98]],
+    steps:[[3.40,4.94],[12.30,14.55],[15.28,20.34]]
+  };
   const media=path=>window.MapleBundle?window.MapleBundle.url(path):path;
   function mount(host,step,onOpen,onClose){
     const {context,condition}=step;
@@ -45,7 +51,8 @@ const PlaygroundMemory=(()=>{
       if(open||disposed)return;open=true;onOpen();index=0;
       const aspect=innerWidth/innerHeight,layout=aspect<.97?'portrait':aspect<1.55?'tablet':'wide';
       const src=(condition==='accidental'?'':'../pilot1/')+'media/visits/'+layout+'/'+OrchardStory.storyFile(context,condition)+'.mp4';
-      spansForFilm=spans[context].map(pair=>pair.map(t=>OrchardStory.filmTime(context,condition,t)));
+      const cuts=condition==='accidental'&&accidentSpans[context]||spans[context];
+      spansForFilm=cuts.map(pair=>pair.map(t=>OrchardStory.filmTime(context,condition,t)));
       video.onloadedmetadata=()=>{
         if(!open||disposed)return;
         video.currentTime=spansForFilm[0][0];

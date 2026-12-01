@@ -9,9 +9,11 @@ const RoomStage=(()=>{
   const fill=new T.DirectionalLight(0xb5ddff,.43);fill.position.set(3.8,3,2);scene.add(lamp,lamp.target,fill);
   const edge=new T.DirectionalLight(0xffdc91,1.1);edge.position.set(-2,4,-3.8);scene.add(edge);
   const glb=await new SchoolGLTFLoader().loadAsync(room+'.glb');scene.add(glb.scene);
+  const exterior=new Set();
   glb.scene.traverse(o=>{
     if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;
     const m=o.material;
+    if(room==='blocks'&&['69C8F0','8499A5'].includes(m.name))exterior.add(m);
     if(m.name==='78B856'||m.name==='D9BD92'){
       m.onBeforeCompile=sh=>{
         sh.vertexShader='varying vec3 vGround;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvGround=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -35,8 +37,10 @@ const RoomStage=(()=>{
   const mixer=new T.AnimationMixer(glb.scene),actions=glb.animations.map(c=>{const a=mixer.clipAction(c);a.clampWhenFinished=true;a.setLoop(T.LoopOnce,1);a.play();return a;});
   function at(c,t){
     if(room==='blocks'){
-      const flash=c==='accidental'?T.MathUtils.smoothstep(t,7.22,7.37)*(1-T.MathUtils.smoothstep(t,7.69,7.96)):0;
-      fill.intensity=.43+1.35*flash;
+      // One broad flash in the sky and clouds behind the window lattice.
+      const flash=c==='accidental'?T.MathUtils.smoothstep(t,7.22,7.36)*(1-T.MathUtils.smoothstep(t,7.49,7.86)):0;
+      for(const material of exterior)material.emissive.setRGB(1,.97,.88).multiplyScalar(3.8*flash);
+      edge.intensity=1.1+1.8*flash;
     }
     for(const a of actions)a.paused=false;mixer.setTime(conditions.indexOf(c)*OrchardStory.takeLengths[room]+Math.min(OrchardStory.takeLengths[room]-1/24,Math.max(0,t)));glb.scene.updateMatrixWorld(true);}
   const ensemble=Ensemble.create(room,renderer,scene);

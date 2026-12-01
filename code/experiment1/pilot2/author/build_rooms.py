@@ -113,12 +113,9 @@ if blocks:
         for side in (-1,1):box("Inset grain",(0,side*.103,0),(.075,.002,.032),["DB7D6A","EEC677","7BA8B7","98BA85"][j%4],node,.003)
     dynamic+=tower
     for k in range(3):box("Spare block",(.30+.20*k,.55,.705),(.153,.138,.128),["75A6B7","DCA165","AC7C98"][k],table,.012)
-    storm=pivot("Distant storm", (wx,3.00,2.37))
-    for j in range(4):ell("Storm cloud",(-.57+.34*j,0,.11*math.sin(j)),(.43,.027,.159),"8499A5",storm)
-    flash=pivot("Lightning in window",(wx+.55,2.96,2.18))
-    pts=[(-.03,0,.28),(-.20,0,-.03),(-.055,0,.014),(-.18,0,-.31)]
-    for a,b in zip(pts,pts[1:]):tube("Distant lightning",a,b,.035,"FFF0AC",flash)
-    dynamic+=[storm,flash,held,table]
+    storm=pivot("Distant storm", (wx,3.017,2.49))
+    for j in range(4):ell("Storm cloud",(-.57+.34*j,0,.08*math.sin(j)),(.43,.012,.14),"8499A5",storm)
+    dynamic+=[storm,held,table]
 else:
     unit=pivot("Freestanding shelf",(0,.25,0));shelves("Oak shelf",0,0,1.84,1.75,unit)
     ben_x,ben_y=1.49,-.64
@@ -260,27 +257,37 @@ def block_story(t,c):
         yaw=82-108*ease(9.01,10.26,t);gaze=31;pitch=6;drop=0
         distance=(ex+2.8)+1.23*ease(9.47,11.38,t)
         walk=ease(4.35,4.96,t)*(1-ease(10.84,11.4,t));arms=None
+    elif c==1:
+        # Approach along the aisle. His feet leave the floor together and
+        # he lands against the near corner with his elbows folded in.
+        hop=lim((t-8.89)/.43)
+        airborne=4*hop*(1-hop)
+        flinch=ease(8.71,8.92,t)*(1-ease(9.49,10.28,t))
+        ex=mix(-2.80,-.53,ease(4.45,7.36,t))+.19*hop+.17*ease(9.31,9.48,t)-.18*recover
+        ey=-.19+.07*ease(8.89,9.46,t)
+        yaw=83-49*ease(5.79,7.06,t)
+        pitch=4-13*flinch+8*recover
+        gaze=-5*flinch
+        drop=.103*ease(8.70,8.85,t)*(1-ease(8.85,8.95,t))+.098*ease(9.29,9.46,t)*(1-recover)
+        walk=ease(4.42,5.13,t)*(1-ease(6.95,7.45,t))
+        distance=ex+2.8
+        arms=blend_angles(((3,-18,5),(-3,-18,5)),((14,-95,21),(10,-92,23)),flinch)
     else:
-        flinch=ease(8.73,9.08,t)*(1-recover) if c==1 else 0
-        ex=mix(-2.80,-.56,arrive)+(.228 if c==1 else .14)*contact-.15*recover
+        ex=mix(-2.80,-.56,arrive)+.14*contact-.15*recover
         ey=-.19+.033*contact;yaw=105+8*contact
-        pitch=(7*arrive-16*flinch+42*contact)*(1-recover)+3*recover
-        gaze=(-21*flinch if c==1 else 22*arrive)*(1-recover)
+        pitch=(7*arrive+42*contact)*(1-recover)+3*recover
+        gaze=22*arrive*(1-recover)
         drop=.16*contact*(1-recover);distance=ex+2.8
         walk=ease(4.42,5.13,t)*(1-ease(7.91,8.69,t))
-        arms=blend_angles(((-7,-20,7),(-9,-18,7)),((-57,-29,17),(-53,-25,16)),max(flinch,contact)*(1-recover))
+        arms=blend_angles(((-7,-20,7),(-9,-18,7)),((-57,-29,17),(-53,-25,16)),contact*(1-recover))
     pelvis,legs,ankles,swing=gait(distance,walk)
     if drop:
         lower=[foot_angles(v,.61-drop) for v in (-.082,.10)]
-        legs=blend_angles(legs,lower,contact*(1-recover));ankles=[-sum(leg) for leg in legs]
+        legs=blend_angles(legs,lower,1 if c==1 else contact*(1-recover));ankles=[-sum(leg) for leg in legs]
     if c==1:
-        look=ease(6.07,7.12,t)
-        back=ease(8.48,9.47,t)*(1-recover)
-        yaw=105-211*look
-        pitch=-3-29*back
-        gaze=-18*look+11*recover
-        arms=blend_angles(((-7,-20,7),(-9,-18,7)),((-40,-68,18),(-35,-74,24)),ease(8.42,8.83,t)*(1-recover))
-        ex+=.11*back
+        pelvis+=.19*airborne
+        legs=blend_angles(legs,((-21,45),(-14,39)),airborne)
+        ankles=[-sum(leg) for leg in legs]
     place(trigger,ex,ey,pelvis-drop,yaw,pitch=pitch,gaze=gaze,stride=swing,arms=arms,legs=legs)
     ankle_pose(trigger,ankles)
     held.scale=(1,)*3 if c==0 else (.00001,)*3
@@ -292,8 +299,6 @@ def block_story(t,c):
             target=(-.040+shove,offset,.647)
             reach(trigger,i,target,ease(9.12 if c==1 else 8.62,9.47,t)*(1-recover))
     storm.scale=(1,)*3 if c==1 else (.00001,)*3
-    light=ease(7.23,7.37,t)*(1-ease(7.69,7.96,t)) if c==1 else 0
-    flash.scale=(max(.00001,light)*1.9,)*3
 def shelf_story(t,c):
     effects.book_cart(cart,t,c==1)
     depart=ease(3.16,4.80,t)

@@ -8,8 +8,9 @@ const OrchardStory = (() => {
     {id:'leave',at:3.56,slides:[4,12,20],text:'Leo leaves the wagon at the edge.'},
     {id:'risk',at:5.84,slides:[5,13,21],text:'Nothing is holding it in place.'},
     {id:'sam',at:8.1,slides:[6,14,22],text:'Sam is down the hill, looking at the clouds.'},
-    {id:'approach',at:10.98,slides:[6,14,22],texts:['Maya walks along, looking at her phone.','A dog runs toward Maya.','Maya walks toward the wagon.']},
-    {id:'contact',at:12.84,slides:[7,15,23],texts:['Maya isn’t looking. She bumps into the wagon.','Maya runs away from the dog and bumps the wagon.','Maya pushes the wagon on purpose.']},
+    {id:'approach',at:10.98,slides:[6,14,22],texts:['Maya walks along, looking at her phone.','A dog starts chasing Maya.','Maya walks toward the wagon.']},
+    {id:'chase',at:13.15,slides:[null,15,null],texts:[null,'Maya runs away from the dog.',null]},
+    {id:'contact',at:[12.84,15.03,12.84],slides:[7,15,23],texts:['Maya isn’t looking. She bumps into the wagon.','She runs into the wagon.','Maya pushes the wagon on purpose.']},
     {id:'roll',at:16.21,slides:[8,16,24],text:'The wagon rolls downhill.'},
     {id:'impact',at:18.10,slides:[9,17,25],text:'The wagon hits Sam. He falls and scrapes his knee.'}
   ];
@@ -21,8 +22,8 @@ const OrchardStory = (() => {
       {id:'place',at:1.47,slides:[2,6,10],text:'She puts it on top of her tall tower.'},
       {id:'risk',at:3.10,slides:[2,6,10],text:'The tower wobbles.'},
       {id:'approach',at:4.48,slides:[3,7,11],texts:['Eli walks by, playing a game on his iPad.','Eli walks up to the table.','Eli walks up to the table.']},
-      {id:'storm',at:6.88,slides:[null,8,null],texts:[null,'Lightning flashes. Then Eli hears thunder.',null]},
-      {id:'contact',at:[8.07,8.52,8.16],slides:[4,8,12],texts:['Eli walks past. His hip bumps the table.','Eli jumps back and bumps the table.','Eli pushes the table on purpose.']},
+      {id:'storm',at:6.88,slides:[null,8,null],texts:[null,'Lightning flashes outside.',null]},
+      {id:'contact',at:[8.07,8.08,8.16],slides:[4,8,12],texts:['Eli walks past. His hip bumps the table.','Thunder makes Eli jump. He bumps the table.','Eli pushes the table on purpose.']},
       {id:'fall',at:9.66,slides:[null,null,null],text:'The table shakes. Blocks fall.'},
       {id:'outcome',at:10.67,slides:[null,null,null],text:'A block bumps June’s shoulder. Her shoulder hurts.'}]},
     shelf:{name:'Maplewood Library',cast:['Ravi','Tess','Ben'],out:'to-shelf',back:'from-shelf',beats:[
@@ -52,16 +53,17 @@ const OrchardStory = (() => {
       [0,'Omar drops his water bottle by accident. Water spills out.'],
       [4.15,'Omar sees the puddle. He walks away.'],
       [8.25,'The floor is still wet. Max is waiting nearby.'],
-      [12.25,['Ivy runs out, looking back at a picture.','Ivy opens the door and walks out.','Ivy comes around the corner and looks at the puddle.']],
-      [13.80,[null,'The door swings back and bumps Ivy from behind.',null]],
-      [15.8,['She runs through the water and slips.','Ivy slides into the puddle.','Ivy slides across the puddle on purpose.']],
+      [[12.25,11.53,12.25],['Ivy runs out, looking back at a picture.','Ivy walks out through the door.','Ivy comes around the corner and looks at the puddle.']],
+      [13.02,[null,'The door swings back and bumps Ivy.',null]],
+      [14.82,[null,'She stumbles forward.',null]],
+      [[15.8,16.23,15.8],['She runs through the water and slips.','She slides into the puddle.','Ivy slides across the puddle on purpose.']],
       [19.0,'Ivy bumps Max. He falls and hurts his knee.']]},
     steps:{name:'Garden Steps',cast:['Lina','Theo','Milo'],beats:[
       [0,'Lina puts a big ball at the edge of the top step.'],
       [4.2,'Lina leaves the ball there and walks away.'],
       [8.6,'Milo is tying his shoe at the bottom of the steps.'],
-      [12.5,['Theo walks out, looking at a pinwheel.','A bee buzzes around Theo’s head.','Theo walks up to the ball and looks down.']],
-      [[16.05,15.50,16.05],['His back foot bumps the ball as he walks by.','Theo runs out to get away from the bee.','Theo nudges the ball with his foot on purpose.']],
+      [[12.5,11.85,12.5],['Theo walks out, looking at a pinwheel.','Inside the shed, a bee buzzes around Theo’s head.','Theo walks up to the ball and looks down.']],
+      [[16.05,15.14,16.05],['His back foot bumps the ball as he walks by.','The bee chases him. Theo runs outside.','Theo nudges the ball with his foot on purpose.']],
       [17.56,[null,'His foot bumps the ball.',null]],
       [19.25,'The ball bounces down the steps and bumps Milo’s leg.']]}
   };

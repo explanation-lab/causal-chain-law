@@ -269,6 +269,12 @@ else:
     for j in range(8):block("Open garden door",(-1.55,1.28+j*.10,1.62),(.065,.106,1.89),"508D7D",.012)
     framed_panel("Interior window",(-1.10,3.08,1.88),1.18,.74,"85CAD8","F1DEAE")
     block("Window muntin",(-1.10,2.96,1.88),(.049,.036,.65),"F6E7C8")
+    block("Potting bench",(-2.46,2.93,1.31),(1.22,.36,.075),"C18F64")
+    for x in (-2.96,-1.96):
+        block("Bench leg",(x,2.90,.98),(.075,.095,.66),"7B9B82")
+    for x in (-2.74,-2.43):
+        tube("Terracotta pot",(x,2.90,1.35),(x,2.90,1.53),.083,"B76B50",fixed,.123)
+        ell("Potting soil",(x,2.90,1.53),(.110,.110,.009),"574A3D",fixed)
     # Each post begins on its own tread, all top joints meet the same rail.
     for y,floor in [(.72,.66),(.22,.44),(-.22,.22),(-.69,0)]:
         z=1.39+(y-.72)*.465
@@ -419,10 +425,11 @@ def hallway_story(t,c):
     ax=travel(t,[(10.9,-3.66),(12.16,-2.54),(13.57,-2.52),(14.65,-2.05),(16.36,-1.00),(16.69,-.85),(17.30,-.53),(18.53,.25),(19.14,.60),(19.79,.49)])
     ay=travel(t,[(10.9,1.68),(12.16,1.30),(13.57,.25),(14.65,-.26),(16.36,-.265),(19.18,-.28)])
     if c==1:
-        ax=travel(t,[(10.9,-3.66),(12.16,-2.54),(13.28,-2.53),(14.21,-2.44),(14.56,-2.13),(16.36,-1.0),(17.30,-.53),(19.14,.60),(19.79,.49)])
-        ay=travel(t,[(10.9,1.68),(12.16,1.01),(13.28,.21),(14.20,.025),(14.56,-.23),(16.36,-.265),(19.18,-.28)])
+        ax=travel(t,[(10.9,-3.66),(11.86,-2.48),(12.92,-2.40),(13.60,-2.47),(14.11,-2.46),
+                     (14.48,-2.14),(15.09,-1.70),(15.64,-1.43),(16.36,-1.04),(17.30,-.53),(19.14,.60),(19.79,.49)])
+        ay=travel(t,[(10.9,1.68),(11.86,1.30),(12.38,1.07),(13.24,.29),(13.95,-.012),
+                     (14.67,-.19),(16.36,-.265),(19.18,-.28)])
     skating=ease(16.40 if c==0 else 16.55,17.35,t)*(1-ease(19.19,20.62,t))
-    if c==1:skating=max(skating,.65*ease(14.18,14.52,t)*(1-ease(17.19,18.22,t)))
     energy=ease(10.9,11.54,t)*(1-ease(16.45,17.43,t))
     dist=(ax+3.66)+(1.68-ay)
     pelvis,legs,ankles,swing=gait(dist*(1.26 if c==0 else 1),energy)
@@ -441,15 +448,18 @@ def hallway_story(t,c):
     looking=ease(12.8,14.6,t)*(1-ease(17.18,18.28,t)) if c==0 else 0
     spot=ease(14.62,15.70,t)*(1-ease(18.42,19.16,t)) if c==2 else 0
     yaw=5+78*ease(13.10,15.25,t)-23*skating*(c==2)
+    if c==1:yaw=5+78*ease(13.06,13.91,t)
     pose(actor,(ax,ay,pelvis-.113*skating),yaw,pitch=7*energy+(-24 if c==1 else 7)*skating,
          gaze=25*spot-7*looking,turn=91*looking,roll=(14 if c==1 else 4)*skating,stride=swing,legs=legs,
          arms=blend_angles(((swing*.8,-26,6),(-swing*.8,-25,6)),((-48,-26,27),(19,-33,29)),skating))
     if c==1:
         handle=transform(door)@Vector((.80,.09,.91))
-        reach(actor,1,handle,ease(11.58,11.97,t)*(1-ease(12.52,12.95,t)))
-        jolt=ease(14.05,14.38,t)*(1-ease(14.65,15.53,t))
-        actor['body'].rotation_euler.x+=rad(21*jolt)
-        actor['arms'][0][0].rotation_euler.x-=rad(47*jolt)
+        reach(actor,0,handle,ease(11.47,11.84,t)*(1-ease(12.16,12.52,t)))
+        jolt=ease(13.96,14.33,t)*(1-ease(14.83,16.16,t))
+        actor['body'].rotation_euler.x+=rad(32*jolt)
+        actor['arms'][0][0].rotation_euler.x-=rad(49*jolt)
+        actor['arms'][1][0].rotation_euler.x-=rad(36*jolt)
+        if 13.40<t<15.23:effects.limit_door_contact(door,door_clearance)
     actor['body'].rotation_euler.z+=rad(39*looking)
     for a,leg,q in zip(actor['ankles'],legs,ankles):a.rotation_euler.x=rad(mix(q,-sum(leg),skating))
     # Keep the lower shoe on the tile throughout the glide.
@@ -523,29 +533,34 @@ def steps_story(t,c):
         left+=[(14.56,15.57,-1.36,1.02,sole,.079),(16.61,17.46,-1.40,.65,sole,.076)]
         right+=[(15.61,16.55,-1.11,.99,sole,.068),(17.50,18.22,-1.13,.56,sole,.094)]
     elif c==1:
-        left+=[(14.65,15.25,-1.33,1.29,sole,.11),(15.86,16.45,-1.34,1.00,sole,.111),(17.10,17.88,-1.12,.72,sole,.100)]
-        # The leading toe meets the raised wooden sill; it stays there as the body pitches.
-        right+=[(15.27,15.86,-1.09,1.17,sole,.108),(16.49,17.06,-1.07,.91,sole,.112)]
+        left=[(15.65,16.02,-1.23,2.16,sole,.11),(16.27,16.62,-1.24,1.64,sole,.12),
+              (16.82,17.17,-1.32,1.09,sole,.13),(17.40,17.87,-1.11,.75,sole,.11),
+              (18.33,18.81,-1.27,.34,sole-.22,.08)]
+        right=[(15.02,15.34,-.99,2.65,sole,.064),(15.96,16.30,-1.03,1.96,sole,.12),(16.55,16.87,-1.04,1.36,sole,.12),
+               (16.99,17.38,-1.09,.99,sole,.12),(17.88,18.35,-1.04,.34,sole-.22,.10)]
     else:
         left+=[(14.55,15.62,-1.35,.93,sole,.080)]
         right+=[(15.68,16.40,-1.08,1.09,sole,.062),(17.10,17.88,-1.04,.822,sole+.021,.073),
                 (18.14,18.79,-1.08,.99,sole,.048)]
-    feet=[footprint(t,(-1.93,2.10,sole),left),footprint(t,(-1.76,2.09,sole),right)]
-    caught=ease(15.95,16.64,t)*(1-ease(17.99,19.10,t)) if c==1 else 0
+    starts=[(-1.25,2.52,sole),(-1.02,2.55,sole)] if c==1 else [(-1.93,2.10,sole),(-1.76,2.09,sole)]
+    feet=[footprint(t,starts[0],left),footprint(t,starts[1],right)]
+    running=ease(15.13,15.85,t)*(1-ease(18.24,19.10,t)) if c==1 else 0
     focus=ease(13.83,15.29,t)*(1-ease(18.27,19.25,t));yaw=57*(1-ease(11.81,13.70,t))
-    mid=(feet[0]+feet[1])*.5;mid.y-=.083*caught
-    z=top+.670-.091*caught
+    mid=(feet[0]+feet[1])*.5;mid.y-=.035*running
+    z=top+.670-.035*running
     for foot,side in zip(feet,(-1,1)):
         dx=foot.x-mid.x-side*.107*math.cos(rad(yaw));dy=foot.y-mid.y-side*.107*math.sin(rad(yaw))
         z=min(z,foot.z+math.sqrt(max(.01,.604**2-dx*dx-dy*dy)))
     swing=15*(feet[0].y-feet[1].y)/.30
-    pose(actor,(mid.x,mid.y,z-.715),yaw,pitch=3+12*caught,
-         gaze=(-14 if c==0 else 31 if c==2 else -4)*focus,turn=(-72 if c==0 else 8)*focus+(-54*ease(12.63,13.5,t)*(1-ease(15.2,16.13,t)) if c==1 else 0),
-         arms=blend_angles(((swing,-19,6),(-swing,-20,6)),((-62,-23,29),(-51,-20,34)),caught))
+    turn=(-72 if c==0 else 8)*focus
+    if c==1:turn=36*math.cos((t-12)*2.5)*ease(11.9,12.60,t)*(1-ease(14.54,15.19,t))-28*running
+    pose(actor,(mid.x,mid.y,z-.715),yaw,pitch=3+13*running,
+         gaze=(-14 if c==0 else 31 if c==2 else -8)*focus,turn=turn,
+         arms=((swing*(1+1.05*running),-19-43*running,6),(-swing*(1+1.05*running),-20-42*running,6)))
     for i,foot in enumerate(feet):plant_leg(actor,i,foot,yaw)
     effects.buzz(bee,t,c,actor)
     if c==1:
-        brush=ease(13.12,13.89,t)*(1-ease(15.79,16.50,t))
+        brush=ease(13.12,13.61,t)*(1-ease(14.39,15.10,t))
         reach(actor,1,transform(actor['head'])@Vector((.23,-.15,.12)),brush)
     hit=ease(19.89,20.24,t);rest=ease(20.22,21.22,t)
     sitting(hurt,-.22,-1.16,0,-83,31-44*hit+32*rest,18-24*hit+21*rest,tying=1-hit,protect=rest)
@@ -561,6 +576,9 @@ for parent,items in meshes.items():
     for ob in items:ob.select_set(True)
     bpy.context.view_layer.objects.active=items[0];bpy.ops.object.join()
     if parent:items[0].name=parent.name+" details"
+if place=='puddle':
+    bpy.context.view_layer.update()
+    door_clearance=effects.door_meshes(door,actor['root'])
 camdata=bpy.data.cameras.new("Full cast lens");camdata.type='ORTHO';camdata.ortho_scale=6.75
 cam=bpy.data.objects.new("Story camera",camdata);scene.collection.objects.link(cam);scene.camera=cam
 aim=Vector((-.10,.23,1.15));cam.location=aim+Vector((1.43,-10,3.15));cam.rotation_euler=(aim-cam.location).to_track_quat('-Z','Y').to_euler()
@@ -585,6 +603,8 @@ for c,label in enumerate(('Careless','Accidental','Intentional')):
     pose_frames=sorted(set(range(0,duration*24,2)) | {duration*24-1})
     if place in ('picnic','puddle'):
         pose_frames=sorted(set(pose_frames) | set(range(0,105)))
+    if place=='puddle' and c==1:
+        pose_frames=sorted(set(pose_frames) | set(range(13*24,16*24)))
     prev_frame=0
     for frame in pose_frames:
         t=frame/24;animate(t,c)

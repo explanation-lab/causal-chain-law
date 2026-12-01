@@ -36,8 +36,18 @@ const Ensemble = (() => {
     }
     const draw=()=>renderer.render(scene,frame());
     const moving=cam.clone(),ease=T.MathUtils.smoothstep;
+    const shedCamera=new T.PerspectiveCamera(50,1,.035,16);
     function story(t,wagon,condition){
       const master=frame(),aspect=master.right/master.top;
+      if(id==='steps'&&condition==='accidental'&&t>=11.85&&t<16.17){
+        // Physically inside the pavilion, on the same side of Theo's path
+        // as the exterior shot. Cut back as he runs toward the threshold.
+        const running=ease(t,15.48,16.17);
+        shedCamera.aspect=aspect;shedCamera.fov=aspect<1?76:64;
+        shedCamera.position.set(-1.27,2.16,-1.11+.08*running);
+        shedCamera.lookAt(-1.13,1.99-.09*running,-2.53+.38*running);
+        shedCamera.updateProjectionMatrix();renderer.render(scene,shedCamera);return;
+      }
       let aim,height,weight,view;
       if(id==='shelf'){
         const reader=ease(t,3.04,4.50),approach=ease(t,4.90,7.52);
@@ -98,19 +108,25 @@ const Ensemble = (() => {
       if(condition==='accidental'){
         if(id==='blocks'){
           // Widen to the actual window for the single flash, before Eli recoils.
-          const flash=ease(t,5.8,6.85)*(1-ease(t,7.98,8.68));
+          const flash=ease(t,5.8,6.85)*(1-ease(t,9.64,10.75));
           aim.lerp(new T.Vector3(-1.17,1.65,-.53),flash);
           height+=flash*.92;
         }else if(id==='wagon'){
-          const see=ease(t,10.3,12.1)*(1-ease(t,14.3,15.48));
-          aim.x-=1.22*see;height+=1.12*see;
+          const see=ease(t,10.3,12.1)*(1-ease(t,16.15,17.45));
+          aim.x-=(1.72-1.03*ease(t,13.52,15.80))*see;
+          aim.z+=.49*see;height+=1.36*see;
+          view.lerp(new T.Vector3(-2.45,5.30,11),see);
         }else if(id==='shelf'){
           const see=ease(t,4.8,6.35)*(1-ease(t,9.0,9.66));
           aim.x-=1.0*see;height+=1.22*see;
         }else if(id==='steps'){
-          const see=ease(t,10.8,12.12)*(1-ease(t,15.52,16.72));
-          aim.lerp(new T.Vector3(-1.2,1.99,-1.55),see);height-=.92*see;
-          view.lerp(new T.Vector3(-.34,1.0,10),see);
+          const see=ease(t,15.64,15.94)*(1-ease(t,17.2,18.45));
+          aim.lerp(new T.Vector3(-1.13,1.55,-.72),see);
+          view.lerp(new T.Vector3(-1.55,2.15,10),see);
+        }else if(id==='puddle'&&t>10.0){
+          const contact=ease(t,11.24,12.4)*(1-ease(t,14.55,16.68));
+          aim.x-=.12*contact;height+=.39*contact;
+          view.lerp(new T.Vector3(2.0,2.08,11),contact);
         }else if(id==='picnic'){
           const see=ease(t,12.2,13.52)*(1-ease(t,16.25,17.42));
           aim.x-=1.53*see;view.lerp(new T.Vector3(2.8,2.9,10),see);

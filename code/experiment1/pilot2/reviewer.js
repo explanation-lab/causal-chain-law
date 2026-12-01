@@ -10,18 +10,18 @@ const MapleReview=(()=>{
       ['approach',['Finn watches the kite','Leaves blow into Finn’s face','Finn plants his feet'],16.07],
       ['contact',['Finn bumps the table in stride','Finn falls against the table','Finn pushes the table'],17.56],
       ['jolt','Table jolts',17.76],['tip','Basket tips over the end',18.53],['outcome','Basket bumps Zoe’s knee',19.49]],
-    puddle:[['grip','Bottle rests on Omar’s open palm',.46],['release','Bottle slips off his fingertips',1.15],['place','Bottle falls from his hand',1.38],['clear','Bottle rolls to the wall',3.73],['risk','Omar leaves the wet floor',8.4],['approach',['Ivy runs out','Door swings back against Ivy','Ivy spots the puddle'],14.26],['contact',['Ivy runs through the puddle','The door knocks Ivy into the puddle','Ivy slides on purpose'],17.1],['outcome','Ivy bumps Max',19.15]],
-    steps:[['place','Lina sets the ball down',3.6],['risk','Ball at the edge of the top step',8.2],['approach',['Theo watches the pinwheel','Theo runs from the bee','Theo lines up his foot'],15.98],['contact','Theo’s foot touches the ball',17.9],['roll','Ball bounces down the steps',18.9],['outcome','Ball hits Milo’s leg',19.92]],
+    puddle:[['grip','Bottle rests on Omar’s open palm',.46],['release','Bottle slips off his fingertips',1.15],['place','Bottle falls from his hand',1.38],['clear','Bottle rolls to the wall',3.73],['risk','Omar leaves the wet floor',8.4],['approach',['Ivy runs out','Door swings back and bumps Ivy','Ivy spots the puddle'],[14.26,14.12,14.26]],['stumble',[null,'Ivy stumbles forward',null],14.68],['contact',['Ivy runs through the puddle','Ivy slides onto the wet tile','Ivy slides on purpose'],17.1],['outcome','Ivy bumps Max',19.15]],
+    steps:[['place','Lina sets the ball down',3.6],['risk','Ball at the edge of the top step',8.2],['bee',[null,'Bee circles Theo inside the shed',null],12.58],['approach',['Theo watches the pinwheel','Theo runs out through the doorway','Theo lines up his foot'],[15.98,16.33,15.98]],['contact','Theo’s foot touches the ball',17.9],['roll','Ball bounces down the steps',18.9],['outcome','Ball hits Milo’s leg',19.92]],
     wagon:[
-      ['release','Leo releases the handle',4.1],['risk','The wagon creeps',4.52],['approach',['Maya looks at her phone','Maya approaches','Maya approaches'],11],
+      ['release','Leo releases the handle',4.1],['risk','The wagon creeps',4.52],['approach',['Maya looks at her phone','Dog starts chasing Maya','Maya approaches'],11],
       ['trip',[null,'Maya runs from the dog',null],15.25],
-      ['contact',['Maya bumps the wagon','Maya runs into the wagon','Maya pushes the wagon on purpose.'],[15.76,15.79,15.62]],
+      ['contact',['Maya bumps the wagon','Maya bumps the wagon in stride','Maya pushes the wagon on purpose.'],[15.76,15.79,15.62]],
       ['roll','Wagon rolls downhill',16.20],['impact','Wagon reaches Sam',18.12]
     ],
     blocks:[
       ['build','Nora grips the green block',.74],['lift','Block clears the supply table',1.36],['place','Block rests on the tower',2.76],['release','Nora withdraws her hand',3.03],['risk','Tower wobbles',3.32],['approach',['Eli plays on his iPad','Eli approaches','Eli approaches'],6.1],
-      ['storm',[null,'Lightning at the window',null],7.38],['startle',[null,'Eli startles at the thunder',null],8.94],
-      ['contact',['Eli’s hip bumps the table','Eli stumbles into the table','Eli pushes the table'],9.47],
+      ['storm',[null,'Lightning flashes outside the window',null],7.38],['startle',[null,'Thunder startles Eli and he jumps',null],9.07],
+      ['contact',['Eli’s hip bumps the table','Eli lands against the table','Eli pushes the table'],9.47],
       ['jolt','Table moves under the tower',9.62],['fall','Blocks separate',10.17],['outcome','Green block bumps June’s shoulder',10.64],['after','June touches her shoulder',11.49]
     ],
     shelf:[
