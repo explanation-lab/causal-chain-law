@@ -8,37 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="study.css">
   <style>
-    :root {
-      --picture-width: min(48vw, 54dvh, 660px);
-      --picture-height: calc(var(--picture-width) / 2.15);
-      --margin: clamp(9px, 1.5dvh, 18px);
-      --play-space: calc(100dvh - var(--picture-height) - 2 * var(--margin));
-      --stage-width: min(100vw, 2 * var(--play-space));
-      --lawn: url("../pilot1/media/playground/tablet/lawn.jpg");
-    }
-    @media (min-aspect-ratio: 31/20) {
-      :root { --lawn: url("../pilot1/media/playground/wide/lawn.jpg"); }
-    }
-    body { background: #bedda7 var(--lawn) center / cover no-repeat; }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: var(--lawn) center / cover no-repeat;
-      transform: translateY(calc(-.46 * var(--picture-height)));
-      mask-image: linear-gradient(black 82%, transparent);
-      filter: blur(2px) saturate(.76) brightness(1.04);
-    }
-    .screen.ride-yard {
-      width: var(--stage-width);
-      height: calc(.75 * var(--stage-width));
-      inset: auto;
-      top: calc((var(--play-space) - .52 * var(--stage-width)) / 2 - .027 * var(--stage-width));
-      left: calc((100vw - var(--stage-width)) / 2);
-      overflow: visible;
-      background: transparent;
-    }
-    .ride-ground { display: none; }
+    .screen.ride-yard.with-memory { --caption-room: 0px; }
     /* Preserve read-aloud and control descriptions for assistive technology. */
     .ride-yard .ride-footer h1 {
       position: absolute;
@@ -49,51 +19,6 @@
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
-    }
-    .ride-yard .town-sign, .ride-yard .replay-sign {
-      position: fixed;
-      bottom: calc(var(--margin) + var(--picture-height) / 2);
-      transform: translateY(50%);
-    }
-    .ride-yard[data-phase="sign-confirm"] .ride-footer {
-      position: fixed;
-      bottom: calc(var(--margin) + var(--picture-height) + 7px);
-    }
-    .memory-frame {
-      position: fixed;
-      left: 50%;
-      bottom: var(--margin);
-      transform: translateX(-50%);
-      width: var(--picture-width);
-      height: var(--picture-height);
-      margin: 0;
-      overflow: hidden;
-      pointer-events: none;
-      border: 3px solid #fffaf0;
-      border-radius: 13px;
-      box-shadow: 0 2px 9px #243a3b70;
-      background: #fffaf0;
-    }
-    /* The wider plate includes extra wall and floor. Frame the cart, shelf,
-       and three children together at the larger display size. */
-    .memory-frame .story-memory {
-      top: -3.9%;
-      left: -8.4%;
-      bottom: auto;
-      width: 116.6%;
-      height: auto;
-      max-height: none;
-      transform: none;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-    @media (orientation: portrait) {
-      :root {
-        --picture-width: min(57vw, 54dvh);
-        --stage-width: min(108vw, 2 * var(--play-space));
-        --lawn: url("../pilot1/media/playground/portrait/lawn.jpg");
-      }
     }
   </style>
   <script defer src="story.js"></script>
@@ -116,10 +41,6 @@
         scene?.stop();
         scene = RecessSquare.open(host, step, { donors: cast.slice(0, 2) }, cast,
           openExample, null, () => {});
-        const frame = document.createElement('figure');
-        frame.className = 'memory-frame';
-        frame.append(host.querySelector('.story-memory'));
-        host.append(frame);
       }
       openExample();
     });

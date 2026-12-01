@@ -269,7 +269,7 @@ const RecessSquare=(()=>{
         pointer.tap(person(rider),animate,()=>{selected=rider;state();},()=>later(guideBeat,Math.max(350,hold-2450)));
         return;
       }
-      const el=target==='picture'?memory.still:target==='town'?sign:target==='feet'?footprints(rider):person(guest);
+      const el=target==='picture'?memory.picture:target==='town'?sign:target==='feet'?footprints(rider):person(guest);
       if(target==='feet')cue='spot-'+rider;
       else if(target==='guest')cue=guest;
       else el.classList.add('guide-target');

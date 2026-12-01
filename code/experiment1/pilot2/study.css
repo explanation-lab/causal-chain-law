@@ -63,16 +63,100 @@ div.yard-person,.yard-person:disabled{pointer-events:none}
 @media(orientation:portrait){.ride-yard .ride-footer,.ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:92%;bottom:max(7.5vh,env(safe-area-inset-bottom))}}
 .replay-sign{position:absolute;right:2.8%;bottom:17%;width:clamp(90px,10vw,144px);border:0;background:transparent;padding:0;z-index:1}
 .replay-sign svg{display:block;width:100%;filter:drop-shadow(0 3px 2px #29473455)}
-.story-memory.guide-target{outline:4px solid #702dc6;outline-offset:2px}
+.memory-frame.guide-target{outline:4px solid #702dc6;outline-offset:2px}
 .replay-sign.guide-target svg,.town-sign.guide-target img{filter:drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 0 4px #702dc6)}
-.story-memory{position:absolute;bottom:1.3%;left:50%;transform:translateX(-50%);width:min(35vw,39vh);max-height:19vh;aspect-ratio:2/1;object-fit:contain;border:3px solid #fffaf0;border-radius:10px;background:#fffcf5;box-shadow:0 1px 6px #243a3b66;pointer-events:none}
-.with-memory .ride-footer,.with-memory:has(.lesson-tools button) .ride-footer{bottom:20.6%;max-width:72%;gap:3px}
-.with-memory .ride-footer h1{font-size:clamp(15px,1.45vw,22px);padding:5px 12px}
 .recap-player{border:0;border-radius:14px;background:#102b33;color:white;max-width:94vw;padding:8px;text-align:center}
 .recap-player::backdrop{background:#173b40aa}.recap-player video{display:block;max-width:89vw;max-height:76vh;margin:auto}
 .recap-player button{border:0;border-radius:20px;background:white;color:#193f50;padding:8px 18px;margin:7px auto 0}
 .ride-yard[data-outcome=other] .yard-person.performing .yard-badge{opacity:1}
-@media(orientation:portrait){.replay-sign{bottom:23%;width:clamp(90px,15vw,138px)}.story-memory{width:min(72vw,38vh);bottom:3%}.with-memory .ride-footer{bottom:24%;max-width:75%;width:auto;min-width:46%;}}
+@media(orientation:portrait){.replay-sign{bottom:23%;width:clamp(90px,15vw,138px)}}
 
-.with-memory[data-phase=sign-confirm] .ride-footer{bottom:21.1%}
-@media(orientation:portrait){.with-memory[data-phase=sign-confirm] .ride-footer{bottom:24%}}
+/* The slide equipment and its hit targets share one stage. The photograph,
+   narration and signs stay anchored to the viewport as the camera moves. */
+.screen.ride-yard.with-memory {
+  --picture-width: min(48vw, 54dvh, 660px);
+  --picture-height: calc(var(--picture-width) / 2.15);
+  --picture-margin: max(clamp(9px, 1.5dvh, 18px), env(safe-area-inset-bottom));
+  --caption-room: clamp(42px, 6dvh, 62px);
+  --play-space: calc(100dvh - var(--picture-height) - 2 * var(--picture-margin) - var(--caption-room));
+  --stage-width: min(100vw, 2 * var(--play-space));
+  --lawn: var(--lawn-tablet);
+  width: var(--stage-width);
+  height: calc(.75 * var(--stage-width));
+  inset: auto;
+  top: calc((var(--play-space) - .52 * var(--stage-width)) / 2 - .027 * var(--stage-width));
+  left: calc((100vw - var(--stage-width)) / 2);
+  overflow: visible;
+  background: transparent;
+}
+.with-memory::before, .with-memory::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: #bedda7 var(--lawn) center / cover no-repeat;
+  pointer-events: none;
+}
+.with-memory::after {
+  z-index: -2;
+  transform: translateY(calc(-.46 * var(--picture-height)));
+  mask-image: linear-gradient(black 82%, transparent);
+  filter: blur(2px) saturate(.76) brightness(1.04);
+}
+.with-memory .ride-ground { display: none; }
+.with-memory :is(.town-sign, .replay-sign) {
+  position: fixed;
+  bottom: calc(var(--picture-margin) + var(--picture-height) / 2);
+  transform: translateY(50%);
+}
+.screen.ride-yard.with-memory .ride-footer {
+  position: fixed;
+  bottom: calc(var(--picture-margin) + var(--picture-height) + 6px);
+  width: max-content;
+  max-width: min(94vw, 980px);
+  gap: 6px;
+}
+.with-memory .ride-footer h1 {
+  padding: 5px 14px;
+  font-size: clamp(16px, 1.55vw, 21px);
+}
+.memory-frame {
+  position: fixed;
+  left: 50%;
+  bottom: var(--picture-margin);
+  transform: translateX(-50%);
+  width: var(--picture-width);
+  height: var(--picture-height);
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border: 3px solid #fffaf0;
+  border-radius: 13px;
+  box-shadow: 0 2px 9px #243a3b70;
+  background: #fffaf0;
+}
+.story-memory {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+/* The library plate includes extra wall and floor around the three readers. */
+.memory-frame[data-context=shelf] .story-memory {
+  position: absolute;
+  width: 116.6%;
+  height: auto;
+  top: -3.9%;
+  left: -8.4%;
+}
+@media(min-aspect-ratio: 31/20) {
+  .screen.ride-yard.with-memory { --lawn: var(--lawn-wide); }
+}
+@media(orientation: portrait) {
+  .screen.ride-yard.with-memory {
+    --picture-width: min(57vw, 54dvh);
+    --stage-width: min(108vw, 2 * var(--play-space));
+    --lawn: var(--lawn-portrait);
+  }
+}
