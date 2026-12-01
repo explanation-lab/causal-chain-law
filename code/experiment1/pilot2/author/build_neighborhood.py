@@ -425,8 +425,11 @@ def hallway_story(t,c):
     ax=travel(t,[(10.9,-3.66),(12.16,-2.54),(13.57,-2.52),(14.65,-2.05),(16.36,-1.00),(16.69,-.85),(17.30,-.53),(18.53,.25),(19.14,.60),(19.79,.49)])
     ay=travel(t,[(10.9,1.68),(12.16,1.30),(13.57,.25),(14.65,-.26),(16.36,-.265),(19.18,-.28)])
     if c==1:
+        for joint in [j for leg in actor['legs'] for j in leg]+actor['ankles']:
+            joint.rotation_euler=(0,0,0)
         ax=travel(t,[(10.9,-3.66),(11.86,-2.48),(12.92,-2.40),(13.60,-2.47),(14.11,-2.46),
-                     (14.48,-2.14),(15.09,-1.70),(15.64,-1.43),(16.36,-1.04),(17.30,-.53),(19.14,.60),(19.79,.49)])
+                     (14.37,-2.23),(14.63,-2.03),(14.95,-1.73),(15.35,-1.45),
+                     (15.64,-1.20),(15.96,-.98),(16.55,-.81),(17.30,-.53),(19.14,.60),(19.79,.49)])
         ay=travel(t,[(10.9,1.68),(11.86,1.30),(12.38,1.07),(13.24,.29),(13.95,-.012),
                      (14.67,-.19),(16.36,-.265),(19.18,-.28)])
     skating=ease(16.40 if c==0 else 16.55,17.35,t)*(1-ease(19.19,20.62,t))
@@ -455,17 +458,15 @@ def hallway_story(t,c):
     if c==1:
         handle=transform(door)@Vector((.80,.09,.91))
         reach(actor,0,handle,ease(11.47,11.84,t)*(1-ease(12.16,12.52,t)))
-        jolt=ease(13.96,14.33,t)*(1-ease(14.83,16.16,t))
-        actor['body'].rotation_euler.x+=rad(32*jolt)
-        actor['arms'][0][0].rotation_euler.x-=rad(49*jolt)
-        actor['arms'][1][0].rotation_euler.x-=rad(36*jolt)
-        if 13.40<t<15.23:effects.limit_door_contact(door,door_clearance)
     actor['body'].rotation_euler.z+=rad(39*looking)
     for a,leg,q in zip(actor['ankles'],legs,ankles):a.rotation_euler.x=rad(mix(q,-sum(leg),skating))
     # Keep the lower shoe on the tile throughout the glide.
     if 16.28<t<19.28:
         sole=min((transform(a)@Vector((0,-.046,-.077))).z for a in actor['ankles'])
         actor['root'].location.z-=sole*ease(16.28,16.68,t)*(1-ease(19.14,19.28,t))
+    if c==1:
+        if 13.88<t<17.68:door_stumble(t,actor,yaw)
+        if 13.40<t<15.23:effects.limit_door_contact(door,door_clearance)
     # Ivy's upper arm meets Max's near arm in profile. He yields on the
     # contact exposure, before her head can travel into his silhouette.
     bump=ease(18.83,19.13,t)*(1-ease(19.16,19.48,t))
@@ -500,6 +501,56 @@ def plant_leg(p,i,ankle_target,yaw):
     hip.rotation_euler=q.to_euler()
     knee.rotation_euler=b.rotation_difference(q.inverted()@(axis*d-upper)).to_euler()
     ankle.rotation_euler=(transform(knee).to_quaternion().inverted()@Quaternion((0,0,1),rad(yaw))).to_euler()
+
+def door_stumble(t,person,yaw):
+    # The door catches her mid-stride. One short plant checks her fall;
+    # the second knee buckles. Her next reaching shoe lands on the wet edge.
+    weight=ease(13.88,14.04,t)*(1-ease(17.18,17.68,t))
+    sole=.080
+    near=footprint(t,(-2.42,-.115,sole),[
+        (14.12,14.49,-2.02,-.34,sole,.166),
+        (14.98,15.61,-.94,-.35,sole,.205)])
+    far=footprint(t,(-2.64,.128,.176),[
+        (13.88,14.12,-2.33,.050,sole,.020),
+        (14.49,14.98,-1.51,-.105,sole,.183)])
+    # At touchdown the leading foot shoots ahead along the floor as the
+    # trailing foot is dragged after it. Neither starts a new walking cycle.
+    near.x+=travel(t,[(15.61,0),(15.83,.24),(16.07,.42),(16.60,.53),(17.68,.91)])
+    far.x+=travel(t,[(15.59,0),(16.04,.15),(16.55,.34),(17.68,.88)])
+    far.z+=.047*ease(15.54,15.83,t)
+    body=person['body']
+    catch1=ease(13.90,14.15,t)*(1-ease(14.38,14.70,t))
+    catch2=ease(14.56,14.83,t)*(1-ease(15.02,15.36,t))
+    reaching=ease(15.14,15.46,t)*(1-ease(15.63,15.96,t))
+    skid=ease(15.63,16.04,t)
+    pitch=6+42*catch1+40*catch2+33*reaching-29*skid
+    roll=-12*catch1+16*catch2-9*reaching+12*skid
+    body.rotation_euler.x=mix(body.rotation_euler.x,rad(pitch),weight)
+    body.rotation_euler.y=mix(body.rotation_euler.y,rad(roll),weight)
+    person['head'].rotation_euler.x=mix(person['head'].rotation_euler.x,rad(-.48*pitch),weight)
+    # Her arms fly in different directions as each foot takes her weight.
+    arms=blend_angles(((-7,-23,7),(-9,-20,7)),((-129,-15,26),(12,-40,53)),catch1)
+    arms=blend_angles(arms,((9,-32,65),(-122,-22,32)),catch2)
+    arms=blend_angles(arms,((-103,-17,35),(-88,-28,48)),reaching)
+    arms=blend_angles(arms,((-56,-21,38),(18,-38,42)),skid)
+    for i,((shoulder,elbow),(swing,flex,spread)) in enumerate(zip(person['arms'],arms)):
+        shoulder.rotation_euler.x=mix(shoulder.rotation_euler.x,rad(swing),weight)
+        shoulder.rotation_euler.y=mix(shoulder.rotation_euler.y,rad(spread if i==0 else -spread),weight)
+        elbow.rotation_euler.x=mix(elbow.rotation_euler.x,rad(flex),weight)
+    # Lower the hips at each plant, and keep each planted sole at its own
+    # floor mark even while the upper body is still moving past that foot.
+    root=person['root']
+    height=.636-.077*catch1-.089*catch2-.066*reaching-.108*skid
+    for foot,(hip,_) in zip((near,far),person['legs']):
+        pos=transform(hip).translation
+        flat=(pos.x-foot.x)**2+(pos.y-foot.y)**2
+        height=min(height,foot.z+math.sqrt(max(.01,.607**2-flat)))
+    marks=[transform(ankle).translation.lerp(mark,weight)
+           for ankle,mark in zip(person['ankles'],(near,far))]
+    root.location.z=mix(root.location.z,height-.715,weight)
+    for i,mark in enumerate(marks):
+        mark.z=max(mark.z,sole)
+        plant_leg(person,i,mark,yaw)
 
 def steps_story(t,c):
     top=.66;setdown=ease(.62,3.65,t);getup=ease(3.78,4.78,t);depart=ease(4.74,7.88,t)
@@ -604,11 +655,13 @@ for c,label in enumerate(('Careless','Accidental','Intentional')):
     if place in ('picnic','puddle'):
         pose_frames=sorted(set(pose_frames) | set(range(0,105)))
     if place=='puddle' and c==1:
-        pose_frames=sorted(set(pose_frames) | set(range(13*24,16*24)))
+        pose_frames=sorted(set(pose_frames) | set(range(13*24,18*24)))
     prev_frame=0
     for frame in pose_frames:
         t=frame/24;animate(t,c)
-        for j,p in enumerate(people):expression(p,t,impact if j!=1 else (15.15 if c==1 else impact),.38+.67*j,j==2)
+        for j,p in enumerate(people):
+            surprise=(13.92 if place=='puddle' else 15.15) if c==1 and j==1 else impact
+            expression(p,t,surprise,.38+.67*j,j==2)
         # IK can describe the same orientation with Euler angles one full
         # turn apart. Unwrap successive keys before interpolating the palms.
         if place in ('picnic','puddle'):

@@ -126,6 +126,7 @@ const Ensemble = (() => {
         }else if(id==='puddle'&&t>10.0){
           const contact=ease(t,11.24,12.4)*(1-ease(t,14.55,16.68));
           aim.x-=.12*contact;height+=.39*contact;
+          aim.x+=.43*ease(t,14.12,15.63)*(1-ease(t,16.3,17.68));
           view.lerp(new T.Vector3(2.0,2.08,11),contact);
         }else if(id==='picnic'){
           const see=ease(t,12.2,13.52)*(1-ease(t,16.25,17.42));
