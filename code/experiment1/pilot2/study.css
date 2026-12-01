@@ -63,6 +63,8 @@ div.yard-person,.yard-person:disabled{pointer-events:none}
 @media(orientation:portrait){.ride-yard .ride-footer,.ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:92%;bottom:max(7.5vh,env(safe-area-inset-bottom))}}
 .replay-sign{position:absolute;right:2.8%;bottom:17%;width:clamp(90px,10vw,144px);border:0;background:transparent;padding:0;z-index:1}
 .replay-sign svg{display:block;width:100%;filter:drop-shadow(0 3px 2px #29473455)}
+.story-memory.guide-target{outline:4px solid #702dc6;outline-offset:2px}
+.replay-sign.guide-target svg,.town-sign.guide-target img{filter:drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 0 4px #702dc6)}
 .story-memory{position:absolute;bottom:1.3%;left:50%;transform:translateX(-50%);width:min(35vw,39vh);max-height:19vh;aspect-ratio:2/1;object-fit:contain;border:3px solid #fffaf0;border-radius:10px;background:#fffcf5;box-shadow:0 1px 6px #243a3b66;pointer-events:none}
 .with-memory .ride-footer,.with-memory:has(.lesson-tools button) .ride-footer{bottom:20.6%;max-width:72%;gap:3px}
 .with-memory .ride-footer h1{font-size:clamp(15px,1.45vw,22px);padding:5px 12px}

@@ -49,8 +49,10 @@ for(const [id,ctx] of Object.entries(S.contexts)){
  }
  add(section,'p',visit.find(s=>s.id==='return').text);
  add(section,'h3','If this is the first visit');
- for(const line of RecessSquare.explanation(ctx.cast))add(section,'p',line);
- add(section,'p',RecessSquare.decisionLine(ctx.cast)+' '+RecessSquare.signReminder);
+ add(section,'p','The hand points to the story picture and taps the replay sign. After the recap, it points to the Maplewood sign and shows each rider’s choices in slide order.');
+ const guide=add(section,'ol');
+ for(const beat of RecessSquare.firstVisitGuide(ctx.cast))add(guide,'li',beat.text);
+ add(section,'p',RecessSquare.handoff);
  add(section,'h3','If this is a later visit');add(section,'p',RecessSquare.repeatReturn);
  add(section,'h3','After a choice');add(section,'p',RecessSquare.decisionLine(ctx.cast)+' '+RecessSquare.signReminder);add(section,'p',RecessSquare.question);
  add(section,'p',RecessSquare.allDecided);

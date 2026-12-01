@@ -17,7 +17,7 @@ function makeLessonHand(host){
   function tap(target,animate,press,lift){
     const box=host.getBoundingClientRect(),start=last||{x:box.width*.47,y:box.height*.72};
     hand.dataset.gesture='tap';
-    const picture=target.querySelector('img,canvas');
+    const picture=target.querySelector('img,canvas,svg');
     const aim=picture||target;
     // Approach pictures near the footer from above to keep their labels clear.
     const angle=picture&&target.getBoundingClientRect().top>box.height*.73?150:0;
@@ -35,11 +35,11 @@ function makeLessonHand(host){
       last={x:px,y:py};
     },()=>{target.classList.remove('demo-touch','demo-target');lift();});
   }
-  function point(target,animate,done=()=>{}){
+  function point(target,animate,done=()=>{},duration=3000){
     const nodes=Array.isArray(target)?target:[target];
     const box=host.getBoundingClientRect(),start=last||{x:box.width*.46,y:box.height*.62};
     hand.dataset.gesture='point';hand.hidden=false;
-    animate(3000,ms=>{
+    animate(duration,ms=>{
       const boxes=nodes.map(el=>el.getBoundingClientRect());
       const left=Math.min(...boxes.map(b=>b.left))-box.left,right=Math.max(...boxes.map(b=>b.right))-box.left;
       let mirror=right>box.width*.80,angle=-40,above=false;
@@ -58,7 +58,10 @@ function makeLessonHand(host){
       // Leave the fingertip just outside a dot, including the lone fifth
       // dot at the beginning of the second row.
       const gap=row.classList.contains('ride-marks')?10:4;
-      const x=above?(left+right)/2:mirror?left-gap:right+gap;
+      // The invisible touch target extends beyond the painted footprints.
+      // Aim inside it so the fingertip clears the guardrail.
+      const inset=first.dataset.spot?(right-left)*.27:-gap;
+      const x=above?(left+right)/2:mirror?left+inset:right-inset;
       const y=above?boxes[0].top-box.top-3:(boxes[0].top+boxes[0].bottom)/2-box.top;
       const u=Math.min(1,ms/780),mix=u*u*(3-2*u);
       const px=start.x+(x-start.x)*mix,py=start.y+(y-start.y)*mix;

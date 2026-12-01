@@ -52,7 +52,7 @@ const MapleReview=(()=>{
     for(const step of steps){
       const area=step.context||(step.id==='end'?'end':'start');
       const labels={...Object.fromEntries(Object.entries(RecessSquare.lessons).map(([id,lines])=>[id,lines[0]===RecessSquare.resetLine?lines[1]:lines[0]])),town:'Welcome to Maplewood',travel:'Journey to the location',story:'Watch the full story',return:'Return to the town-square slide',
-        explore:'Explore the town',bars:'Whose turns can you change?',decision:'Choose what happens on the slides',end:'Thank you'};
+        explore:'Explore the town',bars:'First visit · picture, replay and slide choices',decision:'Choose what happens on the slides',end:'Thank you'};
       const meet=step.id.startsWith('meet-');
       const group=meet?'Meet the children':step.id==='story'?'Story':(['return','bars','decision'].includes(step.id)?'Recess Square':'Visit');
       list.push({area,step,key:step.id,label:meet?'Say hi to '+contexts[step.context].cast.find(n=>step.id==='meet-'+n.toLowerCase()):labels[step.id],group,at:0});

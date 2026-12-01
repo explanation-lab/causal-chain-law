@@ -11,7 +11,6 @@ const RecessSquare=(()=>{
     'empty-demo':[resetLine,'Watch me have Jo miss one turn.','First I tap Jo.','Then I tap Jo’s footprints.','Jo waits beside the slide.','Jo missed one turn. Nobody else got that turn.'],
     'range-demo':['When it’s your turn, you can leave everyone’s turns the way they are.','Or you can change as many turns as you like for either kid.','Watch. I’ll give two of Jo’s turns to Pip.','Now I’ll have Jo miss two turns. Nobody goes down.','Jo has no turns left. Kit still has all four.','You can give all four turns to Pip. You can have a kid miss all four. You choose.'],
     'range-try':[resetLine,'Try it your way. You can change none, some, or all four turns for either kid.'],
-    'memory-try':['This picture shows who was there.','The sign on the right shows what happened again. Tap it to watch Jo’s turn.','You’re back at the slides. Everyone still has the same turns.'],
     'your-turn':['Now it’s your turn.'],
     'give-try':[resetLine,'Give one of Kit’s turns to Pip.'],
     'miss-try':[resetLine,'Have Jo miss one turn so nobody goes down.'],
@@ -27,8 +26,26 @@ const RecessSquare=(()=>{
     'give-try':{rider:'This time, give one of Kit’s turns to Pip. Tap Kit.',destination:'Those footprints are where Kit waits. This time, give the turn to Pip. Tap Pip.',hint:'Tap Pip.'},
     'miss-try':{rider:'This time, have Jo miss a turn. Tap Jo.',destination:'Tapping Pip gives Pip the turn. This time, have Jo wait. Tap Jo’s footprints.',hint:'Tap Jo’s footprints.'}
   };
-  function explanation([a,b,v]){
-    return ['Later, everyone is ready to play on the slides.',a+' and '+b+' each get four turns.',v+' gets four turns too.','You get to choose what happens to their turns.'];
+  const handoff='Now you decide. It’s up to you.';
+  function firstVisitGuide([left,right,guest]){
+    const beats=[
+      {text:'You saw what happened. Now you get to decide what happens on the slides.'},
+      {text:'Each kid has four turns. Each green dot is one turn.'},
+      {target:'picture',text:'This picture is here to help you remember what happened.'},
+      {target:'replay',text:'If you want to watch what happened again, tap this sign. Watch.'},
+      {target:'town',text:'If you want everyone to keep all their turns, tap the Maplewood sign. Then tap thumbs-up.'}
+    ];
+    for(const rider of [left,right]){
+      beats.push(
+        {target:'rider',rider,text:'To change one of '+rider+'’s turns, first tap '+rider+'.'},
+        {target:'feet',rider,text:'Tap these footprints to have '+rider+' miss a turn. Nobody slides.'},
+        {target:'guest',rider,text:'Or tap '+guest+'. Then '+guest+' gets that turn instead.'}
+      );
+    }
+    return [...beats,
+      {text:'You can have either kid miss as many turns as you like, even all four.'},
+      {text:'You can give '+guest+' as many of either kid’s turns as you like. You can also leave everyone’s turns just as they are.'}
+    ];
   }
   function summary(cast,order,moves,confirmed){
     const [creator,trigger,hurt]=cast;
@@ -48,7 +65,7 @@ const RecessSquare=(()=>{
       hurt_child_total_rides:confirmed?capacities+extra:null,by_child};
   }
   function open(host,step,orders,cast,finish,saved,onEdit){
-    const practiceStep=!!step.practice,isTest=step.id==='decision',challenge=challenges[step.id];
+    const practiceStep=!!step.practice,isTest=step.id==='decision',firstGuide=step.id==='bars',challenge=challenges[step.id];
     const names=practiceStep?practice:[...orders.donors,cast[2]],donors=names.slice(0,2),guest=names[2];
     const lines=lessons[step.id];
     let moves=isTest?[...(saved?.moves||[])]:[],events=isTest?[...(saved?.events||[])]:[];
@@ -65,10 +82,9 @@ const RecessSquare=(()=>{
     const tools=host.querySelector('.lesson-tools'),navigation=host.querySelector('.turn-navigation');
     const sign=document.createElement('button');sign.type='button';sign.className='town-sign';sign.dataset.action='sign';
     sign.setAttribute('aria-label','Town sign');sign.innerHTML='<img src="../pilot1/media/playground/rides/town-sign.png" alt="">';sign.hidden=true;host.append(sign);
-    let reviewedPractice=false;
-    const memory=isTest||step.id==='memory-try'?PlaygroundMemory.mount(host,step,
+    const memory=isTest||firstGuide?PlaygroundMemory.mount(host,step,
       ()=>{record('open_recap');persist();},
-      ()=>{record('close_recap');persist();if(step.id==='memory-try'){reviewedPractice=true;memoryLesson();}}):null;
+      ()=>{if(firstGuide)guideBeat();else{record('close_recap');persist();}}):null;
     pointer=makeLessonHand(host);
     function stopClock(){clearTimeout(timer);cancelAnimationFrame(frame);afterTimer=null;}
     function arm(){
@@ -107,7 +123,7 @@ const RecessSquare=(()=>{
       yard?.update({counts,guestSlots,selected,cue,pickable,canAct:accept&&!!selected,coachFirstTap:accept&&challenge&&step.id!=='keep-try',animation:pose,greeting});
     }
     function screen(phase,text){
-      memory?.show(isTest,false);sign.hidden=true;sign.onclick=null;host.querySelector('.thumb-caption')?.remove();actions.replaceChildren();tools.replaceChildren();navigation.replaceChildren();
+      memory?.show(isTest||firstGuide,false);sign.hidden=true;sign.onclick=null;host.querySelector('.thumb-caption')?.remove();actions.replaceChildren();tools.replaceChildren();navigation.replaceChildren();
       host.dataset.phase=phase;heading.textContent=text;accept=false;state();
     }
     const next=fn=>button(actions,'Continue','continue',fn);
@@ -139,7 +155,7 @@ const RecessSquare=(()=>{
       stopClock();pointer.hide();cue=null;
       const spent=donors.every(n=>!left(n));
       let text;
-      if(isTest&&step.position>1&&!selected&&!events.length&&!moves.length)text=repeatReturn;
+      if(isTest&&!selected&&!events.length&&!moves.length)text=step.position===1?handoff:repeatReturn;
       else if(isTest||practiceChoosing){
         text=selected?ask(selected,guest):(spent?allDecided:decisionLine(isTest?cast:practice))+' '+signReminder;
       }else text=step.id==='keep-try'?lines[0]:lines[1];
@@ -227,10 +243,37 @@ const RecessSquare=(()=>{
         button(tools,'Watch again','watch-again',()=>demo(challenge[2],true));
       });
     }
-    function memoryLesson(){
-      screen(reviewedPractice?'complete':'memory',reviewedPractice?lines[2]:lines[0]+' '+lines[1]);
-      memory.show(true);state();
-      if(reviewedPractice)next(()=>finish({}));
+    const guide=firstGuide?firstVisitGuide(names):[];
+    function guideBeat(){
+      if(stopped)return;
+      const item=guide[beat++];
+      host.querySelector('.guide-target')?.classList.remove('guide-target');
+      if(!item){pointer.hide();finish({});return;}
+      const {target,rider,text}=item;
+      // Selection here moves the teaching camera only. The decision opens
+      // its own fresh playground after this sequence ends.
+      if(target!=='feet'&&target!=='guest')selected=null;
+      cue=null;screen('first-visit-guide',text);
+      memory.show(true);memory.sign.disabled=true;showSign(null);
+      const hold=Math.max(2850,650+text.split(/\s+/).length*285);
+      if(!target){pointer.hide();later(guideBeat,hold);return;}
+      if(target==='replay'){
+        memory.sign.classList.add('guide-target');
+        later(()=>pointer.tap(memory.sign,animate,()=>{},()=>{
+          pointer.hide();memory.play();
+        }),Math.max(0,hold-2450));
+        return;
+      }
+      if(target==='rider'){
+        cue=rider;state();
+        pointer.tap(person(rider),animate,()=>{selected=rider;state();},()=>later(guideBeat,Math.max(350,hold-2450)));
+        return;
+      }
+      const el=target==='picture'?memory.still:target==='town'?sign:target==='feet'?footprints(rider):person(guest);
+      if(target==='feet')cue='spot-'+rider;
+      else if(target==='guest')cue=guest;
+      else el.classList.add('guide-target');
+      state();pointer.point(el,animate,guideBeat,hold);
     }
     function rangeDemo(){
       clean();moves=[];joUsed=0;const words=lines;
@@ -330,14 +373,14 @@ const RecessSquare=(()=>{
       animate(650,ms=>{pose={name:'Jo',outcome:'self',time:4.25,accounted:true,backToDeck:ms/650};state();},()=>{pose=null;enter();});
     }
     function start(){
-      const options={outcomes:isTest||step.id.startsWith('range-')||!!challenge||step.id==='instead-demo'||step.id==='empty-demo',
+      const options={outcomes:isTest||firstGuide||step.id.startsWith('range-')||!!challenge||step.id==='instead-demo'||step.id==='empty-demo',
         greetings:step.id==='playground-kids',ordinary:step.id==='ride'||step.id==='instead-demo'};
       SlideYard.prepare(names,practiceStep?'practice':step.context,options).then(assets=>{
         if(stopped)return;yard=SlideYard.mount(host,assets,names,choose,move);
-        if(isTest){
+        if(firstGuide)guideBeat();
+        else if(isTest){
           if(confirmation)finish(confirmation);else if(pending)playPending();else if(asking)openSign();else{persist();free();}
-        }else if(step.id==='memory-try')memoryLesson();
-        else if(step.id==='range-demo')rangeDemo();
+        }else if(step.id==='range-demo')rangeDemo();
         else if(step.id==='range-try'){practiceChoosing=true;resetExample(free);}
         else if(step.id==='keep-try')free();
         else if(challenge)resetExample(free);
@@ -345,7 +388,7 @@ const RecessSquare=(()=>{
         else if(step.id==='playground-kids')greet();
         else if(step.id==='ride')ordinary();
         else{
-          const prompts=lines||explanation(cast);
+          const prompts=lines;
           function line(){
             screen('lesson',prompts[beat]);
             next(()=>{if(++beat<prompts.length)line();else finish({});});
@@ -363,6 +406,6 @@ const RecessSquare=(()=>{
       stop(){stopped=true;stopClock();memory?.stop();yard?.stop();}
     };
   }
-  return {ids,lessons,explanation,decisionLine,ask,outcomeLine,coachLines,resetLine,repeatReturn,signReminder,question,allDecided,summary,open};
+  return {ids,lessons,firstVisitGuide,handoff,decisionLine,ask,outcomeLine,coachLines,resetLine,repeatReturn,signReminder,question,allDecided,summary,open};
 })();
 if(typeof module!=='undefined')module.exports=RecessSquare;
