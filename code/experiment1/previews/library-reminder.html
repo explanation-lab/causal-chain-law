@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../pilot2/">
+  <title>Maplewood · Library playground preview</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="study.css">
+  <style>
+    :root {
+      --picture-width: min(70vw, 88dvh, 1060px);
+      --picture-height: calc(var(--picture-width) / 2.15);
+      --margin: clamp(9px, 1.5dvh, 18px);
+      --play-space: calc(100dvh - var(--picture-height) - 2 * var(--margin));
+      --stage-width: min(100vw, 2 * var(--play-space));
+      --lawn: url("../pilot1/media/playground/tablet/lawn.jpg");
+    }
+    @media (min-aspect-ratio: 31/20) {
+      :root { --lawn: url("../pilot1/media/playground/wide/lawn.jpg"); }
+    }
+    body { background: #bedda7 var(--lawn) center / cover no-repeat; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--lawn) center / cover no-repeat;
+      transform: translateY(calc(-.46 * var(--picture-height)));
+      mask-image: linear-gradient(black 82%, transparent);
+      filter: blur(2px) saturate(.76) brightness(1.04);
+    }
+    .screen.ride-yard {
+      width: var(--stage-width);
+      height: calc(.75 * var(--stage-width));
+      inset: calc((var(--play-space) - .52 * var(--stage-width)) / 2 - .027 * var(--stage-width)) 0 auto;
+      margin-inline: auto;
+      overflow: visible;
+      background: transparent;
+    }
+    .ride-ground { display: none; }
+    /* Preserve read-aloud and control descriptions for assistive technology. */
+    .ride-yard .ride-footer h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .ride-yard .town-sign, .ride-yard .replay-sign {
+      position: fixed;
+      bottom: calc(var(--margin) + var(--picture-height) / 2);
+      transform: translateY(50%);
+    }
+    .ride-yard[data-phase="sign-confirm"] .ride-footer {
+      position: fixed;
+      bottom: calc(var(--margin) + var(--picture-height) + 7px);
+    }
+    .memory-frame {
+      position: fixed;
+      left: 50%;
+      bottom: var(--margin);
+      transform: translateX(-50%);
+      width: var(--picture-width);
+      height: var(--picture-height);
+      margin: 0;
+      overflow: hidden;
+      pointer-events: none;
+      border: 3px solid #fffaf0;
+      border-radius: 13px;
+      box-shadow: 0 2px 9px #243a3b70;
+      background: #fffaf0;
+    }
+    /* The wider plate includes extra wall and floor. Frame the cart, shelf,
+       and three children together at the larger display size. */
+    .memory-frame .story-memory {
+      top: -3.9%;
+      left: -8.4%;
+      bottom: auto;
+      width: 116.6%;
+      height: auto;
+      max-height: none;
+      transform: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    @media (orientation: portrait) {
+      :root {
+        --picture-width: min(92vw, 88dvh);
+        --lawn: url("../pilot1/media/playground/portrait/lawn.jpg");
+      }
+      .ride-yard .town-sign, .ride-yard .replay-sign {
+        bottom: calc(var(--margin) + var(--picture-height) + 10px);
+        transform: none;
+      }
+    }
+  </style>
+  <script defer src="story.js"></script>
+  <script defer src="playground.js"></script>
+  <script defer src="lesson-hand.js"></script>
+  <script defer src="memory.js"></script>
+  <script defer src="recess.js"></script>
+</head>
+<body>
+  <main aria-label="Maplewood playground preview">
+    <section class="screen ride-yard"></section>
+  </main>
+  <script>
+    addEventListener('DOMContentLoaded', () => {
+      const host = document.querySelector('.ride-yard');
+      const cast = OrchardStory.contexts.shelf.cast;
+      const step = { id: 'decision', context: 'shelf', condition: 'accidental', position: 2 };
+      let scene;
+      function openExample() {
+        scene?.stop();
+        scene = RecessSquare.open(host, step, { donors: cast.slice(0, 2) }, cast,
+          openExample, null, () => {});
+        const frame = document.createElement('figure');
+        frame.className = 'memory-frame';
+        frame.append(host.querySelector('.story-memory'));
+        host.append(frame);
+      }
+      openExample();
+    });
+  </script>
+</body>
+</html>
