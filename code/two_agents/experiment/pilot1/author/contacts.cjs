@@ -34,12 +34,16 @@ async function inspect(page,id){
    metrics.forwardOverhang=base.position.x-top.position.x;
    if(!(base.position.x>middle.position.x&&middle.position.x>top.position.x&&metrics.forwardOverhang>.30))throw Error('Tower must project into June’s approach');
   }
-  if(id==='rope'){
-   metrics.handles=[];let lowest=Infinity,highest=-Infinity;
-   for(let i=0;i<30;i++){drawStudy('story',i/24,'A');
-    for(const j of [0,1])metrics.handles.push(palm(owner,j).distanceTo(props.handles[j].position));
-    const pos=props.cord.geometry.getAttribute('position');for(let n=0;n<pos.count;n++){lowest=Math.min(lowest,pos.getY(n));highest=Math.max(highest,pos.getY(n));}}
-   metrics.cordRange=[lowest,highest];
+  if(id==='bridge'){
+   metrics.grips=[5.10,6.90,7.40,7.90,8.22].flatMap(t=>{
+    sample(t,'A');return [0,1].map(j=>palm(owner,j).distanceTo(props.panel.localToWorld(V((j?1:-1)*.216,.64,-.56))));
+   });
+   sample(6.90,'A');const initial=props.panel.position.z;
+   sample(7.59,'A');const leading=visitor.legs[1][2].getWorldPosition(V());
+   sample(8.22,'A');const dropped=visitor.legs[1][2].getWorldPosition(V());
+   if(!(initial-props.panel.position.z>1.1&&Math.abs(dropped.x-stage.gateX)<.49&&leading.y-dropped.y>.36))
+    throw Error('John’s leading shoe must drop inside the exposed opening');
+   sample(9.05,'B');if(visitor.root.position.x>stage.gateX-.72)throw Error('John must stop on the near bank');
   }
   if(id==='lunch'){
    metrics.grips=[];for(const c of ['A','B','C'])for(let frame=0;frame<540;frame++){
@@ -56,6 +60,18 @@ async function inspect(page,id){
    }
    drift.sort((a,b)=>a-b);metrics.plantedFrames=drift.length;metrics.plantedDrift95=drift[Math.floor(.95*drift.length)];
    if(drift.length<80||metrics.plantedDrift95>.009)throw Error('Zoe’s planted foot drifts '+JSON.stringify(metrics.plantedDrift95));
+   for(const c of ['B','C']){
+    const edge=altZ+.67;
+    for(const t of [16.32,16.93,17.30,17.65,18.15,18.50,19.12]){
+     sample(t,c);if(visitor.legs.some(leg=>leg[2].getWorldPosition(V()).z<edge+.11))
+      throw Error('Zoe walks through the bench');
+    }
+    const hip=visitor.legs[0][0].getWorldPosition(V());
+    if(!(hip.y>=.44&&hip.y<.50&&hip.z<edge&&hip.z>altZ+.16&&Math.abs(props.seatHalves[0].rotation.z)<.001))
+     throw Error('Zoe must sit on the intact bench before it breaks');
+    sample(20,c);if(visitor.legs[0][0].getWorldPosition(V()).y>.12||Math.abs(props.seatHalves[0].rotation.z)<.55)
+     throw Error('Bench must split under Zoe');
+   }
   }
   if(id==='cart'){
    metrics.grips=[5.2,5.7,6.7,7.55,7.84].flatMap(t=>{
@@ -65,32 +81,43 @@ async function inspect(page,id){
    sample(12.98,'B');const away=visitor.root.position.z-stage.mainZ;
    if(!(release-props.cart.position.x>1.50&&away>.75))throw Error('Milo must clear the moving cart on the detour');
   }
-  if(id==='orchard_gate'){
-   metrics.grips=[2.25,3.5,5.25,7.93].map(t=>{sample(t,'A');return palm(owner,0).distanceTo(props.gate.localToWorld(props.gateGrip.clone()));});
-   let near=Infinity,clear=Infinity;
-   // Only the moving end of the leaf can reach Ben at the fork.
-   for(const c of ['A','B'])for(let i=0;i<=40;i++){
-    sample(8.90+i/40,c);
-    for(const leg of visitor.legs){
-     const v=props.gate.worldToLocal(leg[1].getWorldPosition(V()));
-     const distance=Math.hypot(Math.max(0,-1.68-v.x,v.x),Math.max(0,Math.abs(v.z)-.05));
-     if(c==='A')near=Math.min(distance,near);else clear=Math.min(distance,clear);
+  if(id==='wagon'){
+   // Compare the moving shoe mesh and wagon back at the instant of the kick.
+   sample(6.96,'A');
+   const shoe=owner.legs[1][2],rear=new T.Box3(V(-.325,.295,-.708),V(.325,.549,-.640));
+   let kickClearance=Infinity;
+   shoe.traverse(mesh=>{
+    if(!mesh.isMesh||!mesh.visible)return;
+    const vertices=mesh.geometry.getAttribute('position');
+    for(let i=0;i<vertices.count;i++){
+     const vertex=props.wagon.worldToLocal(mesh.localToWorld(V().fromBufferAttribute(vertices,i)));
+     kickClearance=Math.min(kickClearance,rear.distanceToPoint(vertex));
     }
+   });
+   metrics.kickClearance=kickClearance;
+   if(kickClearance>.025)throw Error('Maya’s shoe misses the wagon by '+kickClearance);
+   const body=new T.Box3(V(-.37,.29,-.70),V(.37,.55,.70)),distances={};
+   for(const c of ['A','B']){
+    let nearest=Infinity;
+    for(let frame=0;frame<=58;frame++){
+     sample(7.18+frame/24,c);
+     for(const leg of visitor.legs)nearest=Math.min(nearest,body.distanceToPoint(props.wagon.worldToLocal(leg[1].getWorldPosition(V()))));
+    }
+    distances[c]=nearest;
    }
-   metrics.shinToGate={A:near,B:clear};
-   if(!(near<.10&&clear>.105))throw Error('Gate contact and evasion '+JSON.stringify(metrics.shinToGate));
+   metrics.shinToWagon=distances;
+   if(!(distances.A<.075&&distances.B>.17))throw Error('Bump and dodge '+JSON.stringify(distances));
   }
   return metrics;
  },id);
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--use-angle=metal']});
- try{for(const id of ['marbles','rope','orchard_gate','blocks','lunch','cart']){
+ try{for(const id of ['marbles','bridge','wagon','blocks','lunch','cart']){
   const p=await browser.newPage({viewport:{width:384,height:288}});const m=await inspect(p,id);
   if(m.B){for(const c of ['B','C'])assert(m[c].visibleAtContact&&m[c].secondsFromReveal<1.05,id+' '+c+' corner');}
   if(m.grips)assert(Math.max(...m.grips)<.025,id+' grip '+Math.max(...m.grips).toFixed(3));
-  if(m.handles){assert(Math.max(...m.handles)<.006);assert(m.cordRange[0]>-.006&&m.cordRange[1]>1.88);}
-  console.log(id,JSON.stringify({...m,...m.grips&&{grips:Math.max(...m.grips)},...m.handles&&{handles:Math.max(...m.handles)}}));
+  console.log(id,JSON.stringify({...m,...m.grips&&{grips:Math.max(...m.grips)}}));
   await p.close();
  }}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

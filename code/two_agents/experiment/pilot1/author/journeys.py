@@ -6,8 +6,8 @@ shared = here.parents[2]/'intervening_causes/experiment1/pilot1/media/visits'
 encoder = os.environ.get('FFMPEG_PATH','ffmpeg')
 # The school door opens at 2.8 seconds. Other routes turn off the square
 # earlier to reach a new gate, picnic bay or side of the garden.
-routes = {'marbles':('to-puddle',2.48),'rope':('to-hill',1.45),
-          'orchard_gate':('to-hill',3.53),'blocks':('to-blocks',2.45),
+routes = {'marbles':('to-puddle',2.48),'bridge':('to-hill',1.45),
+          'wagon':('to-hill',3.53),'blocks':('to-blocks',2.45),
           'lunch':('to-picnic',1.14),'cart':('to-steps',1.04)}
 def encode(*args):
     subprocess.run([encoder,'-hide_banner','-loglevel','error','-y',*map(str,args)],check=True)

@@ -75,7 +75,7 @@ window.sceneReady=(async()=>{
  }
  const startX=-3.5,stopX=g-.68,altStart=-1.90;
  // Distance along the route drives both the speed and each planted foot.
- const trayRoute=new T.CatmullRomCurve3([[-2.11,m],[-2.05,m+.41],[-1.99,.02],[-1.95,.89],[-1.72,1.84],[-1.13,2.27],[-.31,2.35],[.56,2.36],[h,2.31]].map(([x,z])=>V(x,0,z)),false,'centripetal');
+ const trayRoute=new T.CatmullRomCurve3([[-2.11,m],[-2.05,m+.41],[-1.99,.02],[-1.95,.89],[-1.72,1.84],[-1.13,2.36],[-.26,2.56],[.48,z+1.04],[h,z+1.04]].map(([x,z])=>V(x,0,z)),false,'centripetal');
  const trayLength=trayRoute.getLength();
  function trayTrack(distance){
   const u=clamp(distance/trayLength),p=trayRoute.getPointAt(u),dir=trayRoute.getTangentAt(u);
@@ -101,7 +101,14 @@ window.sceneReady=(async()=>{
    }
    const swing=clamp((phase-.56)/.44),world=footAt(base).lerp(footAt(base+1),ease(swing));
    world.y+=.079*Math.sin(pi*swing);
-   const [hip,knee,ankle]=b.legs[j],goal=hip.parent.worldToLocal(world).sub(hip.position);
+   placeShoe(b,j,world,loc.yaw,part(t,9.14,9.54)*(1-part(t,16.02,16.32)));
+
+  }
+  b.root.updateMatrixWorld(true);
+ }
+ function placeShoe(who,j,world,yaw,blend){
+   if(blend<=0)return;
+   const [hip,knee,ankle]=who.legs[j],goal=hip.parent.worldToLocal(world).sub(hip.position);
    const upper=knee.position.clone(),lower=ankle.position.clone(),l1=upper.length(),l2=lower.length();
    const axis=goal.clone().normalize(),d=Math.max(.035,Math.min(l1+l2-.001,goal.length()));
    const forward=V(0,0,1);forward.addScaledVector(axis,-forward.dot(axis)).normalize();
@@ -109,16 +116,17 @@ window.sceneReady=(async()=>{
    const bend=axis.clone().multiplyScalar(along).addScaledVector(forward,Math.sqrt(Math.max(0,l1*l1-along*along)));
    const q=new T.Quaternion().setFromUnitVectors(upper.normalize(),bend.clone().normalize());
    const shin=axis.multiplyScalar(d).sub(bend).applyQuaternion(q.clone().invert());
-   const blend=part(t,9.14,9.54)*(1-part(t,16.15,16.65));
    hip.quaternion.slerp(q,blend);knee.quaternion.slerp(new T.Quaternion().setFromUnitVectors(lower.normalize(),shin.normalize()),blend);
-   const ground=new T.Quaternion().setFromAxisAngle(V(0,1,0),loc.yaw);
+   const ground=new T.Quaternion().setFromAxisAngle(V(0,1,0),yaw);
    ankle.quaternion.slerp(knee.getWorldQuaternion(new T.Quaternion()).invert().multiply(ground),blend);
-  }
-  b.root.updateMatrixWorld(true);
  }
- const gateAngle=t=>1.568*(1-part(t,2.10,5.38))+1.568*part(t,8.38,10.64);
- function gateWorld(x,y,z,t){
-  return V(x,y,z).applyAxisAngle(V(0,1,0),gateAngle(t)).add(p.gate.position);
+ const bridgeNear=g-.54;
+ function bridgeHeight(x){return .43*clamp((x-(bridgeNear-1.35))/1.01);}
+ const panelSlide=t=>1.24*part(t,6.94,8.22);
+ const kickTime=6.96,wagonStart=-3.49;
+ function wagonTravel(t){
+  const u=clamp((t-kickTime)/2.60);
+  return 2.12*u*(2-u);
  }
  // Both hands accelerate the cart on the ramp before it rolls free.
  function cartTravel(t){
@@ -128,11 +136,11 @@ window.sceneReady=(async()=>{
  }
  function boardwalkVisitor(t,c){
   const points=c==='C'?[[0,-3.45,z],[3.5,-2.75,z],[10.3,-2.24,z],[13.4,altStart,z],[15.9,-.72,z]]:
-   [[0,startX-.55,m],[3.5,startX,m],[7.70,-3.25,m],[8.84,-2.96,m],[9.66,-3.01,m+.45],[11.14,-2.75,m+1.07],[14.78,altStart,z],[15.9,-.72,z]];
+   [[0,startX-.55,m],[3.5,startX,m],[6.94,-3.13,m],[7.44,-2.98,m],[8.30,-3.18,m+.52],[9.60,-3.52,m+.82],[11.56,-3.52,.43],[14.78,altStart,z],[15.9,-.72,z]];
   const last=[[15.9,-.72,z],[18.6,h,z],[19.4,h+.28,z+.03],[24,h+.28,z+.03]];
   const loc=path(t,[...points,...last.slice(1)]);
   if(t>=15.9)loc.distance=2.14+path(t,last).distance;
-  let yaw=c==='B'?pi/2*(1-part(t,8.57,9.29)+part(t,13.5,15.12)):pi/2;
+  let yaw=c==='B'?pi/2*(1-part(t,7.18,7.82)+part(t,13.5,15.12)):pi/2;
   const fall=part(t,18.70,19.34);yaw-=.44*part(t,18.93,19.75);
   pose(b,loc,t,{yaw,fall,slip:part(t,18.6,18.83)*(1-.52*part(t,18.92,19.55)),surface:(c==='B'?.27*part(t,12.8,14.25):.27)-.12*part(t,18.56,18.83),
    look:.08+(c==='B'?.34*part(t,10.6,12)*(1-part(t,12.7,13.5)):0)+fall*.29});
@@ -147,10 +155,23 @@ window.sceneReady=(async()=>{
   const curve=new T.CatmullRomCurve3(points),pos=curve.getPointAt(s),dir=curve.getTangentAt(s);
   return {x:pos.x,z:pos.z,distance:2.0+s*curve.getLength(),walk:.86,yaw:Math.atan2(dir.x,dir.z)};
  }
+ function bridgeStep(t){
+  const loc=path(t,[[0,-3.96,m],[3.50,-3.27,m],[6.55,bridgeNear-.30,m],[7.61,bridgeNear+.11,m],[8.40,g-.09,m],[24,g-.07,m]]);
+  const descent=part(t,7.64,8.40),reaction=part(t,7.68,8.44);
+  pose(b,loc,t,{yaw:pi/2-.25*reaction,surface:bridgeHeight(loc.x)*(1-descent),fall:reaction,look:.10+.28*reaction,slip:.52*reaction*(1-part(t,8.28,8.96))});
+  const reach=part(t,6.45,7.59),drop=part(t,7.63,8.19);
+  const lead=V(bridgeNear-.30+.60*reach,.43+.084+.125*Math.sin(pi*reach)-.409*drop,m-.105);
+  const rear=V(bridgeNear-.26,.514,m+.109);
+  placeShoe(b,1,lead,pi/2,part(t,6.37,6.56)*(1-part(t,8.16,8.44)));
+  placeShoe(b,0,rear,pi/2,part(t,6.45,6.61)*(1-part(t,7.69,8.09)));
+  b.root.updateMatrixWorld(true);
+  support(b,0,b.legs[0][1].localToWorld(V(-.023,.019,.074)),part(t,8.48,9.34));
+ }
  function visitor(t,c){
-  if(id==='orchard_gate'&&c!=='A')return boardwalkVisitor(t,c);
+  if(id==='bridge'&&c==='A')return bridgeStep(t);
+  if(id==='wagon'&&c!=='A')return boardwalkVisitor(t,c);
   const A=c==='A',C=c==='C',cart=id==='cart',picnic=id==='lunch';
-  const contact=A?(cart?13.02:id==='orchard_gate'?9.24:16.15):(cart?19.0:18.2);
+  const contact=A?(cart?13.02:id==='wagon'?8.14:16.15):(cart?19.0:18.2);
   const stop=g-(cart?1.03:.78);
   let loc,yaw;
   if(!A&&blindTurn){
@@ -158,6 +179,7 @@ window.sceneReady=(async()=>{
    if(t<start){
     const pts=C?[[0,-4.43,.64],[3.45,-3.53,.64],[9,-3.25,.64],[start-1.38,-2.36,.65],[start,-1.68,.72]]:
      [[0,-4.28,m],[3.55,-3.58,m],[8.75,-3.58,m],[cart?12.85:11.72,stop,m],[cart?13.55:12.24,stop,m],[start,-1.68,.72]];
+    if(id==='bridge'&&!C){pts.splice(1,4,[3.50,-3.67,m],[7.75,-2.54,m],[8.60,bridgeNear-.51,m],[9.55,bridgeNear-.51,m],[11.75,-2.59,m+.29]);}
     if(id==='blocks'&&!C){pts[1]=[4,-3.86,m];pts[2]=[8.45,-3.03,m];}
     if(cart&&!C){pts.splice(3,2,[10.96,stop-.15,m],[11.65,stop-.02,m],[12.59,stop-.20,m+.65],[13.55,stop-.10,m+1.28]);}
     loc=path(t,pts);
@@ -167,21 +189,24 @@ window.sceneReady=(async()=>{
     const k=part(t,contact,contact+.70);loc={...loc,x:h+.035*k,z:z+.115-.26*k,walk:.86*(1-k)};yaw=pi-.26*k;
    }
   }else if(picnic&&!A){
-   const pts=C?[[0,-3.85,z+.86],[4,-3.09,z+.86],[10,-2.46,z+.86],[13.8,-1.55,z+.85]]:
-    [[0,-4.4,m],[3.5,-3.60,m],[9,-3.60,m],[11.4,stop,m],[12.25,stop,m],[14.1,-1.63,z+.85]];
-   pts.push([16.8,h-.11,z+.86],[17.56,h,z+.80],[18.20,h,z+.42],[24,h,z+.42]);
-   loc=path(t,pts);yaw=Math.PI/2+1.44*part(t,16.7,17.68);
-   if(!C){
-    if(t<9.14){loc=path(t,[[0,-4.22,m],[7.97,-2.11,m],[9.14,-2.11,m]]);yaw=pi/2*(1-part(t,8.40,9.14));}
-    else if(t<16.32){loc=carryWalk(t);yaw=loc.yaw;}
-    else{loc=path(t,[[16.32,h,2.31],[17.46,h,z+.80],[18.20,h,z+.42],[24,h,z+.42]]);yaw=mix(trayTrack(trayLength).yaw,pi,part(t,16.32,17.52));}
+   if(t<16.32){
+    if(C){loc=path(t,[[0,-3.85,z+.93],[4,-3.09,z+.94],[10.0,-2.30,z+.98],[13.8,-.54,z+1.04],[16.32,h,z+1.04]]);yaw=pi/2;}
+    else if(t<9.14){loc=path(t,[[0,-4.22,m],[7.97,-2.11,m],[9.14,-2.11,m]]);yaw=pi/2*(1-part(t,8.40,9.14));}
+    else{loc=carryWalk(t);yaw=loc.yaw;}
+   }else{
+    // Approach along the outside of the bench. First turn, then step
+    // backwards to its front edge; only the seated hips go above the wood.
+    const back=part(t,16.96,17.60),sit=part(t,17.61,18.42);
+    const breakSeat=part(t,19.24,19.93);
+    loc={x:h,z:z+1.04-.182*back-.308*sit+.045*breakSeat};
+    yaw=mix(pi/2,0,part(t,16.32,16.94));
    }
   }else{
-   const bump=cart?g-.92:id==='orchard_gate'?g-.50:id==='blocks'?g-.71:id==='lunch'?g-.39:g-.17;
-   const recoil=['orchard_gate','blocks','cart'].includes(id)?-.22:picnic?-.20:.20;
+   const bump=cart?g-.92:id==='wagon'?g-.50:id==='blocks'?g-.71:id==='lunch'?g-.39:g-.17;
+   const recoil=['wagon','blocks','cart'].includes(id)?-.22:picnic?-.20:.20;
    const pts=[[0,-4.28,m],[3.55,-3.58,m],[9,-3.58,m],[contact-1.04,bump-.45,m],[contact,bump,m],[contact+.69,bump+recoil,m+.09],[24,bump+recoil,m+.09]];
-   if(id==='orchard_gate'){
-    loc=path(t,[[0,-4.25,m],[4.0,-3.64,m],[7.60,-3.05,m],[9.24,-2.65,m],[9.86,-2.96,m+.26],[24,-2.96,m+.26]]);
+   if(id==='wagon'){
+    loc=path(t,[[0,-4.28,m],[3.5,-3.67,m],[6.95,-3.17,m],[8.14,-2.82,m],[8.93,-3.11,m+.16],[24,-3.11,m+.16]]);
    }else if(id==='blocks'){
     loc=path(t,[[0,-4.36,m],[4,-3.86,m],[8.45,-3.03,m],[14.8,-2.45,m],[contact,g-.84,m],[contact+.7,g-1.02,m+.05],[24,g-1.02,m+.05]]);
    }else{loc=path(t,pts);}
@@ -191,20 +216,36 @@ window.sceneReady=(async()=>{
   let sitting=0,lift=0;
   if(picnic){
    if(A){sitting=part(t,contact+.05,contact+.72);lift=-.642*sitting;}
-   else{const sit=part(t,17.54,18.18),collapse=part(t,18.25,18.78);sitting=sit;lift=-.222*sit-.417*collapse;}
+   else{const sit=part(t,17.61,18.42),collapse=part(t,19.24,19.93);sitting=sit;lift=-.224*sit-.41*collapse;}
   }
-  pose(b,loc,t,{yaw,slip,fall:picnic?0:fall,sitting,lift,look:.035+.31*fall+(c==='B'?.27*part(t,10.8,11.65)*(1-part(t,12.44,13.12)):0)});
+  const bench=picnic&&!A;
+  pose(b,loc,t,{yaw,slip:bench?0:slip,fall:picnic?0:fall,sitting,lift,
+   lean:bench?.24*part(t,17.51,18.10)*(1-part(t,18.39,18.83)):0,
+   surface:id==='bridge'&&!C?bridgeHeight(loc.x)*(1-part(t,9.6,12.1)):0,look:.035+.31*fall+(c==='B'?.27*part(t,10.8,11.65)*(1-part(t,12.44,13.12)):0)});
   if(picnic&&c==='B'&&t>=9.14&&t<16.32)plantTrayFeet(loc,t);
+  if(picnic&&A&&t>=15.90){
+   const skid=part(t,16.06,16.58),down=part(t,16.45,16.99),weight=part(t,15.90,16.09);
+   for(let j=0;j<2;j++){
+    const side=j?1:-1;
+    const sole=V(g-.36+(j?.39:.045)*skid+.065*down,.106+.023*Math.sin(pi*down),m-side*.112+.082*down);
+    placeShoe(b,j,sole,yaw,weight);
+   }
+   b.root.updateMatrixWorld(true);
+  }
+  if(bench&&t>=16.32){
+   const turn=part(t,16.32,16.94),stance=part(t,16.32,16.56);
+   for(let j=0;j<2;j++){
+    const side=j?1:-1,k=part(t,j?17.19:16.94,j?17.61:17.32);
+    const foot=V(h+side*.112*turn,.085+.065*Math.sin(pi*k)+.04*Math.sin(pi*turn),
+     z+1.04-side*.112*(1-turn)-.142*k+.035*part(t,19.28,19.95));
+    placeShoe(b,j,foot,yaw,stance);
+   }b.root.updateMatrixWorld(true);
+  }
   if(!picnic&&t>contact+.55){
    const knee=b.legs[0][1].localToWorld(V(-.023,.019,.074));
    support(b,0,knee,part(t,contact+.55,contact+1.39));
   }
   return {contact,loc};
- }
- const jumpPeriod=1.04;
- function jumpAngle(t){
-  // Three turns, finishing with the cord hanging in front of Nina.
-  return 2*pi*(Math.min(t,3*jumpPeriod)/jumpPeriod+.24)+1.34*part(t,3*jumpPeriod,3.85);
  }
  function owner(t){
   let x=g+.17,zz=m-.43,yaw=-.48;
@@ -214,21 +255,27 @@ window.sceneReady=(async()=>{
    zz=m-.93+.93*first+.96*next-.96*last;yaw=-pi/2;
   }
   if(id==='marbles'){x=g+.46;zz=m-.16;yaw=-1.8;}
-  if(id==='rope'){x=g+.01;zz=m;yaw=1.45;}
-  if(id==='orchard_gate'){
-   const at=gateWorld(-1.12,0,-.34,Math.min(t,8.36));
-   x=at.x;zz=at.z;yaw=gateAngle(Math.min(t,8.36));
-  }
+  if(id==='bridge'){x=g;zz=m-.84-panelSlide(t);yaw=0;}
+  if(id==='wagon'){x=-2.50;zz=wagonStart-1.245;yaw=0;}
   if(id==='lunch'){x=g+.12;zz=m-.64;yaw=-.35;}
   if(id==='cart'){x=1.92-.36*part(t,5.65,7.84);zz=m;yaw=-pi/2;}
   const walk=path(t,[[0,x,zz],[6.85,x,zz],[7.85,x+.35,zz-.10],[10.9,id==='cart'?2.36:2.18,m-.58],[24,id==='cart'?2.36:2.18,m-.58]]);
   // Walk around the stack from its far side. Keep Ava between the
   // serving table and the fence rather than crossing either bench.
   if(id==='lunch'&&t>=6.85){Object.assign(walk,path(t,[[6.85,x,zz],[7.9,x+.35,-2.57],[10.7,2.17,-2.57],[24,2.17,-2.57]]));}
-  if(id==='orchard_gate'){
-   if(t<8.38){Object.assign(walk,{x,z:zz,distance:2.25-1.24*(1.568-gateAngle(t)),walk:part(t,2.10,2.6)*(1-part(t,4.96,5.38))});}
-   else{Object.assign(walk,path(t,[[8.38,x,zz],[9.54,x+.42,zz-.04],[12.44,.32,zz-.02],[24,.32,zz-.02]]));yaw=pi/2*part(t,8.4,9.4);}
-   pose(a,walk,t,{yaw,look:.18,lean:.17*part(t,2.02,2.6)*(1-part(t,5.0,5.47))});return;
+  if(id==='wagon'){
+   const loc=path(t,[[0,x-.21,zz-.49],[4.82,x,zz],[7.92,x,zz],[9.1,x+.42,zz-.12],[12,x+1.46,zz+.13],[24,x+1.46,zz+.13]]);
+   const wind=part(t,5.46,6.34)*(1-part(t,6.52,kickTime)),strike=part(t,6.48,kickTime)*(1-part(t,7.15,7.82));
+   pose(a,loc,t,{yaw:1.39*part(t,7.95,8.87),look:.36*(1-part(t,7.46,8.26)),lean:.13*wind-.10*strike});
+   const leg=a.legs[1];leg[0].rotation.x+=.44*wind-.83*strike;
+   leg[1].rotation.x+=.73*wind+.20*strike;leg[2].rotation.x-=.36*wind-.36*strike;
+   a.root.updateMatrixWorld(true);return;
+  }
+  if(id==='bridge'){
+   const slide=panelSlide(t),release=part(t,8.24,8.82);
+   const loc=path(t,[[0,g,m-.82],[6.94,g,m-.82],[8.22,g,m-2.06],[9.02,g,m-2.06],[10.20,g+.24,m-2.18],[24,g+.24,m-2.18]]);
+   pose(a,loc,t,{yaw:.53*release,look:.43,lean:.26, surface:.396,crouch:.64*part(t,3.16,4.75)*(1-release)});
+   for(let j=0;j<2;j++)support(a,j,V(g+(j?1:-1)*.216,1.07,m-.56-slide),part(t,3.39,5.04)*(1-release));return;
   }
   if(id==='cart'){
    let lean=.31*part(t,5.01,5.91)*(1-part(t,7.80,8.54));
@@ -243,48 +290,7 @@ window.sceneReady=(async()=>{
    pose(a,walk,t,{yaw:mix(-pi/2,pi/2,part(t,8.53,9.46)),look:.28,lean:.14+.45*lower+.42*part(t,7.0,8.16)*(1-part(t,8.49,9.09)),crouch:.96*lower});return;
   }
   const work=part(t,2.75,4.10)*(1-part(t,6.08,6.85));
-  const angle=jumpAngle(t),cycle=angle/(2*pi)%1;
-  const flight=(cycle+.21)%1/.44,active=1-part(t,3.04,3.63);
-  const hop=(flight<1?4*flight*(1-flight):0)*active;
-  const gather=active*(.62*part(cycle,.56,.70)*(1-part(cycle,.70,.83))+
-   .54*part(cycle,.17,.26)*(1-part(cycle,.27,.43))+.25*hop);
-  const lean=id==='rope'?.55*part(t,3.55,4.59)*(1-part(t,5.3,6.25)):.21*work;
-  pose(a,walk,t,{yaw:mix(yaw,1.42,part(t,6.69,7.75))-.98*part(t,10,11.2),lean,crouch:id==='rope'?gather:0,look:.26*work,reach:work,lift:id==='rope'?.195*hop:0});
- }
- const droppedCord=new T.CatmullRomCurve3([[.22,-1.0],[-.08,-.70],[.16,-.39],[.31,-.055],[.115,.20],[-.205,.235],[-.335,.02],[-.16,-.175],[.085,-.048],[.21,.27],[.055,.59],[-.32,1.0]].map(([x,zz],i)=>V(g+x,.023+(i===8?.032:0),m+zz)));
- function skippingRope(t,A,greeting){
-  const angle=greeting?.56:jumpAngle(t),settle=greeting?0:part(t,3.48,5.42);
-  const stretch=greeting?0:part(t,3.63,4.55)*(1-part(t,5.30,6.13));
-  const tips=[];
-  for(let side=0;side<2;side++){
-   const sign=side?1:-1;
-   const grip=V(sign*(.334+.025*Math.cos(angle)),.87+.029*Math.sin(angle)-.11*stretch,.092+.056*Math.sin(angle));
-   const target=a.root.localToWorld(grip);support(a,side,target,1-(greeting?0:part(t,4.91+side*.18,5.35+side*.18)));
-   const hand=palm(a,side);
-   const end=V(g+(.18-.54*side),.034,m+sign*.93);
-   const release=greeting?0:part(t,4.91+side*.18,5.35+side*.18);
-   const handle=p.handles[side];handle.position.copy(hand).lerp(end,release);
-   const axis=V(sign*.68,-.24*Math.cos(angle),.48*Math.sin(angle)).applyAxisAngle(V(0,1,0),a.root.rotation.y);
-   axis.lerp(V(.50,0,sign*.866),release).normalize();
-   handle.quaternion.setFromUnitVectors(V(0,1,0),axis);
-   tips.push(handle.position.clone().addScaledVector(axis,.082));
-  }
-  const coords=[];
-  for(let i=0;i<=32;i++){
-   const u=i/32,arc=Math.sin(pi*u)**.78,pt=tips[0].clone().lerp(tips[1],u);
-   const delta=V(-.19*Math.sin(2*pi*u),-1.07*Math.cos(angle)*arc,1.15*Math.sin(angle)*arc);
-   delta.applyAxisAngle(V(0,1,0),a.root.rotation.y);pt.addScaledVector(delta,1-settle);
-   const floor=droppedCord.getPointAt(u);
-   const snag=A?part(t,16.0,16.28)*(1-part(t,16.39,16.98))*Math.sin(pi*u)**6:0;
-   floor.x+=.18*snag;floor.y+=.115*snag;
-   floor.addScaledVector(tips[0].clone().sub(droppedCord.getPoint(0)),(1-u)**10);
-   floor.addScaledVector(tips[1].clone().sub(droppedCord.getPoint(1)),u**10);
-   pt.lerp(floor,settle);pt.y=Math.max(.019,pt.y);
-   coords.push(pt);
-  }
-  coords[0]=tips[0];coords[32]=tips[1];
-  const newGeo=new T.TubeGeometry(new T.CatmullRomCurve3(coords),48,.016,8,false);
-  p.cord.geometry.dispose();p.cord.geometry=newGeo;
+  pose(a,walk,t,{yaw:mix(yaw,1.42,part(t,6.69,7.75))-.98*part(t,10,11.2),lean:.21*work,look:.26*work,reach:work});
  }
  function objects(t,c,greeting=false){
   const A=c==='A';
@@ -305,10 +311,11 @@ window.sceneReady=(async()=>{
     if(i===15&&A)o.position.x+=.35*part(t,16.09,16.53);
     o.visible=t>=start;
    });p.drip.position.y=.45-.411*((t*1.71)%1);
-  }else if(id==='rope'){skippingRope(t,A,greeting);}
-  else if(id==='orchard_gate'){
-   p.gate.rotation.y=gateAngle(t);
-   if(!greeting)support(a,0,p.gate.localToWorld(p.gateGrip.clone()),part(t,.91,1.86)*(1-part(t,8.12,8.39)));
+  }else if(id==='bridge'){
+   p.panel.position.set(g,.43,m-panelSlide(t));
+  }else if(id==='wagon'){
+   const travel=wagonTravel(t);p.wagon.position.set(-2.38,.003,wagonStart+travel);
+   for(const wheel of p.wagonWheels)wheel.rotation.x=travel/.174;
    const drop=!A?part(t,18.53,18.82):0;p.board.forEach((o,i)=>{o.rotation.z=(i?1:-1)*.99*drop;});
   }else if(id==='blocks'){
    const [base,middle,top]=p.blocks;
@@ -340,7 +347,7 @@ window.sceneReady=(async()=>{
    const water=end.clone().sub(spout);p.stream.position.copy(spout).lerp(end,.5);p.stream.scale.y=water.length();p.stream.quaternion.setFromUnitVectors(V(0,1,0),water.normalize());p.stream.visible=t>4.11&&t<5.64;
    p.wet.scale.setScalar(Math.max(.001,part(t,4.14,5.96)));
    const skid=part(t,16.03,16.58);p.ripple.visible=A&&t>16.04&&t<16.62;
-   p.ripple.position.set(g-.32+.083*skid,.044,m+.09);p.ripple.scale.set(.035+.16*skid,.035+.075*skid,1);
+   p.ripple.position.set(g-.33+.37*skid,.044,m-.118);p.ripple.scale.set(.035+.16*skid,.035+.075*skid,1);
 
    // Both grips follow a level tray. Its position leads the arms so the
    // walking arm swing cannot pull the hands through the rim.
@@ -349,7 +356,7 @@ window.sceneReady=(async()=>{
    p.tray.position.copy(shoulders).add(V(0,-.195-offer,.241).applyQuaternion(b.root.quaternion));
    p.tray.rotation.set(0,b.root.rotation.y,0);
    for(let j=0;j<2;j++)support(b,j,p.tray.localToWorld(V(j?.242:-.242,-.025,.034)),1);
-   const drop=!A?part(t,18.24,18.70):0;
+   const drop=!A?part(t,19.14,19.86):0;
    p.seatHalves.forEach((o,i)=>{
     const side=i?1:-1,angle=.68*drop,overhang=.24+.14*drop;
     o.rotation.z=side*angle;
@@ -415,7 +422,7 @@ window.sceneReady=(async()=>{
      dir=V(-.76,.47,.40).normalize();
      if(id==='marbles'&&close>.01){width-=.74*close;aim.y-=.12*close;}
      if(id==='marbles'&&t>=3.66&&t<=7.1){aim.set(g+.02,.49,m);width=2.58;dir=V(-.80,.87,.32).normalize();}
-     if(id==='rope'){aim.z=mix(aim.z,m,1-part(t,7.75,9.2));width=mix(width,4.82,(1-part(t,2.8,3.6)));aim.y+=.15;}
+     if(id==='bridge'){aim.z=mix(aim.z,m,1-part(t,7.75,9.2));width=mix(width,4.82,(1-part(t,2.8,3.6)));aim.y+=.15;}
      if(cart){aim.x=mix(-.35,.42,close);aim.z=m;aim.y=1.03;width=mix(6.15,4.55,close);dir=V(-.30,.84,-1).normalize();}
     }else if(route){
      // Walk up behind the child, then cut across the axis of the narrow
@@ -427,7 +434,7 @@ window.sceneReady=(async()=>{
     }else if(id==='marbles'){
      const follow=part(t,10.0,13.80);dir.lerp(V(-.95,.67,.42).normalize(),follow).normalize();
      aim.set(mix(-1.5,g-.27,follow),.73,mix(-.45,m,follow));width=mix(5.75,3.36,follow);
-    }else if(id==='rope'){
+    }else if(id==='bridge'){
      dir.lerp(V(-.79,.56,-.44).normalize(),part(t,10.2,14.1)).normalize();width=mix(width,3.62,end);
     }else if(id==='blocks'){
      dir=V(-.85,.82,.19).normalize();width=mix(width,3.68,end);
@@ -436,18 +443,24 @@ window.sceneReady=(async()=>{
      aim.set(mix(-.34,g-.48,k),.70,m);width=mix(6.3,4.7,k);
     }
    }
-   if(id==='orchard_gate'&&t<13.66){
-    const k=part(t,1.50,2.44)*(1-part(t,11.51,13.66));
-    dir.lerp(V(-.42,.69,-.95).normalize(),k).normalize();aim.lerp(V(-2.02,.72,m-.28),k);width=mix(width,4.35,k);
+   if(id==='wagon'&&(t<12.12||c==='A')){
+    const fade=c==='A'?1:1-part(t,10.32,12.12);
+    dir.lerp(V(.72,.95,.62).normalize(),fade).normalize();aim.lerp(V(-2.62,.84,-2.84+.56*part(t,6.96,8.46)),fade);
+    width=mix(width,5.85-.26*part(t,4,6.35)+.28*part(t,9.4,10.7),fade);
+    if(c==='A'&&t>=9.57){dir=V(-.72,.68,.80).normalize();const end=part(t,9.57,10.90);aim.lerp(V(-2.80,.62,m),end);width=mix(width,3.54,end);}
+   }
+   if(id==='bridge'&&(t<10.46||c==='A')){
+    dir=V(-.67,1.06,.66).normalize();aim.set(g-.30,1.02,m-.52);width=4.78;
+    if(c==='A'){const k=part(t,8.65,10.50);width=mix(width,3.57,k);aim.z=mix(aim.z,m,k);}
    }
    if(id==='blocks'&&(t<10.85||c==='A')){
     dir=V(-.37,.73,-1).normalize();
     aim.set(g-(t<10.85?.22:.58),.76,m);width=t<10.85?4.36:3.70;
    }
    if(id==='cart'&&t>=3.15&&t<9.3){const k=part(t,3.15,3.75);aim.lerp(V(1.18,1.21,m),k);width=mix(width,4.52,k);dir.lerp(V(-.20,.63,-1.0).normalize(),k).normalize();}
-   if(id==='lunch'&&c==='A'&&t>10){const side=part(t,10.0,14.45);dir.lerp(V(-.37,.54,-.83).normalize(),side).normalize();aim.x=mix(aim.x,g-.46,side);width=mix(width,3.62,end);}
+   if(id==='lunch'&&c==='A'&&t>10){const side=part(t,10.0,14.45);dir.lerp(V(-.70,.66,-.82).normalize(),side).normalize();aim.x=mix(aim.x,g-.50,side);aim.y=mix(aim.y,.95,side);width=mix(width,3.90,end);}
    if(id==='lunch'&&c==='B'&&t>8.4&&t<16.85){const follow=part(t,8.4,9.25)*(1-part(t,15.48,16.85));aim.lerp(V(b.root.position.x,.72,b.root.position.z),follow);width=mix(width,4.58,follow);}
-   if(id==='lunch'&&c!=='A'&&t>15){dir.lerp(V(-.87,.48,.48).normalize(),part(t,15,16.85)).normalize();aim.z=mix(aim.z,z+.38,end);width=mix(width,3.25,end);}
+   if(id==='lunch'&&c!=='A'&&t>15){dir.lerp(V(-.98,.47,.51).normalize(),part(t,15,16.35)).normalize();aim.x=mix(aim.x,h,end);aim.z=mix(aim.z,z+.62,end);width=mix(width,3.57,end);}
    if(c==='C'&&t<3.46){
     const join=part(t,2.65,3.46);
     aim.lerp(V(-2.65,.72,.19),1-join);width=mix(6.66,width,join);
@@ -462,15 +475,15 @@ window.sceneReady=(async()=>{
    const loc=own?{x:a.root.position.x,z:a.root.position.z}:{x:-3.12,z:m+.16};
    if(own&&id==='cart'){loc.x=1.85;loc.z=m-.41;}
    if(own&&id==='blocks'){loc.x=g+.72;loc.z=m+.025;}
-   const handsBusy=own&&id==='rope'||!own&&id==='lunch';
+   const handsBusy=!own&&id==='lunch';
    const wave=part(t,.14,.76)*(1-part(t,2.14,2.88));
    if(own)pose(b,{x:-4.50,z:m-.08},t,{yaw:.29});
-   pose(who,loc,t,{yaw:own&&id==='cart'?-2.88:own&&id==='rope'?-1.13:own&&id==='blocks'?2.62:own&&id==='orchard_gate'?-2.16:own&&id==='lunch'?-2.14:-.22,wave:handsBusy?0:wave,waveSide:own?0:1,
+   pose(who,loc,t,{yaw:own&&id==='cart'?-2.88:own&&id==='bridge'?-.64:own&&id==='blocks'?2.62:own&&id==='wagon'?-1.27:own&&id==='lunch'?-2.14:-.22,wave:handsBusy?0:wave,waveSide:own?0:1,
     reach:!own&&id==='lunch'?.88:0,both:!own&&id==='lunch',
-    surface:own&&id==='cart'?.64:0,look:handsBusy?.14*Math.sin(t*3.1)*wave:0});
+    surface:own&&id==='cart'?.64:own&&id==='bridge'?.396:0,look:handsBusy?.14*Math.sin(t*3.1)*wave:0});
    objects(0,'B',true);aim.set(loc.x,.89,loc.z);width=4.0;
-   if(own&&id==='rope'){dir=V(-.88,.43,.25).normalize();aim.set(g,.82,m);width=3.78;}
-   if(own&&id==='orchard_gate'){dir=V(-.81,.48,-.52).normalize();aim.set(loc.x+.15,.85,loc.z+.04);width=3.68;}
+   if(own&&id==='bridge'){dir=V(-.84,.69,.46).normalize();aim.set(g,1.15,loc.z+.14);width=3.95;}
+   if(own&&id==='wagon'){dir=V(-1,.63,.16).normalize();aim.set(loc.x,.83,loc.z+.53);width=3.90;}
    if(own&&id==='blocks'){dir=V(.54,.56,-1).normalize();aim.set(loc.x,.86,loc.z);width=3.62;}
    if(own&&id==='cart'){dir=V(-.22,.51,-1).normalize();aim.set(1.56,1.47,m);width=3.80;}
    if(own&&id==='lunch'){dir=V(-.74,.52,-.48).normalize();aim.set(loc.x-.10,.85,loc.z);width=3.35;}

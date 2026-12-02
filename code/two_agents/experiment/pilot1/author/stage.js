@@ -68,7 +68,7 @@ const stage=(()=>{
  }else{
   for(let i=0;i<15;i++){
    const x=-14+i*2.1;
-   const setback=['cart','orchard_gate'].includes(id)&&x>-5&&x<6?9:0;
+   const setback=['cart','wagon'].includes(id)&&x>-5&&x<6?9:0;
    tree(x,-6.2-(i%3)*1.2-setback,2.2+(i%5)*.21,i);
   }
   for(let i=0;i<6;i++){
@@ -78,26 +78,29 @@ const stage=(()=>{
    for(const dx of [-.9,.8])box(scene,x+dx,2,z+1.26,.68,.83,.07,0x78b6cd);
   }
   box(scene,0,-.032,-1.40,13,.07,2.40,0xdcb78d);box(scene,-2.72,-.03,.13,2.1,.07,3.55,0xe1bd95);
-  box(scene,0,-.031,1.48,13,.07,1.86,id==='orchard_gate'?0xae8e66:0xdfbc93);
-  fence(-6,6,-2.65);fence(2.15,5.76,.30);
+  box(scene,0,-.031,1.48,13,.07,1.86,id==='wagon'?0xae8e66:0xdfbc93);
+  if(id==='wagon'){fence(-6,-2.97,-2.68);fence(-1.70,6,-2.68);}
+  else if(id==='bridge'){fence(-6,6,-4.02);}
+  else{fence(-6,6,-2.65);}
+  fence(2.15,5.76,.30);
  }
  // The primary opening is between the back fence/wall and the end of the divider.
  // The return face of the partition hides the second hazard from a child at the fork.
  if(id==='blocks'||id==='marbles')shelf(1.0,.13,4.24,1.25);
- else if(id==='rope'){
+ else if(id==='bridge'){
   box(scene,1,.7,.12,4.24,1.4,.46,0xb76c52);
   for(let i=0;i<6;i++){box(scene,1,.14+i*.23,.36,4.24,.022,.016,0xe4be92);for(let k=0;k<7;k++)box(scene,-.99+k*.62+(i%2)*.3,.25+i*.23,.36,.018,.21,.015,0xe6c29d);}
   box(scene,1,1.43,.12,4.43,.12,.58,0xc48a62);
  }else if(id==='cart'){hedge(1.78,.12,2.68,1.17);hedge(-.34,.12,1.56,.34);}
  else hedge(1,.12,4.24,1.17);
  const mainZ=-1.38,gateX=-1.20;
- const blindTurn=['marbles','rope','blocks','cart'].includes(id);
+ const blindTurn=['marbles','bridge','blocks','cart'].includes(id);
  const altZ=blindTurn?1.20:1.53,failX=blindTurn?.83:1.0;
  const blindWalls=[];
  if(blindTurn){
   // Both entrances feed a right-angle passage. The viewer can look over the set
   // but a child walking alongside the inner wall cannot see through its end.
-  const brick=id==='rope',leaf=id==='cart';
+  const brick=id==='bridge',leaf=id==='cart';
   const finishColor=brick?0xb76c52:leaf?0x648e50:id==='blocks'?0xc28c57:0x86b9b0;
   function innerWall(x,z,w,d){
    const wall=box(scene,x,.91,z,w,1.82,d,finishColor);blindWalls.push(wall);
@@ -125,19 +128,13 @@ const stage=(()=>{
   if(!indoor){box(scene,.68,-.017,1.86,6.07,.052,1.04,0xd4aa7c);}
  }
  const props={},colors=[0xe96641,0x437cbf,0xf3c850,0x419d82,0x996abc,0x56b6c1];
- function puddle(p,x,z,rx,rz,color){
-  const g=group(p);g.position.set(x,.014,z);
-  for(let i=0;i<7;i++){const a=2*Math.PI*i/7;orb(g,Math.cos(a)*rx*.30,0,Math.sin(a)*rz*.29,rx*(.66+.08*(i%2)),.014,rz*.69,color,true);}
-  if(color===0x59b6cc||color===0x58adcb){g.traverse(o=>{if(o.isMesh){o.material.transparent=true;o.material.opacity=.67;o.material.depthWrite=false;o.castShadow=false;}});}
-  for(let i=0;i<3;i++)orb(g,.08+.14*i,.016,.08*i,.13,.006,.022,0xc3e4dd);return g;
- }
  function acrossPassage(color){
   const g=group();g.position.set(failX,.031,altZ);g.rotation.y=Math.PI/2;
   const pts=[[-.17,-.40],[.40,-.40],[.48,-.26],[.44,-.10],[.50,.11],[.41,.34],[.42,.43],[-.19,.43],[-.16,.28],[-.20,.12],[-.15,-.08],[-.18,-.24]];
   const shape=new T.Shape();pts.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath();
   const patch=mesh(g,new T.ShapeGeometry(shape),color,0,0,0,true);patch.rotation.x=-Math.PI/2;patch.castShadow=false;
   if(id==='marbles'){patch.material.transparent=true;patch.material.opacity=.81;}
-  for(let i=0;i<6;i++){const x=-.11+.125*i,z=.35*Math.sin(2.4*i);orb(g,x,.006,z,.054+.008*i,.002,.009,id==='rope'?0xa38264:id==='blocks'?0x9fbeee:0xb7e6e5);}
+  for(let i=0;i<6;i++){const x=-.11+.125*i,z=.35*Math.sin(2.4*i);orb(g,x,.006,z,.054+.008*i,.002,.009,id==='bridge'?0xa38264:id==='blocks'?0x9fbeee:0xb7e6e5);}
   return g;
  }
  function table(x,z){const g=group();g.position.set(x,0,z);
@@ -159,7 +156,7 @@ const stage=(()=>{
   box(scene,2.23,.018,mainZ,1.8,.037,1.33,0xe39e71);
   for(let i=0;i<3;i++)box(scene,2.22+i*.22,.18,-2.08,.22,.33,.22,colors[i]);
  }
- if(id==='rope'){gateway(gateX,mainZ-1.13,mainZ+1.15,0x4b8e77);gateway(2.65,altZ-.93,altZ+.97,0x4b8e77);}
+ if(id==='bridge')gateway(2.65,altZ-.93,altZ+.97,0x4b8e77);
  if(id==='cart'){gateway(gateX,mainZ-.82,mainZ+.82,0x447d67);
   for(const side of [-1,1])box(scene,gateX,.38,mainZ+side*1.04,.12,.74,.48,0xad8b63);}
  if(id==='marbles'){
@@ -186,31 +183,61 @@ const stage=(()=>{
   tube(fountain,[[-.12,.85,.18],[-.13,.68,.19],[-.11,.46,.20]],.010,0x8cdce2);
   tube(scene,[[.78,.041,.63],[.79,.041,.72],[.84,.041,.84]],.014,0x64b9cc);
   props.drip=orb(scene,.78,.40,.65,.014,.030,.014,0x6ab6cf,true);
- }else if(id==='rope'){
-  props.rope=group();
-  props.handles=[-1,1].map(()=>{const h=group(props.rope);cyl(h,0,0,0,.024,.15,0x246eaa);cyl(h,0,.071,0,.026,.021,0xffda66);cyl(h,0,-.071,0,.027,.020,0x194d70);return h;});
-  props.cord=mesh(props.rope,new T.BufferGeometry(),0xe65241,0,0,0);
+ }else if(id==='bridge'){
+  // Short banks expose the shallow bed under the sliding deck panel.
+  const rise=.43,near=gateX-.54,far=gateX+.54;
+  function bank(x0,y0,x1,y1){
+   const profile=new T.Shape();profile.moveTo(x0,0);profile.lineTo(x1,0);profile.lineTo(x1,y1);profile.lineTo(x0,y0);profile.closePath();
+   mesh(scene,new T.ExtrudeGeometry(profile,{depth:1.02,bevelEnabled:false}),0xc99765,0,0,mainZ-.51);
+  }
+  bank(near-1.35,.012,near-.34,rise);bank(near-.34,rise,near,rise);
+  bank(far,rise,far+.39,rise);bank(far+.39,rise,far+1.40,.012);
+  for(const xx of [near,far])box(scene,xx,.19,mainZ,.075,.38,1.07,0x8e735c);
+  box(scene,gateX,.012,mainZ,1.03,.022,1.17,0xa78263);
+  for(let i=0;i<17;i++)orb(scene,gateX+.40*Math.sin(i*4.1),.029,mainZ+.48*Math.cos(i*2.32),.041,.017,.029,0xc5a381);
+  for(const xx of [near-.24,far+.24]){
+   box(scene,xx,.60,mainZ+.55,.09,1.20,.085,0x528576);
+   box(scene,xx,.53,mainZ-.55,.085,1.06,.085,0x528576);
+  }
+  bar(scene,V(near-.24,1.05,mainZ+.55),V(far+.24,1.05,mainZ+.55),.035,0x568f7c);
+  box(scene,gateX,.198,mainZ-1.55,1.12,.396,2.04,0xb08966);
+  for(const dx of [-.60,.60])box(scene,gateX+dx,.45,mainZ-1.73,.075,.90,2.30,0x86a483);
+  box(scene,gateX,.174,mainZ+.72,1.03,.35,.24,0x83a180);
+  const panel=props.panel=group();
+  for(let i=0;i<5;i++)box(panel,-.448+i*.224,-.042,0,.219,.084,1.05,i%2?0xe6ae68:0xf0bf7c);
+  for(const side of [-1,1])box(panel,0,-.070,side*.49,1.14,.085,.060,0x4d948e);
+  for(const dx of [-.219,.219])bar(panel,V(dx,0,-.46),V(dx,.64,-.56),.022,0x356d6c);
+  bar(panel,V(-.25,.64,-.56),V(.25,.64,-.56),.031,0x3d8280);
   props.mud=acrossPassage(0x765035);
- }else if(id==='orchard_gate'){
-  // The hinged leaf closes the entire opening between the fence and orchard hedge.
-  const x=gateX+.16,hingeZ=mainZ-.70,length=1.69;
-  const gate=props.gate=group();gate.position.set(x,0,hingeZ);
-  for(const zz of [hingeZ-.065,hingeZ+length+.095]){
-   box(scene,x,.65,zz,.14,1.30,.14,0x366f61);orb(scene,x,1.31,zz,.09,.055,.09,trim);
+ }else if(id==='wagon'){
+  // A side opening lets the pull-wagon roll into the lane between the planters.
+  for(const [x,z,len] of [[-3.34,-2.38,1.07],[-2.30,-.22,1.62]]){
+   box(scene,x,.19,z,len,.38,.38,0xbc8051);box(scene,x,.39,z,len+.04,.07,.42,0xe2ae75);
+   for(let i=0;i<6;i++)orb(scene,x+len*((i+.5)/6-.5),.47,z,.16,.14,.14,i%2?0x6aa45d:0x72ad65);
   }
-  for(const zz of [hingeZ-.35,hingeZ+length+.28])box(scene,x,.44,zz,.10,.80,.40,0x8eaa75);
-  for(const y of [.29,.79])box(gate,-length/2,y,0,length,.095,.076,0xb8543f);
-  for(let i=0;i<7;i++){const xx=-.08-i*.254,height=1.04-.11*Math.sin(i*Math.PI/6);
-   box(gate,xx,(height+.13)/2,0,.135,height-.13,.085,0xdb7657);
-   orb(gate,xx,height,0,.067,.037,.043,0xed9270);
+  const wagon=props.wagon=group();props.wagonWheels=[];
+  box(wagon,0,.291,0,.68,.090,1.38,0xd84536);
+  for(const side of [-1,1]){
+   box(wagon,side*.335,.427,0,.065,.237,1.39,0xd74a3b);
+   box(wagon,side*.34,.554,0,.083,.034,1.43,0xff7962);
+   box(wagon,0,.424,side*.674,.65,.238,.068,0xd84838);
+   box(wagon,0,.55,side*.679,.72,.032,.09,0xff7962);
   }
-  bar(gate,V(-.06,.28,-.07),V(-1.57,.81,-.07),.044,0x934436);
-  for(const y of [.28,.82]){cyl(scene,x,y,hingeZ,.061,.16,0x485963);box(gate,-.22,y,.059,.39,.055,.022,0x58646d);}
-  props.gateGrip=V(-1.22,.86,-.092);bar(gate,V(-1.32,.86,-.092),V(-1.08,.86,-.092),.032,0x4c6269);
+  box(wagon,0,.340,0,.585,.016,1.25,0xf17859);
+  for(const dz of [-.45,.45]){bar(wagon,V(-.43,.18,dz),V(.43,.18,dz),.037,0x454b58);
+   for(const side of [-1,1]){
+    const wheel=group(wagon);wheel.position.set(side*.373,.18,dz);
+    const tire=cyl(wheel,0,0,0,.174,.099,0x393f4b);tire.rotation.z=Math.PI/2;
+    const hub=cyl(wheel,side*.055,0,0,.092,.024,0xf3cb84);hub.rotation.z=Math.PI/2;
+    for(const a of [0,2.094,4.189])bar(wheel,V(side*.068,0,0),V(side*.068,.066*Math.cos(a),.066*Math.sin(a)),.010,0x976e4c);
+    props.wagonWheels.push(wheel);
+   }}
+  bar(wagon,V(0,.27,.68),V(0,.78,.79),.024,0x43525b);
+  tube(wagon,[[-.10,.81,.80],[-.09,.88,.81],[.09,.88,.81],[.10,.81,.80],[0,.78,.79],[-.10,.81,.80]],.021,0x43525b);
   props.board=[];
   box(scene,.0,.04,altZ,12,.09,1.77,0x725d50);
   for(const zz of [-.78,.78])box(scene,.05,.11,altZ+zz,12,.19,.1,0x795c46);
-  for(let i=-10;i<=12;i++){const x=1+i*.45;if(i){box(scene,x,.22,altZ,.437,.105,1.80,i%2?0xc69160:0xd7a570);continue;}
+  for(let i=-15;i<=11;i++){const x=1+i*.45;if(i){box(scene,x,.22,altZ,.437,.105,1.80,i%2?0xc69160:0xd7a570);continue;}
    for(const side of [-1,1]){const hinge=group();hinge.position.set(x+side*.217,.22,altZ);
     box(hinge,-side*.11,0,0,.217,.105,1.8,0xd2a06f);props.board.push(hinge);}}
  }else if(id==='blocks'){
@@ -232,6 +259,10 @@ const stage=(()=>{
   props.wet=acrossPassage(0x417dcc);const can=tin(scene,0x5078a7);
   can.position.set(.57,.10,.91);can.rotation.z=1.46;
  }else if(id==='lunch'){
+  // A flush tiled patio still shows its grout through the spilled water.
+  box(scene,-.08,.000,mainZ,4.96,.014,2.31,0x887e76);
+  for(let ix=0;ix<8;ix++)for(let iz=0;iz<4;iz++)
+   box(scene,-2.25+ix*.62,.009,mainZ+(iz-1.5)*.577,.608,.010,.565,(ix+iz)%2?0xe9cfab:0xe1bfa0);
   props.first=table(.86,mainZ);props.second=table(failX,altZ);props.second.bench.visible=false;
   props.seatHalves=[-1,1].map(side=>{
    const pivot=group(props.second.group);pivot.position.set(side*.91,.40,.41);
@@ -240,7 +271,10 @@ const stage=(()=>{
    outline.lineTo(0,.257);outline.closePath();
    const seat=mesh(pivot,new T.ExtrudeGeometry(outline,{depth:.102,bevelEnabled:false}),plank,0,.052,0);
    seat.rotation.x=Math.PI/2;return pivot;
-  });props.wet=puddle(scene,gateX,mainZ,.66,1.18,0x58adcb);
+  });props.wet=group();props.wet.position.set(gateX,.021,mainZ);
+  const pool=new T.Shape();for(let i=0;i<=72;i++){const a=i*Math.PI/36,k=1+.058*Math.sin(3*a)+.035*Math.sin(7*a),x=.70*Math.cos(a)*k,y=1.12*Math.sin(a)*k;if(i)pool.lineTo(x,y);else pool.moveTo(x,y);}
+  const film=mesh(props.wet,new T.ShapeGeometry(pool),0x42a7c1,0,0,0,true);film.rotation.x=-Math.PI/2;film.material.transparent=true;film.material.opacity=.53;film.material.depthWrite=false;film.castShadow=false;
+  for(const [x,zz] of [[-.31,.30],[.22,-.53],[.04,.70]])orb(props.wet,x,.005,zz,.105,.002,.012,0xc5e4df);
   props.ripple=mesh(scene,new T.TorusGeometry(1,.029,6,40),0xc4eeea,0,.041,0);props.ripple.rotation.x=-Math.PI/2;props.ripple.castShadow=false;
   // An open, handled enamel cup. Its grip sits outside the vessel.
   const cup=props.cup=group();
@@ -285,12 +319,12 @@ const stage=(()=>{
   for(const [dx,dz,ang,size] of [[.00,.02,.1,1.14],[-.24,-.02,.62,.94],[.26,-.10,-.24,1.02],[-.12,-.24,.80,.92]])props.peels.push(banana(failX+dx,altZ+dz,ang,size));
 
  }
- const signX=['cart','orchard_gate'].includes(id)?4.65:0;
+ const signX=['cart','wagon','bridge'].includes(id)?4.65:0;
  sign(indoor?backWall:scene,signX,indoor?3.53:2.42,indoor?-2.79:-3.02,ctx.name,'#31685d',3.45);
  if(!indoor){
   // A planted border encloses the fork. The two gaps are the two entrances.
-  for(let i=0;i<31;i++){const x=-5.6+i*.36;const stone=orb(scene,x,.055,2.64,.20,.10,.13,i%2?0xb59e81:0xc2a789);}
-  for(let i=0;i<51;i++){const x=-6+i*.245,zz=-3.2-.25*Math.cos(i*2.2);if(i%3===0){cyl(scene,x,.23,zz,.018,.44,0x4f883f);orb(scene,x,.46,zz,.10,.064,.09,colors[i%6]);}}
+  for(let i=0;i<31;i++){const x=-5.6+i*.36;const stone=orb(scene,x,.055,id==='lunch'?3.08:2.64,.20,.10,.13,i%2?0xb59e81:0xc2a789);}
+  for(let i=0;i<51;i++){const x=-6+i*.245,zz=-3.2-.25*Math.cos(i*2.2);if(id==='wagon'&&x>-3.16&&x<-1.61)continue;if(i%3===0){cyl(scene,x,.23,zz,.018,.44,0x4f883f);orb(scene,x,.46,zz,.10,.064,.09,colors[i%6]);}}
  }
  if(!indoor)for(const x of [-1.48,1.48])box(scene,x+signX,1.31,-3.08,.11,2.29,.12,wood);
  return {T,canvas,scene,backWall,camera,renderer,id,ctx,props,group,V,indoor,blindTurn,blindWalls,gateX,mainZ,altZ,failX};
