@@ -388,7 +388,7 @@ def picnic_story(t,c):
     kite.location=(1.22+.10*math.sin(.7*t),1.69,2.47+.08*math.sin(.64*t))
     kite.rotation_euler.y=.12*math.sin(.78*t)
 def hallway_story(t,c):
-    effects.swing_door(door,t,c)
+    effects.swing_door(door,t-2.54 if c==1 else t,c)
     spill=ease(1.37,2.58,t);depart=ease(5.05,7.80,t)
     x=-.28+2.67*depart;y=.40+.97*depart
     notice=ease(1.08,1.83,t)*(1-depart)
@@ -421,52 +421,13 @@ def hallway_story(t,c):
     f=ease(1.20,1.34,t)*(1-ease(1.60,1.79,t))
     stream.scale=(max(.001,f),max(.001,f),max(.001,(nozzle.z-.014)/.8*f))
     wet.location=(0,-.18,0);wet.scale=(max(.001,spill),max(.001,spill),max(.001,spill))
-    # Initially inside the side room, with a wall across her line of sight.
-    ax=travel(t,[(10.9,-3.66),(12.16,-2.54),(13.57,-2.52),(14.65,-2.05),(16.36,-1.00),(16.69,-.85),(17.30,-.53),(18.53,.25),(19.14,.60),(19.79,.49)])
-    ay=travel(t,[(10.9,1.68),(12.16,1.30),(13.57,.25),(14.65,-.26),(16.36,-.265),(19.18,-.28)])
+    # The contact solve and the ordinary walk both start from the rest axes.
+    for joint in [j for leg in actor['legs'] for j in leg]+actor['ankles']:
+        joint.rotation_euler=(0,0,0)
     if c==1:
-        for joint in [j for leg in actor['legs'] for j in leg]+actor['ankles']:
-            joint.rotation_euler=(0,0,0)
-        ax=travel(t,[(10.9,-3.66),(11.86,-2.48),(12.92,-2.40),(13.60,-2.47),(14.11,-2.46),
-                     (14.37,-2.23),(14.63,-2.03),(14.95,-1.73),(15.35,-1.45),
-                     (15.64,-1.20),(15.96,-.98),(16.55,-.81),(17.30,-.53),(19.14,.60),(19.79,.49)])
-        ay=travel(t,[(10.9,1.68),(11.86,1.30),(12.38,1.07),(13.24,.29),(13.95,-.012),
-                     (14.67,-.19),(16.36,-.265),(19.18,-.28)])
-    skating=ease(16.40 if c==0 else 16.55,17.35,t)*(1-ease(19.19,20.62,t))
-    energy=ease(10.9,11.54,t)*(1-ease(16.45,17.43,t))
-    dist=(ax+3.66)+(1.68-ay)
-    pelvis,legs,ankles,swing=gait(dist*(1.26 if c==0 else 1),energy)
-    run=ease(12.8,14.20,t)*(1-ease(16.48,17.18,t)) if c==0 else 0
-    pulse=math.sin(dist*10.3)
-    pelvis+=.062*abs(pulse)*run
-    legs=[(hip-6*run,knee+max(0,side*pulse)*42*run) for (hip,knee),side in zip(legs,(-1,1))]
-    lunge=((-62,40),(20,44)) if c!=2 else ((-35,49),(21,29))
-    legs=blend_angles(legs,lunge,skating)
-    if c==1:
-        # The leading sole skids along the wet tile before the torso recoils.
-        skid=ease(16.32,16.79,t)*(1-ease(17.64,18.26,t))
-        reach_foot=foot_angles(.07+.27*ease(16.32,16.85,t),.50)
-        legs=blend_angles(legs,(reach_foot,(12,46)),skid)
-        pelvis=mix(pelvis,-.110,skid)
-    looking=ease(12.8,14.6,t)*(1-ease(17.18,18.28,t)) if c==0 else 0
-    spot=ease(14.62,15.70,t)*(1-ease(18.42,19.16,t)) if c==2 else 0
-    yaw=5+78*ease(13.10,15.25,t)-23*skating*(c==2)
-    if c==1:yaw=5+78*ease(13.06,13.91,t)
-    pose(actor,(ax,ay,pelvis-.113*skating),yaw,pitch=7*energy+(-24 if c==1 else 7)*skating,
-         gaze=25*spot-7*looking,turn=91*looking,roll=(14 if c==1 else 4)*skating,stride=swing,legs=legs,
-         arms=blend_angles(((swing*.8,-26,6),(-swing*.8,-25,6)),((-48,-26,27),(19,-33,29)),skating))
-    if c==1:
-        handle=transform(door)@Vector((.80,.09,.91))
-        reach(actor,0,handle,ease(11.47,11.84,t)*(1-ease(12.16,12.52,t)))
-    actor['body'].rotation_euler.z+=rad(39*looking)
-    for a,leg,q in zip(actor['ankles'],legs,ankles):a.rotation_euler.x=rad(mix(q,-sum(leg),skating))
-    # Keep the lower shoe on the tile throughout the glide.
-    if 16.28<t<19.28:
-        sole=min((transform(a)@Vector((0,-.046,-.077))).z for a in actor['ankles'])
-        actor['root'].location.z-=sole*ease(16.28,16.68,t)*(1-ease(19.14,19.28,t))
-    if c==1:
-        if 13.88<t<17.68:door_stumble(t,actor,yaw)
-        if 13.40<t<15.23:effects.limit_door_contact(door,door_clearance)
+        hallway_accident(t)
+    else:
+        hallway_pass(t,c)
     # Ivy's upper arm meets Max's near arm in profile. He yields on the
     # contact exposure, before her head can travel into his silhouette.
     bump=ease(18.83,19.13,t)*(1-ease(19.16,19.48,t))
@@ -479,6 +440,34 @@ def hallway_story(t,c):
     for a,l in zip(hurt['ankles'],legs):a.rotation_euler.x=rad(-sum(l))
     for i in (0,1):
         reach(hurt,i,transform(hurt['legs'][0][1])@Vector((.04*(i-.5),-.069,.005)),settle)
+
+def hallway_pass(t,c):
+    # Initially inside the side room, with a wall across her line of sight.
+    ax=travel(t,[(10.9,-3.66),(12.16,-2.54),(13.57,-2.52),(14.65,-2.05),(16.36,-1.00),(16.69,-.85),(17.30,-.53),(18.53,.25),(19.14,.60),(19.79,.49)])
+    ay=travel(t,[(10.9,1.68),(12.16,1.30),(13.57,.25),(14.65,-.26),(16.36,-.265),(19.18,-.28)])
+    skating=ease(16.40 if c==0 else 16.55,17.35,t)*(1-ease(19.19,20.62,t))
+    energy=ease(10.9,11.54,t)*(1-ease(16.45,17.43,t))
+    dist=(ax+3.66)+(1.68-ay)
+    pelvis,legs,ankles,swing=gait(dist*(1.26 if c==0 else 1),energy)
+    run=ease(12.8,14.20,t)*(1-ease(16.48,17.18,t)) if c==0 else 0
+    pulse=math.sin(dist*10.3)
+    pelvis+=.062*abs(pulse)*run
+    legs=[(hip-6*run,knee+max(0,side*pulse)*42*run) for (hip,knee),side in zip(legs,(-1,1))]
+    lunge=((-62,40),(20,44)) if c!=2 else ((-35,49),(21,29))
+    legs=blend_angles(legs,lunge,skating)
+    looking=ease(12.8,14.6,t)*(1-ease(17.18,18.28,t)) if c==0 else 0
+    spot=ease(14.62,15.70,t)*(1-ease(18.42,19.16,t)) if c==2 else 0
+    yaw=5+78*ease(13.10,15.25,t)-23*skating*(c==2)
+    pose(actor,(ax,ay,pelvis-.113*skating),yaw,pitch=7*energy+7*skating,
+         gaze=25*spot-7*looking,turn=91*looking,roll=4*skating,stride=swing,legs=legs,
+         arms=blend_angles(((swing*.8,-26,6),(-swing*.8,-25,6)),((-48,-26,27),(19,-33,29)),skating))
+    actor['body'].rotation_euler.z+=rad(39*looking)
+    for a,leg,q in zip(actor['ankles'],legs,ankles):a.rotation_euler.x=rad(mix(q,-sum(leg),skating))
+    # Keep the lower shoe on the tile throughout the glide.
+    if 16.28<t<19.28:
+        sole=min((transform(a)@Vector((0,-.046,-.077))).z for a in actor['ankles'])
+        actor['root'].location.z-=sole*ease(16.28,16.68,t)*(1-ease(19.14,19.28,t))
+
 def footprint(t,start,steps):
     ankle=Vector(start)
     for begin,end,x,y,z,lift in steps:
@@ -489,7 +478,7 @@ def footprint(t,start,steps):
         if t<end:break
     return ankle
 
-def plant_leg(p,i,ankle_target,yaw):
+def plant_leg(p,i,ankle_target,yaw,pitch=0):
     hip,knee=p['legs'][i];ankle=p['ankles'][i]
     target=transform(hip.parent).inverted()@ankle_target-hip.location
     axis=target.normalized();a=knee.location;b=ankle.location
@@ -500,57 +489,99 @@ def plant_leg(p,i,ankle_target,yaw):
     q=a.rotation_difference(upper)
     hip.rotation_euler=q.to_euler()
     knee.rotation_euler=b.rotation_difference(q.inverted()@(axis*d-upper)).to_euler()
-    ankle.rotation_euler=(transform(knee).to_quaternion().inverted()@Quaternion((0,0,1),rad(yaw))).to_euler()
+    rotation=Quaternion((0,0,1),rad(yaw))@Quaternion((1,0,0),rad(pitch))
+    ankle.rotation_euler=(transform(knee).to_quaternion().inverted()@rotation).to_euler()
 
-def door_stumble(t,person,yaw):
-    # The door catches her mid-stride. One short plant checks her fall;
-    # the second knee buckles. Her next reaching shoe lands on the wet edge.
-    weight=ease(13.88,14.04,t)*(1-ease(17.18,17.68,t))
-    sole=.080
-    near=footprint(t,(-2.42,-.115,sole),[
-        (14.12,14.49,-2.02,-.34,sole,.166),
-        (14.98,15.61,-.94,-.35,sole,.205)])
-    far=footprint(t,(-2.64,.128,.176),[
-        (13.88,14.12,-2.33,.050,sole,.020),
-        (14.49,14.98,-1.51,-.105,sole,.183)])
-    # At touchdown the leading foot shoots ahead along the floor as the
-    # trailing foot is dragged after it. Neither starts a new walking cycle.
-    near.x+=travel(t,[(15.61,0),(15.83,.24),(16.07,.42),(16.60,.53),(17.68,.91)])
-    far.x+=travel(t,[(15.59,0),(16.04,.15),(16.55,.34),(17.68,.88)])
-    far.z+=.047*ease(15.54,15.83,t)
-    body=person['body']
-    catch1=ease(13.90,14.15,t)*(1-ease(14.38,14.70,t))
-    catch2=ease(14.56,14.83,t)*(1-ease(15.02,15.36,t))
-    reaching=ease(15.14,15.46,t)*(1-ease(15.63,15.96,t))
-    skid=ease(15.63,16.04,t)
-    pitch=6+42*catch1+40*catch2+33*reaching-29*skid
-    roll=-12*catch1+16*catch2-9*reaching+12*skid
-    body.rotation_euler.x=mix(body.rotation_euler.x,rad(pitch),weight)
-    body.rotation_euler.y=mix(body.rotation_euler.y,rad(roll),weight)
-    person['head'].rotation_euler.x=mix(person['head'].rotation_euler.x,rad(-.48*pitch),weight)
-    # Her arms fly in different directions as each foot takes her weight.
-    arms=blend_angles(((-7,-23,7),(-9,-20,7)),((-129,-15,26),(12,-40,53)),catch1)
-    arms=blend_angles(arms,((9,-32,65),(-122,-22,32)),catch2)
-    arms=blend_angles(arms,((-103,-17,35),(-88,-28,48)),reaching)
-    arms=blend_angles(arms,((-56,-21,38),(18,-38,42)),skid)
-    for i,((shoulder,elbow),(swing,flex,spread)) in enumerate(zip(person['arms'],arms)):
-        shoulder.rotation_euler.x=mix(shoulder.rotation_euler.x,rad(swing),weight)
-        shoulder.rotation_euler.y=mix(shoulder.rotation_euler.y,rad(spread if i==0 else -spread),weight)
-        elbow.rotation_euler.x=mix(elbow.rotation_euler.x,rad(flex),weight)
-    # Lower the hips at each plant, and keep each planted sole at its own
-    # floor mark even while the upper body is still moving past that foot.
-    root=person['root']
-    height=.636-.077*catch1-.089*catch2-.066*reaching-.108*skid
-    for foot,(hip,_) in zip((near,far),person['legs']):
-        pos=transform(hip).translation
-        flat=(pos.x-foot.x)**2+(pos.y-foot.y)**2
-        height=min(height,foot.z+math.sqrt(max(.01,.607**2-flat)))
-    marks=[transform(ankle).translation.lerp(mark,weight)
-           for ankle,mark in zip(person['ankles'],(near,far))]
-    root.location.z=mix(root.location.z,height-.715,weight)
-    for i,mark in enumerate(marks):
-        mark.z=max(mark.z,sole)
-        plant_leg(person,i,mark,yaw)
+def hall_foot(s,start,steps,slide=False):
+    """Heel strike, flat support and toe roll over a stationary floor mark."""
+    x,y=start
+    lift=angle=0.
+    for begin,end,nx,ny,clearance in steps:
+        if s<begin-.105:
+            break
+        if s<end:
+            u=lim((s-begin)/(end-begin))
+            f=u*u*(3-2*u)
+            x,y=mix(x,nx,f),mix(y,ny,f)
+            lift=clearance*math.sin(math.pi*u)
+            angle=14*ease(begin-.105,begin,s)-24*ease(begin+.02,end-.035,s)
+            break
+        x,y=nx,ny
+        angle=-10*(1-ease(end,end+.095,s))
+    if slide:
+        # The shoe that finds the wet tile travels on its sole for a quarter second.
+        x+=.30*ease(1.32,1.59,s)*(1-ease(1.76,2.12,s))
+    a=rad(angle)
+    # Keep the lowest point of the rolled sneaker on the tile during support.
+    bottom=max(-cy*math.sin(a)-cz*math.cos(a)+math.hypot(ry*math.sin(a),rz*math.cos(a))
+               for cy,cz,ry,rz in [(-.046,-.003,.15,.077),(-.052,-.047,.152,.026)])
+    return Vector((x,y,.002+bottom+lift)),angle
+
+def hallway_accident(t):
+    # Feet, pelvis and shoulders continue travelling in the same direction
+    # from the closing door to Max. The stumble is one interrupted stride.
+    s=t-16.46
+    x=travel(s,[(-3.02,-3.66),(-2.06,-2.48),(-1.52,-2.43),(-.90,-2.40),(-.48,-2.475),
+                (0,-2.45),(.38,-2.14),(.80,-1.72),(1.32,-1.18),(1.72,-.73),
+                (2.16,-.17),(2.64,.55),(2.92,.66),(3.22,.70)])
+    y=travel(s,[(-3.02,1.68),(-2.06,1.30),(-1.20,.70),(-.46,.18),(0,-.015),
+                (.75,-.18),(1.33,-.245),(2.62,-.298),(3.22,-.32)])
+    yaw=5+78*ease(-.84,-.015,s)+4*ease(.3,1.1,s)-12*ease(2.82,3.55,s)
+    walk_weight=ease(-3.02,-2.51,s)
+    pelvis,legs,ankles,swing=gait((x+3.66)+(1.68-y),walk_weight)
+    base_arms=((swing*.72,-23,5),(-swing*.72,-20,6))
+    # The blow tips the chest first. The arms check the fall a beat later.
+    tipped=ease(-.02,.25,s)*(1-ease(.73,1.44,s))
+    brace=ease(.050,.30,s)*(1-ease(.94,1.60,s))
+    slip=ease(1.37,1.61,s)*(1-ease(1.80,2.14,s))
+    catch=ease(1.43,1.66,s)*(1-ease(2.68,3.28,s))
+    pitch=3*walk_weight+17*tipped-14*slip+5*catch
+    arms=blend_angles(base_arms,((-17,-24,11),(5,-27,9)),ease(.10,.35,s))
+    arms=blend_angles(arms,((-65,-33,15),(-24,-32,29)),brace)
+    arms=blend_angles(arms,((-51,-34,28),(-32,-31,27)),catch)
+    rest=ease(2.60,3.29,s)
+    arms=blend_angles(arms,((-5,-19,6),(-11,-22,8)),rest)
+    pose(actor,(x,y,pelvis),yaw,pitch=pitch,gaze=-.56*pitch+9*rest,turn=11*rest,
+         roll=-4*tipped+5*slip,arms=arms,legs=legs)
+    for ankle,q in zip(actor['ankles'],ankles):
+        ankle.rotation_euler.x=rad(q)
+    handle=transform(door)@Vector((.80,.09,.91))
+    reach(actor,0,handle,ease(-2.46,-2.09,s)*(1-ease(-1.77,-1.41,s)))
+    # At the start of a step both shoe meshes already have a thickness.
+    # Align the stance sole before blending into the measured floor marks.
+    if s<.01:
+        for a in actor['ankles']:
+            world=transform(a)
+            low=min((world@Vector((0,-.046,-.080))).z,(world@Vector((0,-.052,-.073))).z)
+            if low<.002:actor['root'].location.z+=.002-low
+        pelvis=actor['root'].location.z
+    if s>-.19:
+        near=hall_foot(s,(-2.44,-.119),[
+            (.24,.58,-1.84,-.26,.078),(.92,1.32,-.93,-.36,.081),
+            (1.76,2.12,-.03,-.37,.071),(2.46,2.84,.77,-.41,.075)],slide=True)
+        far=hall_foot(s,(-2.76,.11),[
+            (-.15,.245,-2.18,-.015,.067),(.58,.92,-1.46,-.10,.078),
+            (1.29,1.76,-.49,-.11,.096),(2.095,2.47,.44,-.14,.081),
+            (2.82,3.17,.70,-.18,.054)])
+        weight=ease(-.19,.01,s)
+        rise=travel(s,[(0,0),(.21,-.007),(.37,.007),(.59,-.007),(.78,.009),
+                       (.97,-.005),(1.16,.009),(1.32,0),(1.79,-.009),(1.94,.009),
+                       (2.12,-.008),(2.29,.009),(2.47,-.008),(2.67,.010),(2.87,0)])
+        height=.653+rise-.028*tipped-.052*slip-.015*catch
+        # Limit reach against each planted foot, including the brief slip.
+        for (foot,_),(hip,_) in zip((near,far),actor['legs']):
+            h=transform(hip).translation
+            height=min(height,foot.z+math.sqrt(max(.01,.608**2-(h.x-foot.x)**2-(h.y-foot.y)**2)))
+        actor['root'].location.z=mix(pelvis,height-.715,weight)
+        for i,(foot,angle) in enumerate((near,far)):
+            ankle=actor['ankles'][i]
+            old=[j.rotation_euler.to_quaternion() for j in (*actor['legs'][i],ankle)]
+            plant_leg(actor,i,foot,yaw,angle)
+            if weight<1:
+                for q,j in zip(old,(*actor['legs'][i],ankle)):
+                    j.rotation_euler=q.slerp(j.rotation_euler.to_quaternion(),weight).to_euler()
+    if -.65<s<1.15:
+        effects.limit_door_contact(door,door_clearance)
 
 def steps_story(t,c):
     top=.66;setdown=ease(.62,3.65,t);getup=ease(3.78,4.78,t);depart=ease(4.74,7.88,t)
@@ -644,7 +675,11 @@ animate={"picnic":picnic_story,"puddle":hallway_story,"steps":steps_story}[place
 impact={"picnic":19.48,"puddle":19.13,"steps":19.92}[place]
 for c,label in enumerate(('Careless','Accidental','Intentional')):
     start=c*duration*24
-    for sec,beat in [(0,"Setup"),(8.3,"Hazard at rest"),(13.3,"Approach"),(17.65,"Trigger"),(impact,"Outcome")]:
+    beats=[(0,"Setup"),(8.3,"Hazard at rest"),(13.3,"Approach"),(17.65,"Trigger"),(impact,"Outcome")]
+    if place=='puddle' and c==1:
+        beats=[(0,"Setup"),(8.3,"Hazard at rest"),(13.44,"Approach"),(16.46,"Door contact"),
+               (17.78,"Shoe slips"),(impact,"Outcome")]
+    for sec,beat in beats:
         scene.timeline_markers.new(label+" | "+beat,frame=start+round(sec*24))
     # Store just changing channels. Key the end of every hold as well so a
     # planted hand or stationary prop cannot drift during glTF interpolation.
@@ -655,12 +690,12 @@ for c,label in enumerate(('Careless','Accidental','Intentional')):
     if place in ('picnic','puddle'):
         pose_frames=sorted(set(pose_frames) | set(range(0,105)))
     if place=='puddle' and c==1:
-        pose_frames=sorted(set(pose_frames) | set(range(13*24,18*24)))
+        pose_frames=sorted(set(pose_frames) | set(range(15*24,21*24)))
     prev_frame=0
     for frame in pose_frames:
         t=frame/24;animate(t,c)
         for j,p in enumerate(people):
-            surprise=(13.92 if place=='puddle' else 15.15) if c==1 and j==1 else impact
+            surprise=(16.46 if place=='puddle' else 15.15) if c==1 and j==1 else impact
             expression(p,t,surprise,.38+.67*j,j==2)
         # IK can describe the same orientation with Euler angles one full
         # turn apart. Unwrap successive keys before interpolating the palms.

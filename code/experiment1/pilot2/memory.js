@@ -11,7 +11,7 @@ const PlaygroundMemory=(()=>{
   const accidentSpans={
     wagon:[[4.12,5.60],[12.65,16.60],[17.55,19.25]],
     blocks:[[2.48,3.62],[7.00,10.99]],
-    puddle:[[3.86,5.23],[13.30,19.98]],
+    puddle:[[3.86,5.23],[15.75,20.22]],
     steps:[[3.40,4.94],[12.30,14.55],[15.28,20.34]]
   };
   const media=path=>window.MapleBundle?window.MapleBundle.url(path):path;

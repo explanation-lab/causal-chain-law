@@ -124,10 +124,11 @@ const Ensemble = (() => {
           aim.lerp(new T.Vector3(-1.13,1.55,-.72),see);
           view.lerp(new T.Vector3(-1.55,2.15,10),see);
         }else if(id==='puddle'&&t>10.0){
-          const contact=ease(t,11.24,12.4)*(1-ease(t,14.55,16.68));
-          aim.x-=.12*contact;height+=.39*contact;
-          aim.x+=.43*ease(t,14.12,15.63)*(1-ease(t,16.3,17.68));
-          view.lerp(new T.Vector3(2.0,2.08,11),contact);
+          // Stay beside the doorway for the hit. Pan across the floor once
+          // to pick up Max, giving the moving feet a stable frame of reference.
+          aim.x=-1.98+2.66*ease(t,16.72,19.22);
+          height=Math.max(2.95,3.90/aspect);
+          view.set(2.0,2.40,11);
         }else if(id==='picnic'){
           const see=ease(t,12.2,13.52)*(1-ease(t,16.25,17.42));
           aim.x-=1.53*see;view.lerp(new T.Vector3(2.8,2.9,10),see);

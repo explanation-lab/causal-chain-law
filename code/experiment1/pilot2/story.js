@@ -53,10 +53,9 @@ const OrchardStory = (() => {
       [0,'Omar drops his water bottle by accident. Water spills out.'],
       [4.15,'Omar sees the puddle. He walks away.'],
       [8.25,'The floor is still wet. Max is waiting nearby.'],
-      [[12.25,11.53,12.25],['Ivy runs out, looking back at a picture.','Ivy walks out through the door.','Ivy comes around the corner and looks at the puddle.']],
-      [13.02,[null,'The door hits Ivy.',null]],
-      [14.22,[null,'She tries to catch herself.',null]],
-      [[15.8,15.61,15.8],['She runs through the water and slips.','Her foot slips on the wet floor.','Ivy slides across the puddle on purpose.']],
+      [[12.25,13.51,12.25],['Ivy runs out, looking back at a picture.','Ivy walks out through the door.','Ivy comes around the corner and looks at the puddle.']],
+      [16.27,[null,'The door bumps Ivy. She stumbles.',null]],
+      [[15.8,17.72,15.8],['She runs through the water and slips.','Her foot slips on the wet floor.','Ivy slides across the puddle on purpose.']],
       [19.0,'Ivy bumps Max. He falls and hurts his knee.']]},
     steps:{name:'Garden Steps',cast:['Lina','Theo','Milo'],beats:[
       [0,'Lina puts a big ball at the edge of the top step.'],
