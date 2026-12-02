@@ -7,13 +7,14 @@ encoder = os.environ.get('FFMPEG_PATH','ffmpeg')
 # The school door opens at 2.8 seconds. Other routes turn off the square
 # earlier to reach a new gate, picnic bay or side of the garden.
 routes = {'marbles':('to-puddle',2.48),'rope':('to-hill',1.45),
-          'bicycle':('to-hill',3.53),'blocks':('to-blocks',2.45),
+          'orchard_gate':('to-hill',3.53),'blocks':('to-blocks',2.45),
           'lunch':('to-picnic',1.14),'cart':('to-steps',1.04)}
 def encode(*args):
     subprocess.run([encoder,'-hide_banner','-loglevel','error','-y',*map(str,args)],check=True)
 for layout,old,size in [('landscape','tablet','960:720'),('portrait','portrait','720:960')]:
     directory=here/'media/visits'/layout
     for id,(journey,cut) in routes.items():
+        if os.environ.get('CONTEXTS') and id not in os.environ['CONTEXTS'].split(','): continue
         # The first frame of C establishes an independently approaching child.
         # Keep travel condition-neutral by showing the location without either child.
         vista=directory/(id+'-vista.jpg')

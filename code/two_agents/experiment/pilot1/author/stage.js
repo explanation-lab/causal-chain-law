@@ -55,17 +55,22 @@ const stage=(()=>{
   const n=Math.ceil(w/.32);for(let i=0;i<n;i++)orb(scene,x-w/2+(i+.5)*w/n,h+.09,z,.28,.23,.35,i%2?0x58994d:0x64a153);}
  function tree(x,z,h,k){cyl(scene,x,h*.48,z,.16,h*.96,0x946341);for(let i=0;i<3;i++)orb(scene,x+(i-1)*.34,h+i%2*.55,z,.77,.9,.74,[0x4c924e,0x74b05a,0x5da568][(i+k)%3]);}
  box(scene,0,-.18,0,90,.30,90,indoor?0xe1c194:0x76b86a);
+ const backWall=group();
  if(indoor){
   for(let i=-7;i<=7;i++)for(let j=-4;j<=3;j++)box(scene,i*.85,-.04,j*.85,.838,.07,.838,(i+j)%2?0xe4d6b7:0xefdfc2);
-  box(scene,0,2.1,-3.10,17,4.25,.22,id==='blocks'?0xffdca8:0xaed7d0);
-  box(scene,0,.46,-2.965,17,.89,.05,0x73a69c);box(scene,0,.92,-2.92,17,.085,.1,trim);
+  box(backWall,0,2.1,-3.10,17,4.25,.22,id==='blocks'?0xffdca8:0xaed7d0);
+  box(backWall,0,.46,-2.965,17,.89,.05,0x73a69c);box(backWall,0,.92,-2.92,17,.085,.1,trim);
   for(const x of [-5,-1.6,2,5.6]){
-   box(scene,x,2.45,-2.94,2.56,1.34,.1,0xe8c590);box(scene,x,2.45,-2.87,2.40,1.19,.06,0x85cfef);
-   for(const dx of [-.49,.47])orb(scene,x+dx,2.2,-2.80,.35,.3,.025,0x7bb889);
-   box(scene,x,2.45,-2.77,.08,1.29,.09,trim);box(scene,x,2.45,-2.77,2.47,.075,.09,trim);
+   box(backWall,x,2.45,-2.94,2.56,1.34,.1,0xe8c590);box(backWall,x,2.45,-2.87,2.40,1.19,.06,0x85cfef);
+   for(const dx of [-.49,.47])orb(backWall,x+dx,2.2,-2.80,.35,.3,.025,0x7bb889);
+   box(backWall,x,2.45,-2.77,.08,1.29,.09,trim);box(backWall,x,2.45,-2.77,2.47,.075,.09,trim);
   }
  }else{
-  for(let i=0;i<15;i++)tree(-14+i*2.1,-6.2-(i%3)*1.2,2.2+(i%5)*.21,i);
+  for(let i=0;i<15;i++){
+   const x=-14+i*2.1;
+   const setback=['cart','orchard_gate'].includes(id)&&x>-5&&x<6?9:0;
+   tree(x,-6.2-(i%3)*1.2-setback,2.2+(i%5)*.21,i);
+  }
   for(let i=0;i<6;i++){
    const x=-12+4.7*i,z=-10-i%2;
    box(scene,x,1.7,z,3.5,3.4,2.5,[0xedb76b,0xf2c78c,0x96cdb7][i%3]);
@@ -73,7 +78,7 @@ const stage=(()=>{
    for(const dx of [-.9,.8])box(scene,x+dx,2,z+1.26,.68,.83,.07,0x78b6cd);
   }
   box(scene,0,-.032,-1.40,13,.07,2.40,0xdcb78d);box(scene,-2.72,-.03,.13,2.1,.07,3.55,0xe1bd95);
-  box(scene,0,-.031,1.48,13,.07,1.86,id==='bicycle'?0xae8e66:0xdfbc93);
+  box(scene,0,-.031,1.48,13,.07,1.86,id==='orchard_gate'?0xae8e66:0xdfbc93);
   fence(-6,6,-2.65);fence(2.15,5.76,.30);
  }
  // The primary opening is between the back fence/wall and the end of the divider.
@@ -135,7 +140,6 @@ const stage=(()=>{
   for(let i=0;i<6;i++){const x=-.11+.125*i,z=.35*Math.sin(2.4*i);orb(g,x,.006,z,.054+.008*i,.002,.009,id==='rope'?0xa38264:id==='blocks'?0x9fbeee:0xb7e6e5);}
   return g;
  }
- function wheel(p,x,y,z,r){const o=mesh(p,new T.TorusGeometry(r,r*.11,10,30),0x36424a,x,y,z);for(let i=0;i<6;i++){const a=i*Math.PI/6;bar(p,V(x+r*Math.cos(a),y+r*Math.sin(a),z),V(x-r*Math.cos(a),y-r*Math.sin(a),z),.008,0xbabfc0);}return o;}
  function table(x,z){const g=group();g.position.set(x,0,z);
   box(g,0,.85,-.58,1.8,.12,.77,wood);box(g,0,.30,.025,1.62,.12,.15,0xa06845);
   for(const dx of [-.67,.67]){box(g,dx,.43,-.6,.13,.8,.15,deep);box(g,dx,.19,.41,.12,.36,.13,deep);}
@@ -158,7 +162,6 @@ const stage=(()=>{
  if(id==='rope'){gateway(gateX,mainZ-1.13,mainZ+1.15,0x4b8e77);gateway(2.65,altZ-.93,altZ+.97,0x4b8e77);}
  if(id==='cart'){gateway(gateX,mainZ-.82,mainZ+.82,0x447d67);
   for(const side of [-1,1])box(scene,gateX,.38,mainZ+side*1.04,.12,.74,.48,0xad8b63);}
- if(id==='bicycle'){for(const zz of [mainZ-1.04,mainZ+1.04]){box(scene,gateX,.24,zz,.66,.47,.36,0x9d775d);orb(scene,gateX,.49,zz,.34,.16,.19,0x579554);}}
  if(id==='marbles'){
   props.pour=group();const bag=props.pour;
   // The handle is in the hand. The fabric bag hangs below, with an open mouth.
@@ -188,13 +191,22 @@ const stage=(()=>{
   props.handles=[-1,1].map(()=>{const h=group(props.rope);cyl(h,0,0,0,.024,.15,0x246eaa);cyl(h,0,.071,0,.026,.021,0xffda66);cyl(h,0,-.071,0,.027,.020,0x194d70);return h;});
   props.cord=mesh(props.rope,new T.BufferGeometry(),0xe65241,0,0,0);
   props.mud=acrossPassage(0x765035);
- }else if(id==='bicycle'){
-  props.bike=group();const g=props.bike;
-  for(const x of [-.58,.58])wheel(g,x,.35,0,.33);
-  const lines=[[[-.58,.35,0],[-.19,.79,0]], [[-.58,.35,0],[.02,.36,0]],[[.02,.36,0],[-.19,.79,0]], [[-.19,.79,0],[.44,.82,0]],[[.44,.82,0],[.02,.36,0]],[[.58,.35,0],[.42,1.05,0]]];
-  for(const [a,b] of lines)bar(g,V(...a),V(...b),.041,0x1d91a5);
-  bar(g,V(.42,1.03,-.23),V(.42,1.03,.23),.032,0x525b68);orb(g,-.20,.86,0,.17,.046,.095,0x544954);
-  bar(g,V(.015,.37,.07),V(-.105,.125,-.275),.028,0xb6b7b5);props.pedal=box(g,-.105,.125,-.295,.195,.043,.16,0xf8a839);
+ }else if(id==='orchard_gate'){
+  // The hinged leaf closes the entire opening between the fence and orchard hedge.
+  const x=gateX+.16,hingeZ=mainZ-.70,length=1.69;
+  const gate=props.gate=group();gate.position.set(x,0,hingeZ);
+  for(const zz of [hingeZ-.065,hingeZ+length+.095]){
+   box(scene,x,.65,zz,.14,1.30,.14,0x366f61);orb(scene,x,1.31,zz,.09,.055,.09,trim);
+  }
+  for(const zz of [hingeZ-.35,hingeZ+length+.28])box(scene,x,.44,zz,.10,.80,.40,0x8eaa75);
+  for(const y of [.29,.79])box(gate,-length/2,y,0,length,.095,.076,0xb8543f);
+  for(let i=0;i<7;i++){const xx=-.08-i*.254,height=1.04-.11*Math.sin(i*Math.PI/6);
+   box(gate,xx,(height+.13)/2,0,.135,height-.13,.085,0xdb7657);
+   orb(gate,xx,height,0,.067,.037,.043,0xed9270);
+  }
+  bar(gate,V(-.06,.28,-.07),V(-1.57,.81,-.07),.044,0x934436);
+  for(const y of [.28,.82]){cyl(scene,x,y,hingeZ,.061,.16,0x485963);box(gate,-.22,y,.059,.39,.055,.022,0x58646d);}
+  props.gateGrip=V(-1.22,.86,-.092);bar(gate,V(-1.32,.86,-.092),V(-1.08,.86,-.092),.032,0x4c6269);
   props.board=[];
   box(scene,.0,.04,altZ,12,.09,1.77,0x725d50);
   for(const zz of [-.78,.78])box(scene,.05,.11,altZ+zz,12,.19,.1,0x795c46);
@@ -208,13 +220,15 @@ const stage=(()=>{
    box(scene,gateX,.66,zz,.60,.065,length+.035,plank);
    for(const dz of [-.23,0,.22]){box(scene,gateX-.283,.36,zz+dz,.04,.45,.18,0x8ca69d);}}
   props.blocks=[];
-  const courses=[[.48,.27,.95,0,0,0x488caa],[.49,.27,.66,-.035,.03,0xf2bd56],[.42,.33,.52,-.053,.12,0x429989],[.40,.32,.43,-.082,.345,0xe58352]];
+  const courses=[[.54,.39,.60,0,0x488caa],[.54,.36,.51,-.115,0xffbd45],[.56,.35,.49,-.308,0xe67537]];
   let height=0;
-  for(const [w,hh,d,dx,dz,color] of courses){const block=group();
-   box(block,0,0,0,w,hh,d,color);
-   for(const side of [-1,1])box(block,side*(w/2-.018),0,0,.028,hh+.002,d+.002,0xe5ba85);
-   block.position.set(gateX+dx,height+hh/2,mainZ+dz);height+=hh;props.blocks.push(block);}
+  for(const [w,hh,d,dx,color] of courses){
+   const block=group();box(block,0,0,0,w,hh,d,color);
+   for(const side of [-1,1])box(block,side*(w/2-.017),0,0,.025,hh+.002,d+.002,0xf2c994);
+   block.position.set(gateX+dx,height+hh/2,mainZ);height+=hh;props.blocks.push(block);
+  }
   props.blockRest=props.blocks.map(o=>o.position.clone());
+  props.blockSupply=[V(gateX,.693+.18,mainZ-.93),V(gateX,.693+.175,mainZ+.96)];
   props.wet=acrossPassage(0x417dcc);const can=tin(scene,0x5078a7);
   can.position.set(.57,.10,.91);can.rotation.z=1.46;
  }else if(id==='lunch'){
@@ -228,7 +242,14 @@ const stage=(()=>{
    seat.rotation.x=Math.PI/2;return pivot;
   });props.wet=puddle(scene,gateX,mainZ,.66,1.18,0x58adcb);
   props.ripple=mesh(scene,new T.TorusGeometry(1,.029,6,40),0xc4eeea,0,.041,0);props.ripple.rotation.x=-Math.PI/2;props.ripple.castShadow=false;
-  props.cup=tin(scene,0xee825e);props.stream=cyl(scene,0,0,0,.017,1,0x79c9dc);props.tray=group();box(props.tray,0,0,.03,.54,.055,.35,0x517e9c);orb(props.tray,.12,.065,.04,.07,.066,.07,0xf39346);box(props.tray,-.075,.071,.03,.18,.062,.16,0xf4cf83);
+  // An open, handled enamel cup. Its grip sits outside the vessel.
+  const cup=props.cup=group();
+  const profile=[[.005,0],[.097,0],[.119,.196],[.117,.212],[.105,.215],[.089,.024],[.005,.024]];
+  mesh(cup,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),40),0x28a2bb,0,0,0);
+  const rim=mesh(cup,new T.TorusGeometry(.112,.009,9,36),0xffedd4,0,.213,0);rim.rotation.x=Math.PI/2;
+  tube(cup,[[-.103,.171,0],[-.171,.165,0],[-.196,.126,0],[-.191,.077,0],[-.157,.056,0],[-.100,.07,0]],.017,0x18798c);
+  props.cupWater=orb(cup,0,.173,0,.104,.004,.104,0x75c4dd,true);
+  props.stream=cyl(scene,0,0,0,.017,1,0x79c9dc);props.tray=group();box(props.tray,0,0,.03,.54,.055,.35,0x517e9c);orb(props.tray,.12,.065,.04,.07,.066,.07,0xf39346);box(props.tray,-.075,.071,.03,.18,.062,.16,0xf4cf83);
   props.lunchbox=group();props.lunchbox.position.set(failX+.46,.93,altZ-.58);box(props.lunchbox,0,0,0,.44,.15,.28,0xc65d78);box(props.lunchbox,0,.17,-.13,.44,.25,.04,0xeb8e9c);
  }else{
   props.cart=group();const g=props.cart;
@@ -264,12 +285,13 @@ const stage=(()=>{
   for(const [dx,dz,ang,size] of [[.00,.02,.1,1.14],[-.24,-.02,.62,.94],[.26,-.10,-.24,1.02],[-.12,-.24,.80,.92]])props.peels.push(banana(failX+dx,altZ+dz,ang,size));
 
  }
- sign(scene,0,indoor?3.53:2.42,indoor?-2.79:-3.02,ctx.name,'#31685d',3.45);
+ const signX=['cart','orchard_gate'].includes(id)?4.65:0;
+ sign(indoor?backWall:scene,signX,indoor?3.53:2.42,indoor?-2.79:-3.02,ctx.name,'#31685d',3.45);
  if(!indoor){
   // A planted border encloses the fork. The two gaps are the two entrances.
   for(let i=0;i<31;i++){const x=-5.6+i*.36;const stone=orb(scene,x,.055,2.64,.20,.10,.13,i%2?0xb59e81:0xc2a789);}
   for(let i=0;i<51;i++){const x=-6+i*.245,zz=-3.2-.25*Math.cos(i*2.2);if(i%3===0){cyl(scene,x,.23,zz,.018,.44,0x4f883f);orb(scene,x,.46,zz,.10,.064,.09,colors[i%6]);}}
  }
- if(!indoor)for(const x of [-1.48,1.48])box(scene,x,1.31,-3.08,.11,2.29,.12,wood);
- return {T,canvas,scene,camera,renderer,id,ctx,props,group,V,indoor,blindTurn,blindWalls,gateX,mainZ,altZ,failX};
+ if(!indoor)for(const x of [-1.48,1.48])box(scene,x+signX,1.31,-3.08,.11,2.29,.12,wood);
+ return {T,canvas,scene,backWall,camera,renderer,id,ctx,props,group,V,indoor,blindTurn,blindWalls,gateX,mainZ,altZ,failX};
 })();

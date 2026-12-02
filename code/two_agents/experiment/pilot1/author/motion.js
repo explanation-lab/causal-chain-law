@@ -74,15 +74,67 @@ window.sceneReady=(async()=>{
   }
  }
  const startX=-3.5,stopX=g-.68,altStart=-1.90;
+ // Distance along the route drives both the speed and each planted foot.
+ const trayRoute=new T.CatmullRomCurve3([[-2.11,m],[-2.05,m+.41],[-1.99,.02],[-1.95,.89],[-1.72,1.84],[-1.13,2.27],[-.31,2.35],[.56,2.36],[h,2.31]].map(([x,z])=>V(x,0,z)),false,'centripetal');
+ const trayLength=trayRoute.getLength();
+ function trayTrack(distance){
+  const u=clamp(distance/trayLength),p=trayRoute.getPointAt(u),dir=trayRoute.getTangentAt(u);
+  return {x:p.x,z:p.z,yaw:Math.atan2(dir.x,dir.z)};
+ }
+ function carryWalk(t){
+  const start=9.14,end=16.32,blend=.76,elapsed=Math.max(0,Math.min(end-start,t-start));
+  const speed=trayLength/(end-start-blend);
+  let dist=elapsed-blend/2;
+  if(elapsed<blend)dist=elapsed*elapsed/(2*blend);
+  if(elapsed>end-start-blend)dist=end-start-blend-(end-start-elapsed)**2/(2*blend);
+  dist*=speed;
+  return {...trayTrack(dist),distance:dist,walk:clamp(elapsed/blend)*clamp((end-start-elapsed)/blend)};
+ }
+ function plantTrayFeet(loc,t){
+  const stride=.64,step=loc.distance/stride;
+  b.root.position.y=-.068+.010*Math.sin(Math.PI*2*(step+.12))**2;b.root.updateMatrixWorld(true);
+  for(let j=0;j<2;j++){
+   const cycle=step+j*.5,base=Math.floor(cycle),phase=cycle-base;
+   function footAt(k){
+    const spot=trayTrack(stride*(k+.28-j*.5));
+    return V(spot.x+(j?1:-1)*.112*Math.cos(spot.yaw),.086,spot.z-(j?1:-1)*.112*Math.sin(spot.yaw));
+   }
+   const swing=clamp((phase-.56)/.44),world=footAt(base).lerp(footAt(base+1),ease(swing));
+   world.y+=.079*Math.sin(pi*swing);
+   const [hip,knee,ankle]=b.legs[j],goal=hip.parent.worldToLocal(world).sub(hip.position);
+   const upper=knee.position.clone(),lower=ankle.position.clone(),l1=upper.length(),l2=lower.length();
+   const axis=goal.clone().normalize(),d=Math.max(.035,Math.min(l1+l2-.001,goal.length()));
+   const forward=V(0,0,1);forward.addScaledVector(axis,-forward.dot(axis)).normalize();
+   const along=(l1*l1-l2*l2+d*d)/(2*d);
+   const bend=axis.clone().multiplyScalar(along).addScaledVector(forward,Math.sqrt(Math.max(0,l1*l1-along*along)));
+   const q=new T.Quaternion().setFromUnitVectors(upper.normalize(),bend.clone().normalize());
+   const shin=axis.multiplyScalar(d).sub(bend).applyQuaternion(q.clone().invert());
+   const blend=part(t,9.14,9.54)*(1-part(t,16.15,16.65));
+   hip.quaternion.slerp(q,blend);knee.quaternion.slerp(new T.Quaternion().setFromUnitVectors(lower.normalize(),shin.normalize()),blend);
+   const ground=new T.Quaternion().setFromAxisAngle(V(0,1,0),loc.yaw);
+   ankle.quaternion.slerp(knee.getWorldQuaternion(new T.Quaternion()).invert().multiply(ground),blend);
+  }
+  b.root.updateMatrixWorld(true);
+ }
+ const gateAngle=t=>1.568*(1-part(t,2.10,5.38))+1.568*part(t,8.38,10.64);
+ function gateWorld(x,y,z,t){
+  return V(x,y,z).applyAxisAngle(V(0,1,0),gateAngle(t)).add(p.gate.position);
+ }
+ // Both hands accelerate the cart on the ramp before it rolls free.
+ function cartTravel(t){
+  if(t<7.84){const u=clamp((t-5.65)/2.19);return .36*u*u;}
+  const u=clamp((t-7.84)/5.42);
+  return .36+2.06*(.865*u+.135*u*u);
+ }
  function boardwalkVisitor(t,c){
   const points=c==='C'?[[0,-3.45,z],[3.5,-2.75,z],[10.3,-2.24,z],[13.4,altStart,z],[15.9,-.72,z]]:
-   [[0,startX-.55,m],[3.5,startX,m],[9,startX,m],[12.15,stopX,m],[12.68,stopX,m],[14.78,altStart,z],[15.9,-.72,z]];
+   [[0,startX-.55,m],[3.5,startX,m],[7.70,-3.25,m],[8.84,-2.96,m],[9.66,-3.01,m+.45],[11.14,-2.75,m+1.07],[14.78,altStart,z],[15.9,-.72,z]];
   const last=[[15.9,-.72,z],[18.6,h,z],[19.4,h+.28,z+.03],[24,h+.28,z+.03]];
   const loc=path(t,[...points,...last.slice(1)]);
   if(t>=15.9)loc.distance=2.14+path(t,last).distance;
-  let yaw=c==='B'?pi/2*(1-part(t,12,12.76)+part(t,14.42,14.99)):pi/2;
+  let yaw=c==='B'?pi/2*(1-part(t,8.57,9.29)+part(t,13.5,15.12)):pi/2;
   const fall=part(t,18.70,19.34);yaw-=.44*part(t,18.93,19.75);
-  pose(b,loc,t,{yaw,fall,slip:part(t,18.6,18.83)*(1-.52*part(t,18.92,19.55)),surface:.27-.12*part(t,18.56,18.83),
+  pose(b,loc,t,{yaw,fall,slip:part(t,18.6,18.83)*(1-.52*part(t,18.92,19.55)),surface:(c==='B'?.27*part(t,12.8,14.25):.27)-.12*part(t,18.56,18.83),
    look:.08+(c==='B'?.34*part(t,10.6,12)*(1-part(t,12.7,13.5)):0)+fall*.29});
  }
  // A rounded corner keeps the walk moving through the last dry footfall.
@@ -96,9 +148,9 @@ window.sceneReady=(async()=>{
   return {x:pos.x,z:pos.z,distance:2.0+s*curve.getLength(),walk:.86,yaw:Math.atan2(dir.x,dir.z)};
  }
  function visitor(t,c){
-  if(id==='bicycle'&&c!=='A')return boardwalkVisitor(t,c);
+  if(id==='orchard_gate'&&c!=='A')return boardwalkVisitor(t,c);
   const A=c==='A',C=c==='C',cart=id==='cart',picnic=id==='lunch';
-  const contact=A?(cart?13.23:16.15):(cart?19.0:18.2);
+  const contact=A?(cart?13.02:id==='orchard_gate'?9.24:16.15):(cart?19.0:18.2);
   const stop=g-(cart?1.03:.78);
   let loc,yaw;
   if(!A&&blindTurn){
@@ -106,8 +158,10 @@ window.sceneReady=(async()=>{
    if(t<start){
     const pts=C?[[0,-4.43,.64],[3.45,-3.53,.64],[9,-3.25,.64],[start-1.38,-2.36,.65],[start,-1.68,.72]]:
      [[0,-4.28,m],[3.55,-3.58,m],[8.75,-3.58,m],[cart?12.85:11.72,stop,m],[cart?13.55:12.24,stop,m],[start,-1.68,.72]];
+    if(id==='blocks'&&!C){pts[1]=[4,-3.86,m];pts[2]=[8.45,-3.03,m];}
+    if(cart&&!C){pts.splice(3,2,[10.96,stop-.15,m],[11.65,stop-.02,m],[12.59,stop-.20,m+.65],[13.55,stop-.10,m+1.28]);}
     loc=path(t,pts);
-    yaw=C?pi/2*(1-part(t,start-.76,start)):pi/2*(1-part(t,cart?13.39:11.87,cart?13.93:12.65));
+    yaw=C?pi/2*(1-part(t,start-.76,start)):pi/2*(1-part(t,cart?11.18:11.87,cart?11.87:12.65));
    }else{loc=cornerTrack(t,cart);yaw=loc.yaw;}
    if(t>=contact){
     const k=part(t,contact,contact+.70);loc={...loc,x:h+.035*k,z:z+.115-.26*k,walk:.86*(1-k)};yaw=pi-.26*k;
@@ -117,11 +171,21 @@ window.sceneReady=(async()=>{
     [[0,-4.4,m],[3.5,-3.60,m],[9,-3.60,m],[11.4,stop,m],[12.25,stop,m],[14.1,-1.63,z+.85]];
    pts.push([16.8,h-.11,z+.86],[17.56,h,z+.80],[18.20,h,z+.42],[24,h,z+.42]);
    loc=path(t,pts);yaw=Math.PI/2+1.44*part(t,16.7,17.68);
+   if(!C){
+    if(t<9.14){loc=path(t,[[0,-4.22,m],[7.97,-2.11,m],[9.14,-2.11,m]]);yaw=pi/2*(1-part(t,8.40,9.14));}
+    else if(t<16.32){loc=carryWalk(t);yaw=loc.yaw;}
+    else{loc=path(t,[[16.32,h,2.31],[17.46,h,z+.80],[18.20,h,z+.42],[24,h,z+.42]]);yaw=mix(trayTrack(trayLength).yaw,pi,part(t,16.32,17.52));}
+   }
   }else{
-   const bump=cart?g-.92:id==='bicycle'?g-.50:id==='blocks'?g-.71:id==='lunch'?g-.39:g-.17;
-   const recoil=['bicycle','blocks','cart'].includes(id)?-.22:picnic?-.20:.20;
+   const bump=cart?g-.92:id==='orchard_gate'?g-.50:id==='blocks'?g-.71:id==='lunch'?g-.39:g-.17;
+   const recoil=['orchard_gate','blocks','cart'].includes(id)?-.22:picnic?-.20:.20;
    const pts=[[0,-4.28,m],[3.55,-3.58,m],[9,-3.58,m],[contact-1.04,bump-.45,m],[contact,bump,m],[contact+.69,bump+recoil,m+.09],[24,bump+recoil,m+.09]];
-   loc=path(t,pts);yaw=Math.PI/2-.27*part(t,contact+.12,contact+1);
+   if(id==='orchard_gate'){
+    loc=path(t,[[0,-4.25,m],[4.0,-3.64,m],[7.60,-3.05,m],[9.24,-2.65,m],[9.86,-2.96,m+.26],[24,-2.96,m+.26]]);
+   }else if(id==='blocks'){
+    loc=path(t,[[0,-4.36,m],[4,-3.86,m],[8.45,-3.03,m],[14.8,-2.45,m],[contact,g-.84,m],[contact+.7,g-1.02,m+.05],[24,g-1.02,m+.05]]);
+   }else{loc=path(t,pts);}
+   yaw=Math.PI/2-.27*part(t,contact+.12,contact+1);
   }
   const fall=part(t,contact+.07,contact+.80),slip=part(t,contact,contact+.18)*(1-.88*part(t,contact+.3,contact+1.1));
   let sitting=0,lift=0;
@@ -130,6 +194,7 @@ window.sceneReady=(async()=>{
    else{const sit=part(t,17.54,18.18),collapse=part(t,18.25,18.78);sitting=sit;lift=-.222*sit-.417*collapse;}
   }
   pose(b,loc,t,{yaw,slip,fall:picnic?0:fall,sitting,lift,look:.035+.31*fall+(c==='B'?.27*part(t,10.8,11.65)*(1-part(t,12.44,13.12)):0)});
+  if(picnic&&c==='B'&&t>=9.14&&t<16.32)plantTrayFeet(loc,t);
   if(!picnic&&t>contact+.55){
    const knee=b.legs[0][1].localToWorld(V(-.023,.019,.074));
    support(b,0,knee,part(t,contact+.55,contact+1.39));
@@ -144,27 +209,47 @@ window.sceneReady=(async()=>{
  function owner(t){
   let x=g+.17,zz=m-.43,yaw=-.48;
   if(id==='blocks'){
-   x=g+.48;zz=m+.11*part(t,1.72,3.28)+.56*part(t,3.48,4.35)-.32*part(t,4.49,5.8);yaw=-pi/2;
+   const first=part(t,2.23,3.91),next=part(t,4.12,5.87),last=part(t,6.25,8.17);
+   x=g+.565-.062*first+.062*next-.080*last;
+   zz=m-.93+.93*first+.96*next-.96*last;yaw=-pi/2;
   }
   if(id==='marbles'){x=g+.46;zz=m-.16;yaw=-1.8;}
   if(id==='rope'){x=g+.01;zz=m;yaw=1.45;}
-  if(id==='bicycle'){const park=part(t,2.85,5.2),heading=mix(.06,pi/2,part(t,3.60,5.75));
-   x=g-1.16*(1-park)+.37*Math.cos(heading)-.48*Math.sin(heading);
-   zz=m-.37*Math.sin(heading)-.48*Math.cos(heading);yaw=heading;}
+  if(id==='orchard_gate'){
+   const at=gateWorld(-1.12,0,-.34,Math.min(t,8.36));
+   x=at.x;zz=at.z;yaw=gateAngle(Math.min(t,8.36));
+  }
   if(id==='lunch'){x=g+.12;zz=m-.64;yaw=-.35;}
-  if(id==='cart'){x=.55+.77;zz=m+.28;yaw=-1.64;}
+  if(id==='cart'){x=1.92-.36*part(t,5.65,7.84);zz=m;yaw=-pi/2;}
   const walk=path(t,[[0,x,zz],[6.85,x,zz],[7.85,x+.35,zz-.10],[10.9,id==='cart'?2.36:2.18,m-.58],[24,id==='cart'?2.36:2.18,m-.58]]);
   // Walk around the stack from its far side. Keep Ava between the
   // serving table and the fence rather than crossing either bench.
   if(id==='lunch'&&t>=6.85){Object.assign(walk,path(t,[[6.85,x,zz],[7.9,x+.35,-2.57],[10.7,2.17,-2.57],[24,2.17,-2.57]]));}
+  if(id==='orchard_gate'){
+   if(t<8.38){Object.assign(walk,{x,z:zz,distance:2.25-1.24*(1.568-gateAngle(t)),walk:part(t,2.10,2.6)*(1-part(t,4.96,5.38))});}
+   else{Object.assign(walk,path(t,[[8.38,x,zz],[9.54,x+.42,zz-.04],[12.44,.32,zz-.02],[24,.32,zz-.02]]));yaw=pi/2*part(t,8.4,9.4);}
+   pose(a,walk,t,{yaw,look:.18,lean:.17*part(t,2.02,2.6)*(1-part(t,5.0,5.47))});return;
+  }
+  if(id==='cart'){
+   let lean=.31*part(t,5.01,5.91)*(1-part(t,7.80,8.54));
+   if(t<=8.35){Object.assign(walk,{x,z:zz,distance:.36*part(t,5.65,7.84),walk:.82*part(t,5.45,6.03)*(1-part(t,7.56,8.05))});}
+   else{Object.assign(walk,path(t,[[8.35,x,zz],[9.35,x+.07,zz-.32],[11.95,2.60,zz-.42],[24,2.60,zz-.42]]));yaw=mix(-pi/2,1.35,part(t,8.56,9.80));}
+   pose(a,walk,t,{yaw,lean,surface:.64,look:.13});return;
+  }
+  if(id==='blocks'){
+   const lower=part(t,3.16,3.87)*(1-part(t,4.08,4.78));
+   if(t<=8.50){Object.assign(walk,{x,z:zz,distance:Math.abs(zz-(m-.93))+1.97*part(t,6.22,8.17),walk:.58*(part(t,2.18,2.51)*(1-part(t,3.58,3.91))+part(t,4.14,4.47)*(1-part(t,5.54,5.87))+part(t,6.29,6.64)*(1-part(t,7.84,8.17)))});}
+   else{Object.assign(walk,path(t,[[8.50,x,zz],[9.35,x+.52,zz-.13],[12.33,2.20,m-.60],[24,2.20,m-.60]]));}
+   pose(a,walk,t,{yaw:mix(-pi/2,pi/2,part(t,8.53,9.46)),look:.28,lean:.14+.45*lower+.42*part(t,7.0,8.16)*(1-part(t,8.49,9.09)),crouch:.96*lower});return;
+  }
   const work=part(t,2.75,4.10)*(1-part(t,6.08,6.85));
   const angle=jumpAngle(t),cycle=angle/(2*pi)%1;
   const flight=(cycle+.21)%1/.44,active=1-part(t,3.04,3.63);
   const hop=(flight<1?4*flight*(1-flight):0)*active;
   const gather=active*(.62*part(cycle,.56,.70)*(1-part(cycle,.70,.83))+
    .54*part(cycle,.17,.26)*(1-part(cycle,.27,.43))+.25*hop);
-  const lean=id==='rope'?.55*part(t,3.55,4.59)*(1-part(t,5.3,6.25)):id==='blocks'?.32*(1-part(t,6.3,6.85)):.21*work;
-  pose(a,walk,t,{yaw:mix(yaw,1.42,part(t,6.69,7.75))-.98*part(t,10,11.2),lean,crouch:id==='rope'?gather:id==='blocks'?(.83*part(t,1.79,3.15)*(1-part(t,3.42,4.09))+.29*part(t,3.8,4.36)*(1-part(t,4.48,5.06))):0,look:.26*work,reach:work,both:id==='cart'||id==='bicycle',surface:id==='cart'?.64:0,lift:id==='rope'?.195*hop:0});
+  const lean=id==='rope'?.55*part(t,3.55,4.59)*(1-part(t,5.3,6.25)):.21*work;
+  pose(a,walk,t,{yaw:mix(yaw,1.42,part(t,6.69,7.75))-.98*part(t,10,11.2),lean,crouch:id==='rope'?gather:0,look:.26*work,reach:work,lift:id==='rope'?.195*hop:0});
  }
  const droppedCord=new T.CatmullRomCurve3([[.22,-1.0],[-.08,-.70],[.16,-.39],[.31,-.055],[.115,.20],[-.205,.235],[-.335,.02],[-.16,-.175],[.085,-.048],[.21,.27],[.055,.59],[-.32,1.0]].map(([x,zz],i)=>V(g+x,.023+(i===8?.032:0),m+zz)));
  function skippingRope(t,A,greeting){
@@ -202,7 +287,7 @@ window.sceneReady=(async()=>{
   p.cord.geometry.dispose();p.cord.geometry=newGeo;
  }
  function objects(t,c,greeting=false){
-  const A=c==='A',hand=palm(a,1);
+  const A=c==='A';
   if(id==='marbles'){
    const pour=part(t,3.46,4.37)*(1-part(t,5.9,6.56));
    const anchor=a.root.localToWorld(V(.34,.87+.15*pour,.12+.10*pour));support(a,1,anchor,1-part(t,6.42,7.02));
@@ -221,36 +306,37 @@ window.sceneReady=(async()=>{
     o.visible=t>=start;
    });p.drip.position.y=.45-.411*((t*1.71)%1);
   }else if(id==='rope'){skippingRope(t,A,greeting);}
-  else if(id==='bicycle'){
-   const hit=A?part(t,16.09,16.82):0;
-   p.bike.position.set(g-1.16*(1-part(t,2.85,5.2))+.20*hit,.022+.045*hit,m);
-   p.bike.rotation.order='YXZ';p.bike.rotation.set(.105*part(t,5.0,6.1)+1.36*hit,mix(.06,pi/2,part(t,3.6,5.75)),0,'YXZ');
+  else if(id==='orchard_gate'){
+   p.gate.rotation.y=gateAngle(t);
+   if(!greeting)support(a,0,p.gate.localToWorld(p.gateGrip.clone()),part(t,.91,1.86)*(1-part(t,8.12,8.39)));
    const drop=!A?part(t,18.53,18.82):0;p.board.forEach((o,i)=>{o.rotation.z=(i?1:-1)*.99*drop;});
-   p.bike.updateMatrixWorld(true);for(let j=0;j<2;j++)support(a,j,p.bike.localToWorld(V(.42,1.03,j?.19:-.19)),1-part(t,5.94,6.60));
   }else if(id==='blocks'){
-   const [base,second,third,top]=p.blocks;
-   const firstStart=V(g+.17,.92,m-.025),supply=V(g+.05,.858,m+.67);
-   third.position.copy(firstStart).lerp(p.blockRest[2],part(t,2.0,3.33));
-   third.position.y+=.14*Math.sin(pi*part(t,2.0,3.33));
-   const k=part(t,4.46,5.82);
-   top.position.copy(supply).lerp(p.blockRest[3],k);top.position.y+=.22*Math.sin(pi*k);
-   const settle=part(t,5.79,6.12)*(1-part(t,6.20,7.32));
-   const sway=(.12+Math.sin(t*11.4)*.155*settle)*k;
-   third.rotation.z=.049*k+.036*Math.sin(t*11.4)*settle;top.rotation.z=sway;top.position.x+=.066*Math.sin(t*11.4)*settle;
-   if(A){const fall=part(t,15.38,16.18),bounce=part(t,16.18,16.89);
-    const shoulder=b.arms[0][0].localToWorld(V(-.045,-.12,.025));shoulder.z+=.239;shoulder.x+=.034;
-    top.position.lerp(shoulder,fall);top.position.x-=.27*bounce;top.position.z+=.32*bounce;top.position.y=mix(top.position.y,.192,bounce);
-    top.rotation.z+=1.22*fall+1.72*bounce;third.rotation.z+=.67*fall;third.position.x-=.18*fall;third.position.y-=.065*fall;
-    second.rotation.z=.11*fall;
-   }else{second.rotation.z=0;}
-   for(let j=0;j<2;j++){const sign=j?1:-1;
-    const grip=third.position.clone().add(V(.162,-.064,sign*.215));
-    const next=top.position.clone().add(V(.138,-.072,sign*.182));
-    grip.lerp(next,part(t,3.48,4.42));support(a,j,grip,1-part(t,5.96,6.61));}
+   const [base,middle,top]=p.blocks;
+   const one=part(t,2.23,3.91),two=part(t,6.25,8.17);
+   const bounce=two*(1-part(t,9.78,11.40)),tilt=(.084+.069*Math.sin((t-8.17)*8.6)*bounce)*two;
+   base.rotation.z=0;middle.rotation.z=.039*one+.39*tilt;top.rotation.z=.055*two+tilt;
+   middle.position.copy(p.blockSupply[0]).lerp(p.blockRest[1],one);middle.position.y+=.25*Math.sin(pi*one);
+   top.position.copy(p.blockSupply[1]).lerp(p.blockRest[2],two);top.position.y+=.265*Math.sin(pi*two);
+   top.position.x-=.21*tilt;
+   if(A){
+    const falling=part(t,15.38,16.17),clear=part(t,16.17,16.90);
+    const arm=b.arms[1][0].localToWorld(V(.035,-.14,0));
+    const impact=arm.add(V(.19,-.018,-.15));top.position.lerp(impact,falling);
+    top.position.x-=.24*clear;top.position.z-=.32*clear;top.position.y=mix(top.position.y,.210,clear);
+    top.rotation.z+=.89*falling+1.82*clear;middle.rotation.z+=.17*falling;
+   }
+   for(const [index,block,start,end] of [[1,middle,1.26,3.95],[2,top,5.43,8.21]]){
+    const weight=greeting?0:part(t,start,start+.54)*(1-part(t,end,end+.36));
+    for(let j=0;j<2;j++)support(a,j,block.localToWorld(V(index===1?.235:.221,0,(j?1:-1)*(index===1?.241:.231))),weight);
+   }
   }else if(id==='lunch'){
    const pour=part(t,3.72,4.55)*(1-part(t,5.55,6.62));
-   p.cup.position.copy(hand);p.cup.rotation.z=-1.57*pour;
-   const spout=p.cup.localToWorld(V(.061,.19,.0));const end=V(g+.10,.021,m-.38);
+   const target=a.root.localToWorld(V(.315,.91+.12*pour,.19+.085*pour));
+   support(a,1,target,1);
+   p.cup.rotation.set(0,a.root.rotation.y,-1.82*pour,'YXZ');
+   const handle=V(-.191,.116,0).applyQuaternion(p.cup.quaternion);
+   p.cup.position.copy(palm(a,1)).sub(handle);p.cupWater.visible=t<5.5||greeting;
+   const spout=p.cup.localToWorld(V(.111,.213,0));const end=V(g+.10,.021,m-.38);
    const water=end.clone().sub(spout);p.stream.position.copy(spout).lerp(end,.5);p.stream.scale.y=water.length();p.stream.quaternion.setFromUnitVectors(V(0,1,0),water.normalize());p.stream.visible=t>4.11&&t<5.64;
    p.wet.scale.setScalar(Math.max(.001,part(t,4.14,5.96)));
    const skid=part(t,16.03,16.58);p.ripple.visible=A&&t>16.04&&t<16.62;
@@ -271,11 +357,14 @@ window.sceneReady=(async()=>{
    });
    p.lunchbox.visible=c==='C';
   }else{
-   const run=clamp((t-9.23)/4.20),roll=run*run;
-   const x=.51-roll*(A?1.97:1.78),angle=.224;
-   p.cart.position.set(x,.044+(x+1.75)*angle,m);p.cart.rotation.set(0,(A?.13:1.35)*part(t,11.95,13.43),angle*(1-part(t,12.35,13.43)),'YXZ');
-   for(const wheel of p.wheels)wheel.rotation.y=roll*10.5;
-   p.cart.updateMatrixWorld(true);support(a,1,p.cart.localToWorld(V(.9,.95,.13)),1-part(t,5.67,6.48));
+   const coast=clamp((t-13.26)/3.18),travel=cartTravel(t)+(A?0:.76*(1-(1-coast)**2));
+   const x=.86-travel,slope=.224;
+   const angle=slope*(1-part(t,12.64,13.26));
+   p.cart.position.set(x,Math.max(.030,.030+(x+1.75)*slope),m);p.cart.rotation.set(0,0,angle,'YXZ');
+   for(const wheel of p.wheels)wheel.rotation.y=travel/.18;
+   p.cart.updateMatrixWorld(true);
+   const grip=greeting?0:part(t,3.40,4.62)*(1-part(t,7.84,8.14));
+   for(let j=0;j<2;j++)support(a,j,p.cart.localToWorld(V(.9,.95,j?.135:-.135)),grip);
    const peel=p.peels[0],slide=!A?part(t,18.93,19.4):0;peel.position.x=h+.035*slide;peel.position.z=z+.02-.30*slide;peel.rotation.y=.1+.58*slide;
   }
  }
@@ -291,13 +380,7 @@ window.sceneReady=(async()=>{
       // a limb; only pixels belonging to the visible child get a contour.
       const visible=new Set(),original=[];
       actor.traverse(o=>visible.add(o));
-      const bounds=new T.Box3().setFromObject(actor),points=[];
-      for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
-        const v=new T.Vector3(x,y,z).project(camera);points.push([(v.x+1)*w/2,(1-v.y)*h/2]);
-      }
-      const x=Math.max(0,Math.floor(Math.min(...points.map(v=>v[0])))-12),y=Math.max(0,Math.floor(Math.min(...points.map(v=>v[1])))-12);
-      const width=Math.min(w-x,Math.ceil(Math.max(...points.map(v=>v[0])))-x+12),height=Math.min(h-y,Math.ceil(Math.max(...points.map(v=>v[1])))-y+12);
-      if(width<=0||height<=0)return;
+      const x=0,y=0,width=w,height=h;
       const background=scene.background,shadows=renderer.shadowMap.enabled;
       scene.background=back;renderer.shadowMap.enabled=false;
       scene.traverseVisible(o=>{if(o.isMesh){original.push([o,o.material]);o.material=visible.has(o)?white:black;}});
@@ -340,7 +423,7 @@ window.sceneReady=(async()=>{
      const approach=part(t,10.5,14.4);dir=V(-1,.39,.03).normalize();
      aim.set(mix(-1.23,b.root.position.x+.30,approach),.85,mix(-.28,b.root.position.z+.32,approach));width=mix(5.85,3.60,approach);
      if(t>=impact-1.02){dir=V(1.05,1.59,-.45).normalize();aim.set(h+.02,.76,z+.09);width=3.12;}
-     if(cart&&t<13.42){dir=V(-.78,.78,-.68).normalize();aim.set(-.63,.85,m);width=5.0;}
+     if(cart&&c==='B'&&t<14.10){dir=V(-.40,.93,-.87).normalize();aim.set(-1.44,.67,m+.41);width=5.08;}
     }else if(id==='marbles'){
      const follow=part(t,10.0,13.80);dir.lerp(V(-.95,.67,.42).normalize(),follow).normalize();
      aim.set(mix(-1.5,g-.27,follow),.73,mix(-.45,m,follow));width=mix(5.75,3.36,follow);
@@ -353,8 +436,17 @@ window.sceneReady=(async()=>{
      aim.set(mix(-.34,g-.48,k),.70,m);width=mix(6.3,4.7,k);
     }
    }
-   if(id==='bicycle'&&c==='A'&&t>11.6){dir.lerp(V(-.65,.47,.58).normalize(),part(t,11.6,14.3)).normalize();}
+   if(id==='orchard_gate'&&t<13.66){
+    const k=part(t,1.50,2.44)*(1-part(t,11.51,13.66));
+    dir.lerp(V(-.42,.69,-.95).normalize(),k).normalize();aim.lerp(V(-2.02,.72,m-.28),k);width=mix(width,4.35,k);
+   }
+   if(id==='blocks'&&(t<10.85||c==='A')){
+    dir=V(-.37,.73,-1).normalize();
+    aim.set(g-(t<10.85?.22:.58),.76,m);width=t<10.85?4.36:3.70;
+   }
+   if(id==='cart'&&t>=3.15&&t<9.3){const k=part(t,3.15,3.75);aim.lerp(V(1.18,1.21,m),k);width=mix(width,4.52,k);dir.lerp(V(-.20,.63,-1.0).normalize(),k).normalize();}
    if(id==='lunch'&&c==='A'&&t>10){const side=part(t,10.0,14.45);dir.lerp(V(-.37,.54,-.83).normalize(),side).normalize();aim.x=mix(aim.x,g-.46,side);width=mix(width,3.62,end);}
+   if(id==='lunch'&&c==='B'&&t>8.4&&t<16.85){const follow=part(t,8.4,9.25)*(1-part(t,15.48,16.85));aim.lerp(V(b.root.position.x,.72,b.root.position.z),follow);width=mix(width,4.58,follow);}
    if(id==='lunch'&&c!=='A'&&t>15){dir.lerp(V(-.87,.48,.48).normalize(),part(t,15,16.85)).normalize();aim.z=mix(aim.z,z+.38,end);width=mix(width,3.25,end);}
    if(c==='C'&&t<3.46){
     const join=part(t,2.65,3.46);
@@ -368,17 +460,20 @@ window.sceneReady=(async()=>{
    const own=mode==='hello0',who=own?a:b;
    owner(0);
    const loc=own?{x:a.root.position.x,z:a.root.position.z}:{x:-3.12,z:m+.16};
-   const handsBusy=own&&['bicycle','cart','rope','blocks'].includes(id)||!own&&id==='lunch';
+   if(own&&id==='cart'){loc.x=1.85;loc.z=m-.41;}
+   if(own&&id==='blocks'){loc.x=g+.72;loc.z=m+.025;}
+   const handsBusy=own&&id==='rope'||!own&&id==='lunch';
    const wave=part(t,.14,.76)*(1-part(t,2.14,2.88));
    if(own)pose(b,{x:-4.50,z:m-.08},t,{yaw:.29});
-   pose(who,loc,t,{yaw:own&&id==='cart'?-2.78:own&&id==='rope'?-1.13:own&&id==='blocks'?-1.22:-.22,wave:handsBusy?0:wave,waveSide:own?0:1,
+   pose(who,loc,t,{yaw:own&&id==='cart'?-2.88:own&&id==='rope'?-1.13:own&&id==='blocks'?2.62:own&&id==='orchard_gate'?-2.16:own&&id==='lunch'?-2.14:-.22,wave:handsBusy?0:wave,waveSide:own?0:1,
     reach:!own&&id==='lunch'?.88:0,both:!own&&id==='lunch',
     surface:own&&id==='cart'?.64:0,look:handsBusy?.14*Math.sin(t*3.1)*wave:0});
    objects(0,'B',true);aim.set(loc.x,.89,loc.z);width=4.0;
    if(own&&id==='rope'){dir=V(-.88,.43,.25).normalize();aim.set(g,.82,m);width=3.78;}
-   if(own&&id==='bicycle'){dir=V(-.30,.46,.85).normalize();aim.set((p.bike.position.x+loc.x)/2,.79,m-.18);width=3.65;}
-   if(own&&id==='blocks'){dir=V(-.61,.65,.30).normalize();aim.set(g+.26,.91,m);width=3.80;}
-   if(own&&id==='cart'){dir=V(-.25,.81,-1).normalize();aim.set(.70,1.10,m);width=4.22;}
+   if(own&&id==='orchard_gate'){dir=V(-.81,.48,-.52).normalize();aim.set(loc.x+.15,.85,loc.z+.04);width=3.68;}
+   if(own&&id==='blocks'){dir=V(.54,.56,-1).normalize();aim.set(loc.x,.86,loc.z);width=3.62;}
+   if(own&&id==='cart'){dir=V(-.22,.51,-1).normalize();aim.set(1.56,1.47,m);width=3.80;}
+   if(own&&id==='lunch'){dir=V(-.74,.52,-.48).normalize();aim.set(loc.x-.10,.85,loc.z);width=3.35;}
    if(own&&id==='marbles'){dir=V(-.75,.35,.55).normalize();width=3.48;}
 
   }else{width=8.1;}
@@ -400,6 +495,8 @@ window.sceneReady=(async()=>{
    const photo=new T.OrthographicCamera(-height*ar/2,height*ar/2,height/2,-height/2,.05,100);
    photo.position.copy(center).addScaledVector(direction,18);photo.lookAt(center);photo.updateMatrixWorld();displayCamera=photo;
   }
+  // Film through the classroom's removable back wall when the camera is on that side.
+  stage.backWall.visible=id!=='blocks'||displayCamera.position.z>=-2.75;
   renderer.render(scene,displayCamera);gfx.drawImage(canvas,0,0);
   function badge(who){
    const pos=who.head.localToWorld(V(0,mode==='memory'?.43:.58,0)).project(displayCamera),x=(pos.x+1)*W/2,y=(1-pos.y)*H/2,font=Math.round(Math.min(H*.056,W*.064));gfx.font='bold '+font+'px sans-serif';const w=gfx.measureText(who.name).width+font*.75;

@@ -24,7 +24,7 @@ async function browserCheck(index){
   const c=await browser.newContext({viewport:{width,height},hasTouch:true,acceptDownloads:true}),p=await c.newPage(),errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.on('requestfailed',r=>{if(!r.failure().errorText.includes('ABORTED'))errors.push(r.failure().errorText+' '+r.url().slice(0,120));});
-  await p.goto(url);await p.locator('#review-toggle').waitFor();const store=()=>p.evaluate(()=>sessionStorage.getItem('maplewood-two-agents-exp1-pilot1-v2.active'));
+  await p.goto(url);await p.locator('#review-toggle').waitFor();const store=()=>p.evaluate(()=>sessionStorage.getItem('maplewood-two-agents-exp1-pilot1-v3.active'));
   const before=await store();assert(before);
   await p.locator('#review-toggle').click();const r=p.frameLocator('#review-space iframe');
   for(const id of ids){
