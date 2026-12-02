@@ -118,7 +118,8 @@
       if(!force&&selected===next)return;
       if(canPlay&&Number.isFinite(video.currentTime))resumeAt=video.currentTime;
       const ticket=++epoch;selected=next;canPlay=false;video.pause();releaseURL();
-      const local=step.id==='story'&&step.condition==='accidental';
+      const local=step.condition==='accidental'&&(step.id==='story'||step.context==='puddle'&&
+        (step.id==='travel'||step.id==='return'||step.id.startsWith('meet-')));
       const stem=(local?'':'../pilot1/')+'media/visits/'+next+'/'+(step.file||step.id);
       activeMedia=stem+(step.movie?'.mp4':'.jpg');
       land.style.setProperty('--backdrop','url("'+stem+'.jpg")');

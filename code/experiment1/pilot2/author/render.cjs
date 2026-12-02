@@ -89,7 +89,9 @@ async function main(){
         await town.evaluate(()=>window.sceneReady);
         for(const id of [contexts[set].out,contexts[set].back]){
           await town.evaluate(id=>prepareTown(id),id);
-          for(const c of id===contexts[set].out?['careless']:conditions){
+          let takes=id===contexts[set].out?['careless']:conditions;
+          if(set==='puddle')takes=selected?[selected]:id==='to-puddle'?['careless','accidental']:conditions;
+          for(const c of takes){
             await movie(town,dir,journeyFile(id,c),{kind:'town',id,condition:c},0,fps*6.5);
           }
         }
@@ -99,7 +101,7 @@ async function main(){
       for(const condition of selected?[selected]:conditions){
         const filename=storyFile(set,condition);
         if(!greetingsOnly)await movie(page,dir,filename,{kind:'story',condition},0,lengths[set]*fps);
-        if(!storyOnly&&(!neighborhood||condition===(selected||conditions[0])))for(const name of cast)await movie(page,dir,greetingFile(set,name,condition),{kind:'greeting',name,condition},0,84);
+        if(!storyOnly&&(!neighborhood||condition===(selected||conditions[0])||set==='puddle'&&condition==='accidental'))for(const name of cast)await movie(page,dir,greetingFile(set,name,condition),{kind:'greeting',name,condition},0,84);
       }
       console.log('Finished',layout);
     }

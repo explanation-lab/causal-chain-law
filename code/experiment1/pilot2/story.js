@@ -54,9 +54,9 @@ const OrchardStory = (() => {
       [4.15,'Omar sees the puddle. He walks away.'],
       [8.25,'The floor is still wet. Max is waiting nearby.'],
       [[12.25,13.51,12.25],['Ivy runs out, looking back at a picture.','Ivy walks out through the door.','Ivy comes around the corner and looks at the puddle.']],
-      [16.27,[null,'The door bumps Ivy. She stumbles.',null]],
-      [[15.8,17.72,15.8],['She runs through the water and slips.','Her foot slips on the wet floor.','Ivy slides across the puddle on purpose.']],
-      [19.0,'Ivy bumps Max. He falls and hurts his knee.']]},
+      [15.66,[null,'The door bumps Ivy.',null]],
+      [[15.8,16.78,15.8],['She runs through the water and slips.','Her shoe slips.','Ivy slides across the puddle on purpose.']],
+      [[19.0,17.74,19.0],'Ivy bumps Max. He falls and hurts his knee.']]},
     steps:{name:'Garden Steps',cast:['Lina','Theo','Milo'],beats:[
       [0,'Lina puts a big ball at the edge of the top step.'],
       [4.2,'Lina leaves the ball there and walks away.'],
@@ -101,8 +101,12 @@ const OrchardStory = (() => {
     return (lo+hi)/2;
   }
   const storyFile=(id,c)=>id+'-story-'+c;
-  const greetingFile=(id,name,c)=>id+'-hello-'+name.toLowerCase()+(townVisits[id]?'':'-'+c);
+  function greetingFile(id,name,c){
+    const separateTake=!townVisits[id]||(id==='puddle'&&c==='accidental');
+    return id+'-hello-'+name.toLowerCase()+(separateTake?'-'+c:'');
+  }
   function journeyFile(id,condition){
+    if(id==='to-puddle'&&condition==='accidental')return id+'-'+condition;
     if(/^from-(picnic|puddle|steps)$/.test(id))return id+'-'+condition;
     // The original indoor journey filenames now hold the intentional take.
     // The other visits show their own cast, props and final poses in the doorway.

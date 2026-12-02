@@ -123,12 +123,16 @@ const Ensemble = (() => {
           const see=ease(t,15.64,15.94)*(1-ease(t,17.2,18.45));
           aim.lerp(new T.Vector3(-1.13,1.55,-.72),see);
           view.lerp(new T.Vector3(-1.55,2.15,10),see);
-        }else if(id==='puddle'&&t>10.0){
-          // Stay beside the doorway for the hit. Pan across the floor once
-          // to pick up Max, giving the moving feet a stable frame of reference.
-          aim.x=-1.98+2.66*ease(t,16.72,19.22);
-          height=Math.max(2.95,3.90/aspect);
-          view.set(2.0,2.40,11);
+        }else if(id==='puddle'){
+          // Establish the bottle over the palm, then open out to the dry
+          // route past Max before settling into the approved doorway shot.
+          const widen=ease(t,2.4,5.2), door=ease(t,8.45,12.4);
+          weight=1;
+          aim.set(-1.50+.90*widen,.93,-.03+.59*(1-widen));
+          aim.lerp(new T.Vector3(-1.88,.93,.02),door);
+          height=T.MathUtils.lerp(Math.max(2.40,2.7/aspect),Math.max(2.86,3.96/aspect),widen);
+          height=T.MathUtils.lerp(height,Math.max(2.33,3.35/aspect),door);
+          view.set(10.6,3.1,8.8).lerp(new T.Vector3(3.05,2.45,11.0),ease(t,3.0,6.5));
         }else if(id==='picnic'){
           const see=ease(t,12.2,13.52)*(1-ease(t,16.25,17.42));
           aim.x-=1.53*see;view.lerp(new T.Vector3(2.8,2.9,10),see);

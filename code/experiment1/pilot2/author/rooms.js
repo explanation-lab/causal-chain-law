@@ -31,7 +31,7 @@ const RoomStage=(()=>{
       const surface=OrchardFinish.surface('cloth',4);m.map=surface.map;m.normalMap=surface.normalMap;m.normalScale=surface.normalScale.clone().multiplyScalar(.22);
     }
     m.roughness=/^(282B32|645043|FFF7E5)$/.test(m.name)?.23:.60;m.envMapIntensity=.46;
-    if(m.name==='66B9C1'){m.transparent=true;m.opacity=.43;m.roughness=.16;m.depthWrite=false;o.castShadow=false;}
+    if(m.name==='66B9C1'){m.transparent=true;m.opacity=.58;m.roughness=.16;m.depthWrite=false;o.castShadow=false;}
   });
   const node=n=>glb.scene.getObjectByName(T.PropertyBinding.sanitizeNodeName(n));
   const mixer=new T.AnimationMixer(glb.scene),actions=glb.animations.map(c=>{const a=mixer.clipAction(c);a.clampWhenFinished=true;a.setLoop(T.LoopOnce,1);a.play();return a;});
