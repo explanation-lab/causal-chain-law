@@ -54,15 +54,15 @@ The quoted lines are proposed read-aloud text. Use the common opening, one endin
 
 ### 4. Picnic Green · Ava, Finn, Zoe
 
-**Opening.** “Ava leaves the basket at the edge of the picnic table. Part of it sticks out. Finn is spreading the picnic blanket. Zoe is standing on one corner with her book.” Place Finn and Zoe at adjacent corners near the same end of the low table. Keep Zoe close enough for the basket to reach her leg in A.
+**Opening.** “Ava leaves the picnic basket at the edge of the table. Part of it sticks out. Finn is bringing a pitcher of juice. Zoe is walking beside the table.” Use a wooden table on a level, pale-tiled patio. Show the dry tile beside the table and the red juice in Finn’s clear pitcher.
 
 | Take | What the child hears |
 | --- | --- |
-| A | “Finn’s elbow bumps the table. The basket tips off and bumps Zoe’s leg. She lands on her bottom.” |
-| B | “The basket starts to fall. Finn pulls the blanket up to catch it. The basket lands in the blanket. The corner slides out from under Zoe’s shoes. She lands on her bottom.” |
-| C | “The basket tips onto the empty bench. It stays there. Finn gives the blanket a pull to smooth out a wrinkle. The corner slides out from under Zoe’s shoes. She lands on her bottom.” |
+| A | “Finn sets the pitcher down. His elbow bumps the table. The basket falls and bumps Zoe’s leg. She lands on her bottom.” |
+| B | “The basket starts to tip. Finn reaches out to steady it. His pitcher tips, and juice spills onto the tiles. Zoe slips on the juice and lands on her bottom.” |
+| C | “The basket tips onto the empty bench and stays there. Finn pours juice into a cup. Some misses the cup and spills onto the tiles. Zoe slips on the juice and lands on her bottom.” |
 
-**Last line.** “Zoe’s bottom hurts.” In A, leave slack in the blanket under Zoe’s feet. In B, the near edge is already in Finn’s hands. Show him pull only when the basket tips. In C, show the wrinkle and the basket resting securely before his pull. The same corner moves the same distance in B and C. Let Zoe fall gently onto the grass in all three takes.
+**Last line.** “Zoe’s bottom hurts.” In A, the pitcher stays upright and the tile stays dry. In B, Finn is carrying the level pitcher past the basket toward the cups. As the basket tips, he takes one hand off the pitcher to push the basket flat on the table. The pitcher tilts in his other hand. Keep his hands, the red splash, and Zoe’s next footstep visible together. In C, the basket is already still on the bench before Finn arrives to pour. Use the same red puddle appearing just ahead of Zoe’s shoe, the same slip, and the same gentle landing in B and C.
 
 ### 5. Maplewood School Hallway · Omar, Ivy, Max
 
