@@ -1,0 +1,98 @@
+# Intervening Causes · Experiment 2
+
+## Case plan for review
+
+When one child leaves something dangerous and a second child gets involved, does it matter **which danger actually hurts the third child**? In these stories the same child leaves the same hazard in all three endings. The difference is what the second child does and how the injury happens. The letters are for the lab. Children hear names and see events.
+
+| Ending | What the film must show | Did the first child contribute to this injury? |
+| --- | --- | --- |
+| A · Original danger continues | The second child sets the hazard in motion, spreads it, or lets it reach the third child. The original danger causes the injury. | Yes. Both children contribute. |
+| B · Connected new danger | The second child changes what they are doing **because of the first hazard**. That movement creates a different danger, which hurts the third child. | Yes. With the first hazard secured, there would be no reason for that particular movement at that moment. |
+| C · Independent new danger | The first hazard visibly comes to rest somewhere safe or is cleared. The second child then makes the same injuring movement as in B for an ordinary reason of their own. | No. The later action and injury would still happen if the first child had acted safely. |
+
+**Participant setup.** Use Experiment 1 Pilot 2’s town, actors, six destinations, travel, greetings, Jo/Kit/Pip practice, two slides, four turns per child, and decision screens. Keep the first-visit guidance, later reminders, small scene picture, replay, town-sign confirmation, ending, and reviewer. Each participant visits each context once and sees two A, two B, and two C endings. Use Pilot 2’s shuffled pairing and visit order, stable assignment on refresh, and balanced slide sides. The reviewer would offer all 18 takes. The story film, timed lines, reminder still, and recap for each take are the materials that change. The response stays the same: record separately for each actor the turns kept, given to the hurt child, and missed with nobody riding. A confirmed choice to leave all turns in place remains distinct from an unfinished visit. [Pilot 2](../experiment1/pilot2/) · [Study 2 design in *Intervening Actors and Responsibility*](https://docs.google.com/document/d/1F_6Nmaeg9D9U5oCdZMwdsoYSsdaZkHZP/edit)
+
+## The six visits
+
+The quoted lines are proposed read-aloud text. Use the common opening, one ending, and the common last line for each visit. The notes beside them describe what the viewer should be able to see without captions.
+
+### 1. Orchard Hill · Leo, Maya, Sam
+
+**Opening.** “Leo leaves the wagon at the top of the hill. Nothing is holding it there. Maya is carrying a bucket to the flowers. Sam is walking along the path.” The flowers are straight ahead of Maya. Sam’s usual path crosses a level patch of dry paving below her. Stage the wagon so a small movement could send it downhill.
+
+| Take | What the child hears |
+| --- | --- |
+| A | “Maya walks past the wagon. Her bucket bumps the handle. The wagon rolls down the hill and bumps Sam. He falls on one knee.” |
+| B | “The wagon starts rolling across Maya’s path. She turns to get out of its way. Water splashes out of her bucket. The wagon stops in the grass. Sam steps on the wet path and slips onto one knee.” |
+| C | “The wagon rolls into the grass and stops. Maya reaches the flowers. She tips her bucket to water them. Some water splashes onto the path. Sam steps on the wet path and slips onto one knee.” |
+
+**Last line.** “Sam’s knee hurts.” In B, show Maya heading straight with the bucket level, then turning **before** she reaches the flowers. Sam is already taking his next step. He would have passed on dry paving before she reached the planter. The wagon misses everyone. In C, hold on the parked wheels, then show her tipping the bucket at the flowers just as Sam passes. Use the same patch of water, footfall, and fall in B and C.
+
+### 2. Maplewood School · Nora, Eli, June
+
+**Opening.** “Nora puts one more block on her tower. The top sticks out. It wobbles. Eli is carrying a rolled-up mat to the reading corner. June is walking past the table.” Show the tower leaning toward the aisle. An open block bin sits below the tabletop.
+
+| Take | What the child hears |
+| --- | --- |
+| A | “The end of Eli’s mat bumps the table. A block falls off the tower and hits June’s knee.” |
+| B | “The tower tips toward Eli. He lets go of the mat and holds the blocks up with both hands. The mat rolls under June’s shoe. She falls on one knee.” |
+| C | “The loose blocks fall into the bin. They stay there. Eli reaches the reading corner. As he moves the mat from one arm to the other, it slips out. It rolls under June’s shoe. She falls on one knee.” |
+
+**Last line.** “June rubs her sore knee.” In B, show the mat secure in Eli’s arms until the blocks lean into his space. Both hands go to the blocks before the mat reaches June. In C, Eli is already carrying the mat to the same corner when the blocks settle. Match the mat’s roll and June’s last step across B and C. Keep the blocks clear of her body in both.
+
+### 3. Maplewood Library · Ravi, Tess, Ben
+
+**Opening.** “Ravi leaves a box sticking out over the edge of the shelf. Ben is sitting on the rug with his book. Tess is bringing books back on the cart.” Show Ben settled comfortably on the rug throughout, with his shoe near its edge. An empty return bin sits beneath the shelf.
+
+| Take | What the child hears |
+| --- | --- |
+| A | “As Tess pushes the cart past, it bumps the shelf. The box tips off and lands on Ben’s foot.” |
+| B | “The box tips toward Tess’s cart. She turns the cart to get around the falling box. The box lands in the bin. The cart rolls onto the rug and bumps Ben’s foot.” |
+| C | “The box falls into the bin. It stays there. Tess puts the last book away. She turns the empty cart into its parking spot. It rolls onto the rug and bumps Ben’s foot.” |
+
+**Last line.** “Ben’s foot hurts.” Give B a visible straight route past the rug to the shelf where Tess is taking her books. She still has a full cart when the falling box makes her turn. In C, the empty cart and its marked parking spot explain her turn. Frame the box safely in the bin and the **side of the cart** bumping Ben’s shoe. Match that contact in B and C. Ben keeps his foot in place in all three takes.
+
+### 4. Picnic Green · Ava, Finn, Zoe
+
+**Opening.** “Ava leaves the basket at the edge of the picnic table. Part of it sticks out. Finn is spreading the picnic blanket. Zoe is standing on one corner with her book.” Place Finn and Zoe at adjacent corners near the same end of the low table. Keep Zoe close enough for the basket to reach her leg in A.
+
+| Take | What the child hears |
+| --- | --- |
+| A | “Finn’s elbow bumps the table. The basket tips off and bumps Zoe’s leg. She lands on her bottom.” |
+| B | “The basket starts to fall. Finn pulls the blanket up to catch it. The basket lands in the blanket. The corner slides out from under Zoe’s shoes. She lands on her bottom.” |
+| C | “The basket tips onto the empty bench. It stays there. Finn gives the blanket a pull to smooth out a wrinkle. The corner slides out from under Zoe’s shoes. She lands on her bottom.” |
+
+**Last line.** “Zoe’s bottom hurts.” In A, leave slack in the blanket under Zoe’s feet. In B, the near edge is already in Finn’s hands. Show him pull only when the basket tips. In C, show the wrinkle and the basket resting securely before his pull. The same corner moves the same distance in B and C. Let Zoe fall gently onto the grass in all three takes.
+
+### 5. Maplewood School Hallway · Omar, Ivy, Max
+
+**Opening.** “Omar spills water on the tiles. He sees the puddle and walks away. Ivy is tidying the hallway. Max is waiting beside the cupboard.” Stage Max on a dry tile beside the cupboard, with Ivy’s view of him partly blocked by its side. Show the direction the cupboard door opens.
+
+| Take | What the child hears |
+| --- | --- |
+| A | “Ivy pushes the mop through the puddle. Water spreads onto the tile by Max. Max takes a step. He slips and lands on one knee.” |
+| B | “The puddle is spreading. Ivy opens the cupboard to get a towel. The door bumps Max. He lands on one knee.” |
+| C | “Ivy wipes up the water. The tiles are dry. The recess bell rings. Ivy opens the cupboard to get her jacket. The door bumps Max. He lands on one knee.” |
+
+**Last line.** “Max’s knee hurts.” Hang a towel and jacket inside the same cupboard in every take. In B, show Ivy look from the spreading water to the towel as she opens the door. Max’s shoe stays on a dry tile. In C, hold on the dry tile before the bell. The bell gives Ivy a reason to open the door even in a hallway that had been dry all along. Match the door movement, contact, and landing in B and C.
+
+### 6. Garden Steps · Lina, Theo, Milo
+
+**Opening.** “Lina leaves the ball at the edge of the top step. It starts to wobble. Theo is going through the little gate at the bottom. Milo is walking past.” Use the outdoor garden steps. The low, solid gate crosses the ball’s route. Milo walks along level ground just beyond its latch, in view of the audience.
+
+| Take | What the child hears |
+| --- | --- |
+| A | “Theo opens the gate to go through. The ball bounces down the steps. It goes through the open gate and bumps Milo’s leg.” |
+| B | “Theo sees the ball bouncing down. He swings the gate shut to stop it. The gate bumps Milo’s leg. The ball stops on the other side.” |
+| C | “The ball rolls into the flower bed and stops. Theo goes through the gate. He swings it shut behind him. The gate bumps Milo’s leg.” |
+
+**Last line.** “Milo rubs his sore leg.” In A, establish the closed gate between the ball and Milo before Theo opens it. In B, Theo is still in the entrance when he sees the ball and shuts the gate early. Milo would already be past the latch by the time Theo finished walking through. In C, Milo reaches the latch as Theo turns back to close the gate in the usual way. Use a side view so the gate meets Milo’s lower leg gently. The ball must remain visibly separated from his leg in B and C.
+
+## What to check in a storyboard review
+
+Start with the hallway and garden. The hallway gives a four-year-old two things they can point to as the cause of Max’s fall: the wet tile or the cupboard door. The garden can show the ball stopped on one side of the gate and Milo touching his leg on the other. These are proposed examples. The crucial empirical question is whether viewers still connect the first child to the injury in B.
+
+- **Can viewers reconstruct B and C?** In a separate materials check, show the endings individually without letters or slide decisions. For the hallway, ask “What made Max fall?” and “What was Ivy getting from the cupboard?” Then try “Imagine the floor had been dry the whole time. Would Ivy still have opened the cupboard just then? What makes you think so?” Accept pointing or retelling. The intended answers for B and C differ on the last question even though the same door hits Max. Use the same check with the other five pairs. The two-slide participant task stays as in Pilot 2.
+- **Could a difference come from how the later child behaves?** B may make Finn or Eli look especially helpful, or Maya or Tess especially reckless. Keep ordinary goals, pace, gaze, and expressions as similar as the actions allow. Ask separate viewers what the later child was trying to do and whether they could see the hurt child. If a B ending chiefly reads as a rescue or deliberate choice to endanger someone, revise it before animation.
+- **Could a difference come from the victim or the picture?** Match the hurt child’s position, attention, body part, response, and recovery within each family. Match the final contact in B and C wherever possible. Watch each ending muted and inspect the still used on the slides. A viewer should see what reached the child without a close-up or reminder label that singles out who to blame.
+- **What would different slide choices mean?** If the kind of danger matters, the first actor may give the hurt child more turns in A than in B. If factual contribution matters even when a new danger intervenes, the first actor may give more in B than in C. A last-actor account predicts choices concentrated on the second actor across all three. Examine turns given to the hurt child and turns nobody gets separately. Either actor, both, or neither can lose turns.
