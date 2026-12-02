@@ -78,19 +78,19 @@ The quoted lines are proposed read-aloud text. Use the common opening, one endin
 
 ### 6. Garden Steps · Lina, Theo, Milo
 
-**Opening.** “Lina drops a clay flowerpot. It breaks on the edge of the garden bench. A sharp piece lands in the tray of soil. Lina sees it and walks away. Theo and Milo are filling little pots for their seeds.” Show one large orange piece against the dark soil. Milo works beside the bench, with one hand steadying his pot near the wooden drawer.
+**Opening.** “Lina spills her marbles on the path by the garden. She sees them and walks away. Milo is walking past the shed.” Use the paved stretch beside the lawn. Hold on the loose marbles where someone could step on them.
 
 | Take | What the child hears |
 | --- | --- |
-| A | “Theo scoops soil into Milo’s pot. The broken piece goes in with it. Milo pats the soil. The sharp edge scratches his hand.” |
-| B | “Theo sees the sharp piece in the soil. He opens the drawer to get thick gloves so he can pick it up. The drawer bumps Milo’s hand.” |
-| C | “Theo scoops the broken piece into the bin. The soil is clear. The little pots are full. Theo opens the drawer to get the sunflower seeds. The drawer bumps Milo’s hand.” |
+| A | “Theo’s shoe bumps a marble. It rolls under Milo’s shoe. Milo slips and falls on one knee.” |
+| B | “Theo sees the marbles. He opens the shed door to get a broom to sweep them up. The door bumps Milo. He falls on one knee.” |
+| C | “The marbles roll off the path and stop in the grass. It’s playtime. Theo opens the shed door to get his soccer ball. The door bumps Milo. He falls on one knee.” |
 
-**Last line.** “Milo rubs his sore hand.” In A, follow the orange piece from the tray into the scoop and then into Milo’s pot. In B, keep it in the tray, beyond Milo’s reach. The pots still need soil. Theo goes to the drawer at that moment because he has seen the sharp edge. In C, hold on the piece in the bin, then show the filled pots ready for seeds. Have Theo take out the gloves in B and the seed packet in C. Use the same ordinary pull, the same drawer edge, and the same gentle bump to the back of Milo’s hand in both endings. He stays at his planting spot throughout.
+**Last line.** “Milo’s knee hurts.” Show Theo’s shoe set the marble moving in A. In B, the marbles are still on the paving when Theo reaches for the door. In C, show the clear path before Theo arrives for his ball. Use the same door swing, contact, and fall in B and C. Keep both the broom and the soccer ball just inside the door in every take, and show which one Theo reaches for.
 
 ## What to check in a storyboard review
 
-Start with the hallway and garden. In the garden, ask “What hurt Milo’s hand?” and, in B and C, “What did Theo open the drawer to get?” Children can point to the gloves or the seeds. With safe soil, Theo could have kept filling pots in B. In C he would still need seeds once the pots were full. The design question is whether viewers can see that difference even though the same drawer causes the same injury.
+Start with the hallway and garden. In the garden, ask “What made Milo fall?” and, in B and C, “What did Theo open the shed to get?” Children can point to the broom or the soccer ball. Had Lina kept the marbles in her bag, Theo could have walked past in B. He would still have opened the shed to get his ball at playtime in C.
 
 - **Can viewers reconstruct B and C?** In a separate materials check, show the endings individually without letters or slide decisions. For the hallway, ask “What made Max fall?” and “What was Ivy getting from the cupboard?” Then try “Imagine the floor had been dry the whole time. Would Ivy still have opened the cupboard just then? What makes you think so?” Accept pointing or retelling. The intended answers for B and C differ on the last question even though the same door hits Max. Use the same check with the other five pairs. The two-slide participant task stays as in Pilot 2.
 - **Could a difference come from how the later child behaves?** B may make Finn or Eli look especially helpful, or Maya or Tess especially reckless. Keep ordinary goals, pace, gaze, and expressions as similar as the actions allow. Ask separate viewers what the later child was trying to do and whether they could see the hurt child. If a B ending chiefly reads as a rescue or deliberate choice to endanger someone, revise it before animation.
