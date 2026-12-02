@@ -24,15 +24,16 @@ async function browserCheck(index){
   const c=await browser.newContext({viewport:{width,height},hasTouch:true,acceptDownloads:true}),p=await c.newPage(),errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.on('requestfailed',r=>{if(!r.failure().errorText.includes('ABORTED'))errors.push(r.failure().errorText+' '+r.url().slice(0,120));});
-  await p.goto(url);await p.locator('#review-toggle').waitFor();const store=()=>p.evaluate(()=>sessionStorage.getItem('maplewood-two-agents-exp1-pilot1-v1.active'));
+  await p.goto(url);await p.locator('#review-toggle').waitFor();const store=()=>p.evaluate(()=>sessionStorage.getItem('maplewood-two-agents-exp1-pilot1-v2.active'));
   const before=await store();assert(before);
   await p.locator('#review-toggle').click();const r=p.frameLocator('#review-space iframe');
   for(const id of ids){
    await r.locator('#venue').selectOption(id);
    for(const condition of S.conditions){
     await r.locator('#condition').selectOption(condition);await r.locator('#step').selectOption('story.beat-3');
-    await r.locator('#film').evaluate(v=>new Promise((ok,fail)=>{const limit=performance.now()+6500;function check(){
-     if(v.readyState>=2&&v.currentTime>=10.24&&v.currentTime<14.5){ok();return;}if(performance.now()>limit){fail(Error('Reviewer failed to seek '+v.currentSrc));return;}setTimeout(check,20);}check();}));
+    const cue=S.captions(id,condition)[3];
+    await r.locator('#film').evaluate((v,at)=>new Promise((ok,fail)=>{const limit=performance.now()+6500;function check(){
+     if(v.readyState>=2&&v.currentTime>=at-.04&&v.currentTime<at+1.60){ok();return;}if(performance.now()>limit){fail(Error('Reviewer failed to seek '+v.currentSrc));return;}setTimeout(check,20);}check();}),cue.at);
     const text=await r.locator('.caption h1').innerText();assert.equal(text,S.captions(id,condition)[3].text);
    }
   }

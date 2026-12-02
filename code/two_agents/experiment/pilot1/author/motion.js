@@ -1,6 +1,6 @@
 // The B and C takes join the same animation on the alternate path, before contact.
 window.sceneReady=(async()=>{
- const {T,canvas,scene,camera,renderer,id,ctx,props:p,mainZ:m,altZ:z,gateX:g,failX:h,V}=stage;
+ const {T,canvas,scene,camera,renderer,id,ctx,props:p,mainZ:m,altZ:z,gateX:g,failX:h,V,blindTurn}=stage;
  const bindings={Leo:['orchard','Leo'],Sam:['orchard','Sam'],Nina:['shelf','Tess'],John:['puddle','Max'],Maya:['orchard','Maya'],Ben:['shelf','Ben'],Nora:['blocks','Nora'],June:['blocks','June'],Ava:['picnic','Ava'],Zoe:['picnic','Zoe'],Lina:['steps','Lina'],Milo:['steps','Milo']};
  const models=new Map(),loader=new SchoolGLTFLoader(),sanitize=T.PropertyBinding.sanitizeNodeName;
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);},part=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k,pi=Math.PI;
@@ -52,7 +52,14 @@ window.sceneReady=(async()=>{
    const knee=Math.acos(Math.max(-1,Math.min(.9999,(down*down+fore*fore-.29**2-.32**2)/(2*.29*.32))));
    const hip=-Math.atan2(fore,down)-Math.atan2(.32*Math.sin(knee),.29+.32*Math.cos(knee));
    const [thigh,shin,foot]=w.legs[j];let H=mix(hip*walk, j?.18:-1.59,fall),K=mix(knee*walk,j?1.48:1.63,fall);
-   if(opt.sitting){H=mix(H,-1.47,opt.sitting);K=mix(K,1.53,opt.sitting);}
+   if(opt.crouch){H=mix(H,-.85,opt.crouch);K=mix(K,1.61,opt.crouch);}
+   if(opt.sitting){
+    const pelvis=.715+(opt.lift||0),down=Math.max(.06,pelvis-.083);
+    const forward=Math.min(.58,Math.sqrt(Math.max(0,.592**2-down**2)))*(.90+.08*j);
+    const bend=Math.acos(Math.min(1,Math.max(-1,(down*down+forward*forward-.29**2-.32**2)/(2*.29*.32))));
+    const thighAngle=-Math.atan2(forward,down)-Math.atan2(.32*Math.sin(bend),.29+.32*Math.cos(bend));
+    H=mix(H,thighAngle,opt.sitting);K=mix(K,bend,opt.sitting);
+   }
    H-=slip*(j?.42:.10);
    thigh.rotation.set(H,0,0);shin.rotation.set(K,0,0);foot.rotation.set(-H-K+fall*(j?.6:0),0,0);
    const [upper,lower]=w.arms[j];const greet=(opt.wave||0)*(j===(opt.waveSide??1)?1:0),reach=(opt.reach||0)*(opt.both||j?1:0);
@@ -67,75 +74,212 @@ window.sceneReady=(async()=>{
   }
  }
  const startX=-3.5,stopX=g-.68,altStart=-1.90;
+ function boardwalkVisitor(t,c){
+  const points=c==='C'?[[0,-3.45,z],[3.5,-2.75,z],[10.3,-2.24,z],[13.4,altStart,z],[15.9,-.72,z]]:
+   [[0,startX-.55,m],[3.5,startX,m],[9,startX,m],[12.15,stopX,m],[12.68,stopX,m],[14.78,altStart,z],[15.9,-.72,z]];
+  const last=[[15.9,-.72,z],[18.6,h,z],[19.4,h+.28,z+.03],[24,h+.28,z+.03]];
+  const loc=path(t,[...points,...last.slice(1)]);
+  if(t>=15.9)loc.distance=2.14+path(t,last).distance;
+  let yaw=c==='B'?pi/2*(1-part(t,12,12.76)+part(t,14.42,14.99)):pi/2;
+  const fall=part(t,18.70,19.34);yaw-=.44*part(t,18.93,19.75);
+  pose(b,loc,t,{yaw,fall,slip:part(t,18.6,18.83)*(1-.52*part(t,18.92,19.55)),surface:.27-.12*part(t,18.56,18.83),
+   look:.08+(c==='B'?.34*part(t,10.6,12)*(1-part(t,12.7,13.5)):0)+fall*.29});
+ }
+ // A rounded corner keeps the walk moving through the last dry footfall.
+ // B and C share exactly this track from the entrance of the blind bend.
+ function cornerTrack(t,late){
+  const start=late?15.63:15.10,impact=late?19.0:18.2;
+  const u=clamp((t-start)/(impact-start)),s=u;
+  const points=[V(-1.68,0,.72),V(-1.65,0,1.29),V(-1.49,0,1.63),V(-1.18,0,1.79),
+   V(-.50,0,1.85),V(.24,0,1.87),V(.57,0,1.86),V(.79,0,1.73),V(.84,0,1.51),V(h,0,z+.115)];
+  const curve=new T.CatmullRomCurve3(points),pos=curve.getPointAt(s),dir=curve.getTangentAt(s);
+  return {x:pos.x,z:pos.z,distance:2.0+s*curve.getLength(),walk:.86,yaw:Math.atan2(dir.x,dir.z)};
+ }
  function visitor(t,c){
-  const C=c==='C',A=c==='A',contact=A?16.2:18.6,fall=part(t,contact+.10,contact+.74);
-  const directStart=C?z:m, primary=id==='blocks'?g-.36:id==='bicycle'?g-.25:id==='lunch'?g+.12:id==='cart'?g-.46:g;
-  const main=[[0,startX-.55,directStart],[3.5,startX,directStart],[9,startX,directStart],[12.15,stopX,m]];
-  let pts;
-  if(C){pts=[[0,-3.45,z],[3.5,-2.75,z],[10.3,-2.24,z],[13.4,altStart,z],[15.9,-.72,z]];}
-  else if(A){pts=[...main,[14.3,stopX+.16,m],[16.22,primary,m],[17.1,primary+(id==='blocks'||id==='cart'?-.18:.29),m+(id==='lunch'?-.21:id==='cart'?.37:.11)],[24,primary+(id==='blocks'||id==='cart'?-.18:.29),m+(id==='lunch'?-.21:id==='cart'?.37:.11)]];}
-  else{pts=[...main,[12.68,stopX,m],[14.78,altStart,z],[15.9,-.72,z]];}
-  if(!A){const zz=id==='lunch'?z+.17:z;
-   if(id==='lunch'){pts.push([17.05,.61,z+1.09],[17.64,h,z+.89]);}
-   pts.push([18.6,h,zz],[19.4,h+(id==='lunch'?.035:.28),zz+.03],[24,h+(id==='lunch'?.035:.28),zz+.03]);}
-  const loc=path(t,pts);
-  if(!A&&t>=15.9){const matched=path(t,pts.slice(pts.findIndex(k=>k[0]===15.9)));loc.distance=2.14+matched.distance;}
-
-  // Face the direction of the next leg before stepping onto it. Keep walking
-  // east on the independent path, even while the first child is leaving.
-  let yaw=pi/2;
-  if(c==='B')yaw=pi/2*(1-part(t,12.0,12.76)+part(t,14.42,14.99));
-  const sit=!A&&id==='lunch'?part(t,17.65,18.43):0;
-  if(sit)yaw=mix(yaw,1.28,sit);else yaw-=.44*part(t,contact+.33,contact+1.15);
-  const startled=part(t,contact,contact+.23)*(1-.52*part(t,contact+.32,contact+.95));
-  pose(b,loc,t,{yaw,slip:startled,fall:sit?0:fall,sitting:sit,lift:sit*(-.17-.075*part(t,18.5,18.8)),surface:id==='bicycle'&&!A?(.27-.12*part(t,18.56,18.83)):0,look:.08+(c==='B'?.34*part(t,10.6,12)*(1-part(t,12.7,13.5)):0)+fall*.29,reach:id==='lunch'?1:0,both:id==='lunch'});
+  if(id==='bicycle'&&c!=='A')return boardwalkVisitor(t,c);
+  const A=c==='A',C=c==='C',cart=id==='cart',picnic=id==='lunch';
+  const contact=A?(cart?13.23:16.15):(cart?19.0:18.2);
+  const stop=g-(cart?1.03:.78);
+  let loc,yaw;
+  if(!A&&blindTurn){
+   const start=cart?15.63:15.10;
+   if(t<start){
+    const pts=C?[[0,-4.43,.64],[3.45,-3.53,.64],[9,-3.25,.64],[start-1.38,-2.36,.65],[start,-1.68,.72]]:
+     [[0,-4.28,m],[3.55,-3.58,m],[8.75,-3.58,m],[cart?12.85:11.72,stop,m],[cart?13.55:12.24,stop,m],[start,-1.68,.72]];
+    loc=path(t,pts);
+    yaw=C?pi/2*(1-part(t,start-.76,start)):pi/2*(1-part(t,cart?13.39:11.87,cart?13.93:12.65));
+   }else{loc=cornerTrack(t,cart);yaw=loc.yaw;}
+   if(t>=contact){
+    const k=part(t,contact,contact+.70);loc={...loc,x:h+.035*k,z:z+.115-.26*k,walk:.86*(1-k)};yaw=pi-.26*k;
+   }
+  }else if(picnic&&!A){
+   const pts=C?[[0,-3.85,z+.86],[4,-3.09,z+.86],[10,-2.46,z+.86],[13.8,-1.55,z+.85]]:
+    [[0,-4.4,m],[3.5,-3.60,m],[9,-3.60,m],[11.4,stop,m],[12.25,stop,m],[14.1,-1.63,z+.85]];
+   pts.push([16.8,h-.11,z+.86],[17.56,h,z+.80],[18.20,h,z+.42],[24,h,z+.42]);
+   loc=path(t,pts);yaw=Math.PI/2+1.44*part(t,16.7,17.68);
+  }else{
+   const bump=cart?g-.92:id==='bicycle'?g-.50:id==='blocks'?g-.71:id==='lunch'?g-.39:g-.17;
+   const recoil=['bicycle','blocks','cart'].includes(id)?-.22:picnic?-.20:.20;
+   const pts=[[0,-4.28,m],[3.55,-3.58,m],[9,-3.58,m],[contact-1.04,bump-.45,m],[contact,bump,m],[contact+.69,bump+recoil,m+.09],[24,bump+recoil,m+.09]];
+   loc=path(t,pts);yaw=Math.PI/2-.27*part(t,contact+.12,contact+1);
+  }
+  const fall=part(t,contact+.07,contact+.80),slip=part(t,contact,contact+.18)*(1-.88*part(t,contact+.3,contact+1.1));
+  let sitting=0,lift=0;
+  if(picnic){
+   if(A){sitting=part(t,contact+.05,contact+.72);lift=-.642*sitting;}
+   else{const sit=part(t,17.54,18.18),collapse=part(t,18.25,18.78);sitting=sit;lift=-.222*sit-.417*collapse;}
+  }
+  pose(b,loc,t,{yaw,slip,fall:picnic?0:fall,sitting,lift,look:.035+.31*fall+(c==='B'?.27*part(t,10.8,11.65)*(1-part(t,12.44,13.12)):0)});
+  if(!picnic&&t>contact+.55){
+   const knee=b.legs[0][1].localToWorld(V(-.023,.019,.074));
+   support(b,0,knee,part(t,contact+.55,contact+1.39));
+  }
   return {contact,loc};
  }
- function owner(t){
-  const mobile=id==='bicycle'||id==='cart',atX=mobile?g+.36:g+.04;
-  let x=mix(atX+(mobile?1.15:0),atX,part(t,2.85,5.2)),ownerZ=m-.48;
-  if(id==='cart'){x=mix(.63,.13,part(t,3.27,5.25))+.88;ownerZ=m+.25;}
-  if(id==='bicycle'){x=g+1.12*(1-part(t,2.85,5.2))+.09;ownerZ=m-.82;}
-
-  const walk=path(t,[[0,x,ownerZ],[6.8,x,ownerZ],[8.0,x+.40,ownerZ+.02],[10.8,2.13,m-.40],[24,2.13,m-.40]]);
-  const act=part(t,2.9,4.0)*(1-part(t,6.05,7.03));
-  const bend=part(t,3.65,5.30)*(1-part(t,5.95,6.72));
-  pose(a,walk,t,{yaw:mix(-.48,1.47,part(t,6.63,7.66))-.98*part(t,10,11.2),lean:bend*(id==='rope'?.72:.26),look:.40*act,reach:act,both:mobile,
-    lift:id==='rope'?Math.abs(Math.sin(pi*t*1.30))*.095*(1-part(t,2.7,3.65)):0});
+ const jumpPeriod=1.04;
+ function jumpAngle(t){
+  // Three turns, finishing with the cord hanging in front of Nina.
+  return 2*pi*(Math.min(t,3*jumpPeriod)/jumpPeriod+.24)+1.34*part(t,3*jumpPeriod,3.85);
  }
- const baseTop=p.top?.position.clone();
- function objects(t,c){
-  const hand=palm(a,1),u=part(t,4.25,6.00),A=c==='A';
+ function owner(t){
+  let x=g+.17,zz=m-.43,yaw=-.48;
+  if(id==='blocks'){
+   x=g+.48;zz=m+.11*part(t,1.72,3.28)+.56*part(t,3.48,4.35)-.32*part(t,4.49,5.8);yaw=-pi/2;
+  }
+  if(id==='marbles'){x=g+.46;zz=m-.16;yaw=-1.8;}
+  if(id==='rope'){x=g+.01;zz=m;yaw=1.45;}
+  if(id==='bicycle'){const park=part(t,2.85,5.2),heading=mix(.06,pi/2,part(t,3.60,5.75));
+   x=g-1.16*(1-park)+.37*Math.cos(heading)-.48*Math.sin(heading);
+   zz=m-.37*Math.sin(heading)-.48*Math.cos(heading);yaw=heading;}
+  if(id==='lunch'){x=g+.12;zz=m-.64;yaw=-.35;}
+  if(id==='cart'){x=.55+.77;zz=m+.28;yaw=-1.64;}
+  const walk=path(t,[[0,x,zz],[6.85,x,zz],[7.85,x+.35,zz-.10],[10.9,id==='cart'?2.36:2.18,m-.58],[24,id==='cart'?2.36:2.18,m-.58]]);
+  // Walk around the stack from its far side. Keep Ava between the
+  // serving table and the fence rather than crossing either bench.
+  if(id==='lunch'&&t>=6.85){Object.assign(walk,path(t,[[6.85,x,zz],[7.9,x+.35,-2.57],[10.7,2.17,-2.57],[24,2.17,-2.57]]));}
+  const work=part(t,2.75,4.10)*(1-part(t,6.08,6.85));
+  const angle=jumpAngle(t),cycle=angle/(2*pi)%1;
+  const flight=(cycle+.21)%1/.44,active=1-part(t,3.04,3.63);
+  const hop=(flight<1?4*flight*(1-flight):0)*active;
+  const gather=active*(.62*part(cycle,.56,.70)*(1-part(cycle,.70,.83))+
+   .54*part(cycle,.17,.26)*(1-part(cycle,.27,.43))+.25*hop);
+  const lean=id==='rope'?.55*part(t,3.55,4.59)*(1-part(t,5.3,6.25)):id==='blocks'?.32*(1-part(t,6.3,6.85)):.21*work;
+  pose(a,walk,t,{yaw:mix(yaw,1.42,part(t,6.69,7.75))-.98*part(t,10,11.2),lean,crouch:id==='rope'?gather:id==='blocks'?(.83*part(t,1.79,3.15)*(1-part(t,3.42,4.09))+.29*part(t,3.8,4.36)*(1-part(t,4.48,5.06))):0,look:.26*work,reach:work,both:id==='cart'||id==='bicycle',surface:id==='cart'?.64:0,lift:id==='rope'?.195*hop:0});
+ }
+ const droppedCord=new T.CatmullRomCurve3([[.22,-1.0],[-.08,-.70],[.16,-.39],[.31,-.055],[.115,.20],[-.205,.235],[-.335,.02],[-.16,-.175],[.085,-.048],[.21,.27],[.055,.59],[-.32,1.0]].map(([x,zz],i)=>V(g+x,.023+(i===8?.032:0),m+zz)));
+ function skippingRope(t,A,greeting){
+  const angle=greeting?.56:jumpAngle(t),settle=greeting?0:part(t,3.48,5.42);
+  const stretch=greeting?0:part(t,3.63,4.55)*(1-part(t,5.30,6.13));
+  const tips=[];
+  for(let side=0;side<2;side++){
+   const sign=side?1:-1;
+   const grip=V(sign*(.334+.025*Math.cos(angle)),.87+.029*Math.sin(angle)-.11*stretch,.092+.056*Math.sin(angle));
+   const target=a.root.localToWorld(grip);support(a,side,target,1-(greeting?0:part(t,4.91+side*.18,5.35+side*.18)));
+   const hand=palm(a,side);
+   const end=V(g+(.18-.54*side),.034,m+sign*.93);
+   const release=greeting?0:part(t,4.91+side*.18,5.35+side*.18);
+   const handle=p.handles[side];handle.position.copy(hand).lerp(end,release);
+   const axis=V(sign*.68,-.24*Math.cos(angle),.48*Math.sin(angle)).applyAxisAngle(V(0,1,0),a.root.rotation.y);
+   axis.lerp(V(.50,0,sign*.866),release).normalize();
+   handle.quaternion.setFromUnitVectors(V(0,1,0),axis);
+   tips.push(handle.position.clone().addScaledVector(axis,.082));
+  }
+  const coords=[];
+  for(let i=0;i<=32;i++){
+   const u=i/32,arc=Math.sin(pi*u)**.78,pt=tips[0].clone().lerp(tips[1],u);
+   const delta=V(-.19*Math.sin(2*pi*u),-1.07*Math.cos(angle)*arc,1.15*Math.sin(angle)*arc);
+   delta.applyAxisAngle(V(0,1,0),a.root.rotation.y);pt.addScaledVector(delta,1-settle);
+   const floor=droppedCord.getPointAt(u);
+   const snag=A?part(t,16.0,16.28)*(1-part(t,16.39,16.98))*Math.sin(pi*u)**6:0;
+   floor.x+=.18*snag;floor.y+=.115*snag;
+   floor.addScaledVector(tips[0].clone().sub(droppedCord.getPoint(0)),(1-u)**10);
+   floor.addScaledVector(tips[1].clone().sub(droppedCord.getPoint(1)),u**10);
+   pt.lerp(floor,settle);pt.y=Math.max(.019,pt.y);
+   coords.push(pt);
+  }
+  coords[0]=tips[0];coords[32]=tips[1];
+  const newGeo=new T.TubeGeometry(new T.CatmullRomCurve3(coords),48,.016,8,false);
+  p.cord.geometry.dispose();p.cord.geometry=newGeo;
+ }
+ function objects(t,c,greeting=false){
+  const A=c==='A',hand=palm(a,1);
   if(id==='marbles'){
-   p.pour.position.copy(hand);p.pour.rotation.z=-1.49*part(t,3.65,4.48)*(1-part(t,5.8,6.65));
-   p.balls.forEach((o,i)=>{const n=(i%6)/5,v=clamp((t-4.14-i*.046)/1.29),dest=V(g+(Math.floor(i/6)-1)*.26+.055*Math.sin(i*2.2),.081,m-1.05+2.10*n);
-    if(i===8){dest.set(g,.081,m);if(A)dest.x+=.59*part(t,16.12,16.65);}
-    o.visible=v>0;const origin=V(g+.19,.86,m-.19);o.position.copy(origin).lerp(dest,ease(v));o.position.y=Math.max(.08,origin.y-3.8*v*v)+.09*Math.sin(v*pi*2)**2*(1-v);
-   });p.drip.position.y=1.01-.95*((t*1.48)%1);
-  }else if(id==='rope'){
-   p.jumping.visible=t<4.7;p.jumping.position.copy(a.root.position);p.jumping.rotation.y=a.root.rotation.y;p.jumping.rotation.x=.36*Math.sin(t*7.8)*(1-part(t,2.8,4));
-   p.rope.visible=t>=4.7;const k=part(t,4.7,5.65);p.rope.position.set(g,mix(.35,0,k),m);p.rope.scale.set(.67+.33*k,1,.42+.58*k);const snag=A?part(t,16.0,16.3)*(1-part(t,16.46,17.12)):0;
-   p.rope.rotation.y=.14*snag;p.rope.rotation.z=.13*snag;p.rope.position.y+=.11*snag;
-  }else if(id==='bicycle'){p.bike.position.set(g+1.12*(1-part(t,2.85,5.2)),.012,m);p.bike.rotation.set(.13*part(t,5.0,6.1),mix(2.7,pi/2,part(t,3.6,5.8)),0);
+   const pour=part(t,3.46,4.37)*(1-part(t,5.9,6.56));
+   const anchor=a.root.localToWorld(V(.34,.87+.15*pour,.12+.10*pour));support(a,1,anchor,1-part(t,6.42,7.02));
+   p.pour.position.copy(palm(a,1));p.pour.rotation.set(.14,0,2.04*pour);
+   p.bagContents.forEach((o,i)=>{o.visible=t<4.09+i*.11;});
+   const mouth=p.pour.localToWorld(V(0,-.08,0));
+   p.balls.forEach((o,i)=>{
+    const start=4.0+i*.019,v=clamp((t-start)/1.40),f=clamp((t-start)/.49);
+    const random=n=>{const v=Math.sin(n*64.713+7.31)*24593.147;return v-Math.floor(v);};
+    let dx=random(i+.58)*.88-.41,dz=random(i+114.1)*1.44-.72;
+    if(i===15){dx=-.16;dz=.09;}
+    const dest=V(g+dx,0,m+dz);
+    const k=1-(1-v)**1.8;o.position.copy(mouth).lerp(dest,k);
+    o.position.y=Math.max(.006,mouth.y*(1-f*f))+.043*Math.max(0,Math.sin((v-.35)*pi*3))*(1-v)*(v>.35);
+    if(i===15&&A)o.position.x+=.35*part(t,16.09,16.53);
+    o.visible=t>=start;
+   });p.drip.position.y=.45-.411*((t*1.71)%1);
+  }else if(id==='rope'){skippingRope(t,A,greeting);}
+  else if(id==='bicycle'){
+   const hit=A?part(t,16.09,16.82):0;
+   p.bike.position.set(g-1.16*(1-part(t,2.85,5.2))+.20*hit,.022+.045*hit,m);
+   p.bike.rotation.order='YXZ';p.bike.rotation.set(.105*part(t,5.0,6.1)+1.36*hit,mix(.06,pi/2,part(t,3.6,5.75)),0,'YXZ');
    const drop=!A?part(t,18.53,18.82):0;p.board.forEach((o,i)=>{o.rotation.z=(i?1:-1)*.99*drop;});
-   p.bike.updateMatrixWorld(true);
-   for(let j=0;j<2;j++)support(a,j,p.bike.localToWorld(V(.42,1.03,j?.19:-.19)),1-part(t,5.94,6.60));
+   p.bike.updateMatrixWorld(true);for(let j=0;j<2;j++)support(a,j,p.bike.localToWorld(V(.42,1.03,j?.19:-.19)),1-part(t,5.94,6.60));
   }else if(id==='blocks'){
-   const k=part(t,3.57,5.79);p.top.position.copy(hand).lerp(baseTop,k);p.top.rotation.z=-.12*k+.08*Math.sin((t-5.9)*13)*part(t,5.85,6.1)*(1-part(t,6.55,7.2));
-   if(A){const v=part(t,15.34,16.23),f=part(t,16.23,17.0);p.top.position.x-=.48*v+.37*f;p.top.position.y-=.20*v+.91*f;p.top.position.z+=.14*v+.24*f;p.top.rotation.z+=1.31*v+1.57*f;}
+   const [base,second,third,top]=p.blocks;
+   const firstStart=V(g+.17,.92,m-.025),supply=V(g+.05,.858,m+.67);
+   third.position.copy(firstStart).lerp(p.blockRest[2],part(t,2.0,3.33));
+   third.position.y+=.14*Math.sin(pi*part(t,2.0,3.33));
+   const k=part(t,4.46,5.82);
+   top.position.copy(supply).lerp(p.blockRest[3],k);top.position.y+=.22*Math.sin(pi*k);
+   const settle=part(t,5.79,6.12)*(1-part(t,6.20,7.32));
+   const sway=(.12+Math.sin(t*11.4)*.155*settle)*k;
+   third.rotation.z=.049*k+.036*Math.sin(t*11.4)*settle;top.rotation.z=sway;top.position.x+=.066*Math.sin(t*11.4)*settle;
+   if(A){const fall=part(t,15.38,16.18),bounce=part(t,16.18,16.89);
+    const shoulder=b.arms[0][0].localToWorld(V(-.045,-.12,.025));shoulder.z+=.239;shoulder.x+=.034;
+    top.position.lerp(shoulder,fall);top.position.x-=.27*bounce;top.position.z+=.32*bounce;top.position.y=mix(top.position.y,.192,bounce);
+    top.rotation.z+=1.22*fall+1.72*bounce;third.rotation.z+=.67*fall;third.position.x-=.18*fall;third.position.y-=.065*fall;
+    second.rotation.z=.11*fall;
+   }else{second.rotation.z=0;}
+   for(let j=0;j<2;j++){const sign=j?1:-1;
+    const grip=third.position.clone().add(V(.162,-.064,sign*.215));
+    const next=top.position.clone().add(V(.138,-.072,sign*.182));
+    grip.lerp(next,part(t,3.48,4.42));support(a,j,grip,1-part(t,5.96,6.61));}
   }else if(id==='lunch'){
-   p.cup.position.copy(hand);p.cup.rotation.z=-1.5*part(t,3.65,4.6)*(1-part(t,5.7,6.7));p.wet.scale.setScalar(Math.max(.001,part(t,4.37,6.35)));
-   p.tray.position.copy(palm(b,0)).lerp(palm(b,1),.5);p.tray.rotation.y=b.root.rotation.y;
-   if(c==='B')p.tray.position.y-=.18*part(t,10.8,11.55)*(1-part(t,11.85,12.5));
-   p.lunchbox.visible=c==='C';p.second.bench.rotation.z=!A?-.20*part(t,18.48,18.78):0;p.second.bench.position.y=.40-(!A?.09*part(t,18.48,18.78):0);
+   const pour=part(t,3.72,4.55)*(1-part(t,5.55,6.62));
+   p.cup.position.copy(hand);p.cup.rotation.z=-1.57*pour;
+   const spout=p.cup.localToWorld(V(.061,.19,.0));const end=V(g+.10,.021,m-.38);
+   const water=end.clone().sub(spout);p.stream.position.copy(spout).lerp(end,.5);p.stream.scale.y=water.length();p.stream.quaternion.setFromUnitVectors(V(0,1,0),water.normalize());p.stream.visible=t>4.11&&t<5.64;
+   p.wet.scale.setScalar(Math.max(.001,part(t,4.14,5.96)));
+   const skid=part(t,16.03,16.58);p.ripple.visible=A&&t>16.04&&t<16.62;
+   p.ripple.position.set(g-.32+.083*skid,.044,m+.09);p.ripple.scale.set(.035+.16*skid,.035+.075*skid,1);
+
+   // Both grips follow a level tray. Its position leads the arms so the
+   // walking arm swing cannot pull the hands through the rim.
+   const offer=c==='B'?.065*part(t,10.8,11.52)*(1-part(t,11.77,12.5)):0;
+   const shoulders=b.arms[0][0].getWorldPosition(V(0,0,0)).lerp(b.arms[1][0].getWorldPosition(V(0,0,0)),.5);
+   p.tray.position.copy(shoulders).add(V(0,-.195-offer,.241).applyQuaternion(b.root.quaternion));
+   p.tray.rotation.set(0,b.root.rotation.y,0);
+   for(let j=0;j<2;j++)support(b,j,p.tray.localToWorld(V(j?.242:-.242,-.025,.034)),1);
+   const drop=!A?part(t,18.24,18.70):0;
+   p.seatHalves.forEach((o,i)=>{
+    const side=i?1:-1,angle=.68*drop,overhang=.24+.14*drop;
+    o.rotation.z=side*angle;
+    o.position.x=side*(.67+overhang*Math.cos(angle));o.position.y=.40+overhang*Math.sin(angle);
+   });
+   p.lunchbox.visible=c==='C';
   }else{
-   const parked=part(t,3.27,5.25),roll=part(t,A?12.65:8.23,A?16.2:10.7);
-   p.cart.position.set(mix(.63,.13,parked)-roll*(A?1.26:1.33),.258-.165*roll,m);p.cart.rotation.y=mix(.06,A?.19:1.34,roll);
-   p.cart.updateMatrixWorld(true);
-   support(a,1,p.cart.localToWorld(V(.9,.95,.13)),1-part(t,5.8,6.72));
-   p.apples[0].position.x=h+(!A?.45*part(t,18.54,19.10):0);
+   const run=clamp((t-9.23)/4.20),roll=run*run;
+   const x=.51-roll*(A?1.97:1.78),angle=.224;
+   p.cart.position.set(x,.044+(x+1.75)*angle,m);p.cart.rotation.set(0,(A?.13:1.35)*part(t,11.95,13.43),angle*(1-part(t,12.35,13.43)),'YXZ');
+   for(const wheel of p.wheels)wheel.rotation.y=roll*10.5;
+   p.cart.updateMatrixWorld(true);support(a,1,p.cart.localToWorld(V(.9,.95,.13)),1-part(t,5.67,6.48));
+   const peel=p.peels[0],slide=!A?part(t,18.93,19.4):0;peel.position.x=h+.035*slide;peel.position.z=z+.02-.30*slide;peel.rotation.y=.1+.58*slide;
   }
  }
+
  const plate=document.createElement('canvas');let gfx;
     const mask=document.createElement('canvas'),ink=document.createElement('canvas');
     const maskContext=mask.getContext('2d',{willReadFrequently:true}),stroke=ink.getContext('2d');
@@ -173,14 +317,50 @@ window.sceneReady=(async()=>{
       stroke.globalCompositeOperation='destination-out';stroke.drawImage(mask,0,0);
       gfx.drawImage(ink,x,y);
     }
+ function poseStory(t,c){owner(t);visitor(t,c);objects(t,c);}
  function render(mode,t,c){
-  const W=canvas.width,H=canvas.height;plate.width=W;plate.height=H;gfx=plate.getContext('2d');owner(t);visitor(t,c);objects(t,c);
+  const W=canvas.width,H=canvas.height;plate.width=W;plate.height=H;gfx=plate.getContext('2d');poseStory(t,c);
   let aim=V(-.69,.77,-.08),width=7.67,dir=V(-.30,.49,1).normalize();
   if(mode==='story'){
    const close=part(t,2.70,3.52)*(1-part(t,7.58,8.70)),fork=part(t,9.55,11.13),end=part(t,c==='A'?13.5:14.30,c==='A'?15.42:17.78);
    aim.x=mix(aim.x,id==='cart'?.28:g+.03,close);aim.z=mix(aim.z,m,close);width-=2.85*close;
    aim.x=mix(aim.x,-1.51,fork);aim.z=mix(aim.z,-.17,fork);width=mix(width,6.35,fork);
    aim.x=mix(aim.x,c==='A'?g:h,end);aim.z=mix(aim.z,c==='A'?m:z,end);aim.y=mix(.81,.66,end);width=mix(width,4.22,end);if(id==='cart'&&close){dir.lerp(V(-.77,.72,1).normalize(),close).normalize();}
+   if(blindTurn){
+    const route=c!=='A',cart=id==='cart',impact=cart?19:18.2;
+    if(t<9.3){
+     dir=V(-.76,.47,.40).normalize();
+     if(id==='marbles'&&close>.01){width-=.74*close;aim.y-=.12*close;}
+     if(id==='marbles'&&t>=3.66&&t<=7.1){aim.set(g+.02,.49,m);width=2.58;dir=V(-.80,.87,.32).normalize();}
+     if(id==='rope'){aim.z=mix(aim.z,m,1-part(t,7.75,9.2));width=mix(width,4.82,(1-part(t,2.8,3.6)));aim.y+=.15;}
+     if(cart){aim.x=mix(-.35,.42,close);aim.z=m;aim.y=1.03;width=mix(6.15,4.55,close);dir=V(-.30,.84,-1).normalize();}
+    }else if(route){
+     // Walk up behind the child, then cut across the axis of the narrow
+     // passage as the leading shoe comes around the solid return wall.
+     const approach=part(t,10.5,14.4);dir=V(-1,.39,.03).normalize();
+     aim.set(mix(-1.23,b.root.position.x+.30,approach),.85,mix(-.28,b.root.position.z+.32,approach));width=mix(5.85,3.60,approach);
+     if(t>=impact-1.02){dir=V(1.05,1.59,-.45).normalize();aim.set(h+.02,.76,z+.09);width=3.12;}
+     if(cart&&t<13.42){dir=V(-.78,.78,-.68).normalize();aim.set(-.63,.85,m);width=5.0;}
+    }else if(id==='marbles'){
+     const follow=part(t,10.0,13.80);dir.lerp(V(-.95,.67,.42).normalize(),follow).normalize();
+     aim.set(mix(-1.5,g-.27,follow),.73,mix(-.45,m,follow));width=mix(5.75,3.36,follow);
+    }else if(id==='rope'){
+     dir.lerp(V(-.79,.56,-.44).normalize(),part(t,10.2,14.1)).normalize();width=mix(width,3.62,end);
+    }else if(id==='blocks'){
+     dir=V(-.85,.82,.19).normalize();width=mix(width,3.68,end);
+    }else if(cart){
+     const k=part(t,9.3,12.0);dir=V(-.65,.72,-.76).normalize();
+     aim.set(mix(-.34,g-.48,k),.70,m);width=mix(6.3,4.7,k);
+    }
+   }
+   if(id==='bicycle'&&c==='A'&&t>11.6){dir.lerp(V(-.65,.47,.58).normalize(),part(t,11.6,14.3)).normalize();}
+   if(id==='lunch'&&c==='A'&&t>10){const side=part(t,10.0,14.45);dir.lerp(V(-.37,.54,-.83).normalize(),side).normalize();aim.x=mix(aim.x,g-.46,side);width=mix(width,3.62,end);}
+   if(id==='lunch'&&c!=='A'&&t>15){dir.lerp(V(-.87,.48,.48).normalize(),part(t,15,16.85)).normalize();aim.z=mix(aim.z,z+.38,end);width=mix(width,3.25,end);}
+   if(c==='C'&&t<3.46){
+    const join=part(t,2.65,3.46);
+    aim.lerp(V(-2.65,.72,.19),1-join);width=mix(6.66,width,join);
+    dir.lerp(V(-.58,.79,.79).normalize(),1-join).normalize();
+   }
   }else if(mode==='memory'){
    const min=Math.min(a.root.position.x,b.root.position.x),max=Math.max(a.root.position.x,b.root.position.x);
    aim.set((min+max)/2,.70,(a.root.position.z+b.root.position.z)/2);width=Math.max(4.9,max-min+2.5);
@@ -188,22 +368,28 @@ window.sceneReady=(async()=>{
    const own=mode==='hello0',who=own?a:b;
    owner(0);
    const loc=own?{x:a.root.position.x,z:a.root.position.z}:{x:-3.12,z:m+.16};
-   const handsBusy=own&&['bicycle','cart','rope'].includes(id)||!own&&id==='lunch';
+   const handsBusy=own&&['bicycle','cart','rope','blocks'].includes(id)||!own&&id==='lunch';
    const wave=part(t,.14,.76)*(1-part(t,2.14,2.88));
    if(own)pose(b,{x:-4.50,z:m-.08},t,{yaw:.29});
-   pose(who,loc,t,{yaw:-.22,wave:handsBusy?0:wave,waveSide:own?0:1,
+   pose(who,loc,t,{yaw:own&&id==='cart'?-2.78:own&&id==='rope'?-1.13:own&&id==='blocks'?-1.22:-.22,wave:handsBusy?0:wave,waveSide:own?0:1,
     reach:!own&&id==='lunch'?.88:0,both:!own&&id==='lunch',
-    look:handsBusy?.14*Math.sin(t*3.1)*wave:0});
-   objects(0,'B');aim.set(loc.x,.89,loc.z);width=4.0;
+    surface:own&&id==='cart'?.64:0,look:handsBusy?.14*Math.sin(t*3.1)*wave:0});
+   objects(0,'B',true);aim.set(loc.x,.89,loc.z);width=4.0;
+   if(own&&id==='rope'){dir=V(-.88,.43,.25).normalize();aim.set(g,.82,m);width=3.78;}
+   if(own&&id==='bicycle'){dir=V(-.30,.46,.85).normalize();aim.set((p.bike.position.x+loc.x)/2,.79,m-.18);width=3.65;}
+   if(own&&id==='blocks'){dir=V(-.61,.65,.30).normalize();aim.set(g+.26,.91,m);width=3.80;}
+   if(own&&id==='cart'){dir=V(-.25,.81,-1).normalize();aim.set(.70,1.10,m);width=4.22;}
+   if(own&&id==='marbles'){dir=V(-.75,.35,.55).normalize();width=3.48;}
+
   }else{width=8.1;}
   const ar=W/H,wide=ar>1,dist=width/(2*Math.tan(pi/12)*ar);
   // The lower region is reserved for the participant's caption. On tall
   // tablets retain the feet and crossroads above that caption.
-  const frameH=width/ar;aim.y-=wide?.21:.47;
+  aim.y-=wide?.21:.47;
   camera.fov=30;camera.aspect=ar;camera.position.copy(aim).addScaledVector(dir,dist);camera.lookAt(aim);camera.updateProjectionMatrix();camera.updateMatrixWorld();
   let displayCamera=camera;
   if(mode==='memory'){
-   const direction=(c==='A'?V(-.72,1.12,.69):V(1.04,.77,1)).normalize(),right=V(0,1,0).cross(direction).normalize(),up=direction.clone().cross(right);
+   const direction=(blindTurn&&c!=='A'?V(.86,1.64,.33):c==='A'?V(-.72,1.12,.69):V(1.04,.77,1)).normalize(),right=V(0,1,0).cross(direction).normalize(),up=direction.clone().cross(right);
    const points=[];for(const w of [a,b]){
     const foot=w.root.getWorldPosition(V(0,0,0));foot.y=.012;points.push(foot);
     const head=w.head.localToWorld(V(0,.41,0));points.push(head.clone().addScaledVector(up,.36));
@@ -223,4 +409,6 @@ window.sceneReady=(async()=>{
   return plate;
  }
  window.drawStudy=render;
+ // Authoring landmarks used to check contact and child-eye sight lines.
+ window.storyRig={owner:a,visitor:b,palm,poseStory};
 })();

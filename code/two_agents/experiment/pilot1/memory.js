@@ -37,7 +37,8 @@ const PlaygroundMemory=(()=>{
       if(open||disposed)return;open=true;onOpen();index=0;
       const aspect=innerWidth/innerHeight,layout=aspect<.97?'portrait':aspect<1.55?'tablet':'wide';
       const src='media/visits/'+(layout==='portrait'?'portrait':'landscape')+'/'+OrchardStory.storyFile(context,condition)+'.mp4';
-      spansForFilm=[[1.0,2.7],[5.25,8.2],[10.5,12.7],[14.6,20.8]];
+      spansForFilm=context==='cart'?[[.7,2.1],[5.65,7.82],[11.18,14.05],[17.03,20.60]]:
+        [[.65,2.18],[4.27,6.83],[10.7,12.61],[15.0,20.45]];
       video.onloadedmetadata=()=>{
         if(!open||disposed)return;
         video.currentTime=spansForFilm[0][0];
