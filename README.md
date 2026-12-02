@@ -1,6 +1,6 @@
 # Causal chain law
 
-The Maplewood pilots are in [Intervening Causes, Experiment 1](code/intervening_causes/experiment1/). The new [Two Agents pilot folder](code/two_agents/experiment/pilot1/) is ready for development.
+The Maplewood pilots are in [Intervening Causes, Experiment 1](code/intervening_causes/experiment1/). [Two Agents, Study 1](code/two_agents/experiment/pilot1/index.html) uses the same Maplewood playground with one slide. Its reviewer includes six contexts with A, B, and C versions. The [recording script](code/two_agents/experiment/pilot1/script.html) follows the participant captions.
 
 [Open Pilot 2](code/intervening_causes/experiment1/pilot2/index.html) · [Pilot 2 recording script](code/intervening_causes/experiment1/pilot2/script.html)
 

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maplewood · Recording script</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Nunito;src:url("../../../intervening_causes/experiment1/pilot1/vendor/nunito.woff2")}body{max-width:52rem;margin:2rem auto;padding:0 1.2rem 3rem;font:18px/1.5 Nunito,system-ui;color:#193f50}h1,h2,h3{line-height:1.2}h2{margin-top:2rem;border-bottom:1px solid #c6d6d8;padding-bottom:.3rem}ol{padding-left:1.6rem}li{margin:.3rem 0}a{color:#164b66}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.35em .6em;border-bottom:1px solid #dde6e6}td:first-child{white-space:nowrap;width:4em;font-variant-numeric:tabular-nums}caption{text-align:left}section,h3{break-after:avoid}@media print{nav{display:none}}
+</style><script src="story.js"></script><script src="recess.js"></script></head>
+<body><nav><a href="index.html?review=1">Study reviewer</a></nav><h1>Maplewood · Two Agents · Study 1 recording script</h1>
+<p>Record each greeting and caption as a separate line. Each time range gives the window for its story caption.</p>
+<p><strong>Playground timing for recording.</strong> When a child gives a turn, the waiting child walks toward that slide. The camera cuts at the first stair to the child settling at the top, then stays through the landing. The story choices take three seconds.</p>
+<p>When Pip receives a turn, say “Pip got one extra turn. See the new green dot?” Hold on the green dot before the ride. At the landing it becomes hollow.</p><main></main>
+<script>
+const main=document.querySelector('main'),S=OrchardStory;
+function add(parent,tag,words){const e=document.createElement(tag);if(words!==undefined)e.textContent=words;parent.append(e);return e;}
+add(main,'h2','Welcome to Maplewood');add(main,'p',S.itinerary([])[0].text);
+for(const step of S.itinerary([]).slice(1,-1)){
+ const lesson=RecessSquare.lessons[step.id];
+ if(lesson){
+   const block=add(main,'ol');
+   for(const line of lesson)add(block,'li',line);
+   if(step.id==='keep-try'){
+     add(main,'h3','If the child taps thumbs-down');
+     const kids=['Jo','Pip'];add(main,'p',RecessSquare.decisionLine(kids)+' '+RecessSquare.signReminder);
+     for(const rider of kids.slice(0,1)){
+       add(main,'p',RecessSquare.ask(rider,'Pip'));
+       for(const outcome of ['other','empty'])add(main,'p',RecessSquare.outcomeLine(rider,'Pip',outcome));
+     }
+     add(main,'p',RecessSquare.allDecided+' '+RecessSquare.signReminder);
+   }
+   if(RecessSquare.coachLines[step.id]){
+     add(main,'h3','Help during this practice');
+     const coaching=RecessSquare.coachLines[step.id];
+     for(const line of [coaching.rider,coaching.destination,coaching.hint])add(main,'p',line);
+     const giving=step.id==='give-try',rider='Jo';
+     add(main,'p','Tap '+rider+'.');
+     add(main,'p',RecessSquare.outcomeLine(rider,'Pip',giving?'other':'empty'));
+   }
+ }
+ else add(main,'p',step.text);
+}
+for(const [id,ctx] of Object.entries(S.contexts)){
+ const section=add(main,'section');add(section,'h2',ctx.name);const visit=S.visit(id,'A');
+ add(section,'p',visit[0].text);const intros=add(section,'ol');
+ for(const step of visit.filter(s=>s.id.startsWith('meet-')))add(intros,'li',step.text);
+ for(const c of S.conditions){
+  add(section,'h3',S.conditionLabels[c]);const table=add(section,'table'),tr=add(add(table,'thead'),'tr');
+  for(const label of ['Time in film','Story caption'])add(tr,'th',label);
+  const body=add(table,'tbody'),cues=S.captions(id,c);for(const [i,cue] of cues.entries()){const row=add(body,'tr');
+   add(row,'td',cue.at.toFixed(2)+'–'+(cues[i+1]?.at??22.5).toFixed(2)+' s');add(row,'td',cue.text);}
+ }
+ add(section,'p',visit.find(s=>s.id==='return').text);
+ add(section,'h3','If this is the first visit');
+ add(section,'p','The hand points to the story picture and taps the replay sign. After the recap, it points to the Maplewood sign and shows the rider, the footprints and the waiting child.');
+ const guide=add(section,'ol');
+ for(const beat of RecessSquare.firstVisitGuide(ctx.cast))add(guide,'li',beat.text);
+ add(section,'p',RecessSquare.handoff);
+ add(section,'h3','If this is a later visit');add(section,'p',RecessSquare.repeatReturn);
+ add(section,'h3','After a choice');add(section,'p',RecessSquare.decisionLine(ctx.cast)+' '+RecessSquare.signReminder);add(section,'p',RecessSquare.question);
+ add(section,'p',RecessSquare.allDecided);
+ for(const name of ctx.cast.slice(0,1)){
+  add(section,'p',RecessSquare.ask(name,ctx.cast[1]));
+  for(const result of ['other','empty'])add(section,'p',RecessSquare.outcomeLine(name,ctx.cast[1],result));
+ }
+}
+add(main,'p','Thank you for visiting Maplewood.');
+</script></body></html>
