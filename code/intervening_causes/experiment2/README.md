@@ -78,19 +78,19 @@ The quoted lines are proposed read-aloud text. Use the common opening, one endin
 
 ### 6. Garden Steps · Lina, Theo, Milo
 
-**Opening.** “Lina leaves the ball at the edge of the top step. It starts to wobble. Theo is going through the little gate at the bottom. Milo is walking past.” Use the outdoor garden steps. The low, solid gate crosses the ball’s route. Milo walks along level ground just beyond its latch, in view of the audience.
+**Opening.** “Lina puts a little rake down in the garden bed. She leaves its pointy teeth sticking straight up. Theo and Milo are planting flowers.” Use the planting bed beside the garden steps. Show the exposed points where Milo will put his hand to pat the soil.
 
 | Take | What the child hears |
 | --- | --- |
-| A | “Theo opens the gate to go through. The ball bounces down the steps. It goes through the open gate and bumps Milo’s leg.” |
-| B | “Theo sees the ball bouncing down. He swings the gate shut to stop it. The gate bumps Milo’s leg. The ball stops on the other side.” |
-| C | “The ball rolls into the flower bed and stops. Theo goes through the gate. He swings it shut behind him. The gate bumps Milo’s leg.” |
+| A | “Theo spreads leaves around the flowers. The leaves cover the rake. Milo pats the leaves down. The points scratch his hand.” |
+| B | “Theo is carrying a flowerpot with both hands. He sees the pointy rake beside Milo’s hand. He lets go with one hand to turn the rake over. The pot slips from his other hand and bumps Milo’s hand.” |
+| C | “Theo hangs the rake on its hook. Milo pats the soil. Theo picks up a flowerpot to plant the next flower. It slips from his hands and bumps Milo’s hand.” |
 
-**Last line.** “Milo rubs his sore leg.” In A, establish the closed gate between the ball and Milo before Theo opens it. In B, Theo is still in the entrance when he sees the ball and shuts the gate early. Milo would already be past the latch by the time Theo finished walking through. In C, Milo reaches the latch as Theo turns back to close the gate in the usual way. Use a side view so the gate meets Milo’s lower leg gently. The ball must remain visibly separated from his leg in B and C.
+**Last line.** “Milo rubs his sore hand.” In A, show where the points are before the leaves cover them. In B, establish the pot steady in both hands as Theo carries it toward a planting hole beyond Milo. Show one hand reach for the rake handle, the unsupported side of the pot dip, and its base bump Milo’s fingers. With the rake safely put away, Theo could have carried the pot past Milo with both hands. In C, keep the rake on its hook while Theo lifts the next seedling from the tray. Planting that flower was already his task. Match Milo’s patting motion throughout, and use the same small pot, short drop, and hand contact in B and C.
 
 ## What to check in a storyboard review
 
-Start with the hallway and garden. The hallway gives a four-year-old two things they can point to as the cause of Max’s fall: the wet tile or the cupboard door. The garden can show the ball stopped on one side of the gate and Milo touching his leg on the other. These are proposed examples. The crucial empirical question is whether viewers still connect the first child to the injury in B.
+Start with the hallway and garden. In the hallway, children can point to the wet tile or the cupboard door to show what made Max fall. In the garden, ask “What hurt Milo’s hand?” and, for B and C, “What was Theo doing when the pot slipped?” Look for whether viewers can distinguish reaching to turn Lina’s rake over from picking up the next flower to plant. These are proposed examples. The crucial empirical question is whether viewers still connect the first child to the injury in B.
 
 - **Can viewers reconstruct B and C?** In a separate materials check, show the endings individually without letters or slide decisions. For the hallway, ask “What made Max fall?” and “What was Ivy getting from the cupboard?” Then try “Imagine the floor had been dry the whole time. Would Ivy still have opened the cupboard just then? What makes you think so?” Accept pointing or retelling. The intended answers for B and C differ on the last question even though the same door hits Max. Use the same check with the other five pairs. The two-slide participant task stays as in Pilot 2.
 - **Could a difference come from how the later child behaves?** B may make Finn or Eli look especially helpful, or Maya or Tess especially reckless. Keep ordinary goals, pace, gaze, and expressions as similar as the actions allow. Ask separate viewers what the later child was trying to do and whether they could see the hurt child. If a B ending chiefly reads as a rescue or deliberate choice to endanger someone, revise it before animation.
