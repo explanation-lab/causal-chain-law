@@ -78,19 +78,19 @@ The quoted lines are proposed read-aloud text. Use the common opening, one endin
 
 ### 6. Garden Steps · Lina, Theo, Milo
 
-**Opening.** “Lina puts a little rake down in the garden bed. She leaves its pointy teeth sticking straight up. Theo and Milo are planting flowers.” Use the planting bed beside the garden steps. Show the exposed points where Milo will put his hand to pat the soil.
+**Opening.** “Lina drops a clay flowerpot. It breaks on the edge of the garden bench. A sharp piece lands in the tray of soil. Lina sees it and walks away. Theo and Milo are filling little pots for their seeds.” Show one large orange piece against the dark soil. Milo works beside the bench, with one hand steadying his pot near the wooden drawer.
 
 | Take | What the child hears |
 | --- | --- |
-| A | “Theo spreads leaves around the flowers. The leaves cover the rake. Milo pats the leaves down. The points scratch his hand.” |
-| B | “Theo is carrying a flowerpot with both hands. He sees the pointy rake beside Milo’s hand. He lets go with one hand to turn the rake over. The pot slips from his other hand and bumps Milo’s hand.” |
-| C | “Theo hangs the rake on its hook. Milo pats the soil. Theo picks up a flowerpot to plant the next flower. It slips from his hands and bumps Milo’s hand.” |
+| A | “Theo scoops soil into Milo’s pot. The broken piece goes in with it. Milo pats the soil. The sharp edge scratches his hand.” |
+| B | “Theo sees the sharp piece in the soil. He opens the drawer to get thick gloves so he can pick it up. The drawer bumps Milo’s hand.” |
+| C | “Theo scoops the broken piece into the bin. The soil is clear. The little pots are full. Theo opens the drawer to get the sunflower seeds. The drawer bumps Milo’s hand.” |
 
-**Last line.** “Milo rubs his sore hand.” In A, show where the points are before the leaves cover them. In B, establish the pot steady in both hands as Theo carries it toward a planting hole beyond Milo. Show one hand reach for the rake handle, the unsupported side of the pot dip, and its base bump Milo’s fingers. With the rake safely put away, Theo could have carried the pot past Milo with both hands. In C, keep the rake on its hook while Theo lifts the next seedling from the tray. Planting that flower was already his task. Match Milo’s patting motion throughout, and use the same small pot, short drop, and hand contact in B and C.
+**Last line.** “Milo rubs his sore hand.” In A, follow the orange piece from the tray into the scoop and then into Milo’s pot. In B, keep it in the tray, beyond Milo’s reach. The pots still need soil. Theo goes to the drawer at that moment because he has seen the sharp edge. In C, hold on the piece in the bin, then show the filled pots ready for seeds. Have Theo take out the gloves in B and the seed packet in C. Use the same ordinary pull, the same drawer edge, and the same gentle bump to the back of Milo’s hand in both endings. He stays at his planting spot throughout.
 
 ## What to check in a storyboard review
 
-Start with the hallway and garden. In the hallway, children can point to the wet tile or the cupboard door to show what made Max fall. In the garden, ask “What hurt Milo’s hand?” and, for B and C, “What was Theo doing when the pot slipped?” Look for whether viewers can distinguish reaching to turn Lina’s rake over from picking up the next flower to plant. These are proposed examples. The crucial empirical question is whether viewers still connect the first child to the injury in B.
+Start with the hallway and garden. In the garden, ask “What hurt Milo’s hand?” and, in B and C, “What did Theo open the drawer to get?” Children can point to the gloves or the seeds. With safe soil, Theo could have kept filling pots in B. In C he would still need seeds once the pots were full. The design question is whether viewers can see that difference even though the same drawer causes the same injury.
 
 - **Can viewers reconstruct B and C?** In a separate materials check, show the endings individually without letters or slide decisions. For the hallway, ask “What made Max fall?” and “What was Ivy getting from the cupboard?” Then try “Imagine the floor had been dry the whole time. Would Ivy still have opened the cupboard just then? What makes you think so?” Accept pointing or retelling. The intended answers for B and C differ on the last question even though the same door hits Max. Use the same check with the other five pairs. The two-slide participant task stays as in Pilot 2.
 - **Could a difference come from how the later child behaves?** B may make Finn or Eli look especially helpful, or Maya or Tess especially reckless. Keep ordinary goals, pace, gaze, and expressions as similar as the actions allow. Ask separate viewers what the later child was trying to do and whether they could see the hurt child. If a B ending chiefly reads as a rescue or deliberate choice to endanger someone, revise it before animation.
