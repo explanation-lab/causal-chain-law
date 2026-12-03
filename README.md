@@ -1,6 +1,8 @@
 # Causal chain law
 
-The Maplewood pilots are in [Intervening Causes, Experiment 1](code/intervening_causes/experiment1/). [Two Agents, Study 1](code/two_agents/experiment/pilot1/index.html) uses the same Maplewood playground with one slide. Its reviewer includes six contexts with A, B, and C versions. The [recording script](code/two_agents/experiment/pilot1/script.html) follows the participant captions.
+The first two Maplewood pilots are in [Intervening Causes, Experiment 1](code/intervening_causes/experiment1/). [Two Agents, Study 1](code/two_agents/experiment/pilot1/index.html) uses the same Maplewood playground with one slide. Its reviewer includes six contexts with A, B, and C versions. The [recording script](code/two_agents/experiment/pilot1/script.html) follows the participant captions.
+
+[Intervening Causes, Experiment 2 Pilot 1](code/intervening_causes/experiment2/pilot1/index.html) uses the same two-slide task. Open **Show reviewer** to compare the three endings at each of the six places. The [Experiment 2 recording script](code/intervening_causes/experiment2/pilot1/script.html) gives the lines and chapter times.
 
 [Open Pilot 2](code/intervening_causes/experiment1/pilot2/index.html) · [Pilot 2 recording script](code/intervening_causes/experiment1/pilot2/script.html)
 

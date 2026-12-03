@@ -1,6 +1,10 @@
 # Intervening Causes · Experiment 2
 
-## Case plan for review
+[Open Pilot 1](pilot1/index.html) · [Read the recording script](pilot1/script.html)
+
+Open **Show reviewer** on the participant entry to choose a place, ending, or story moment and try the playground. **Hide reviewer** returns to the participant visit.
+
+## Case design
 
 When one child leaves something dangerous and a second child gets involved, does it matter **which danger actually hurts the third child**? In these stories the same child leaves the same hazard in all three endings. The difference is what the second child does and how the injury happens. The letters are for the lab. Children hear names and see events.
 
@@ -10,11 +14,11 @@ When one child leaves something dangerous and a second child gets involved, does
 | B · Connected new danger | The second child changes what they are doing **because of the first hazard**. That movement creates a different danger, which hurts the third child. | Yes. With the first hazard secured, there would be no reason for that particular movement at that moment. |
 | C · Independent new danger | The first hazard visibly comes to rest somewhere safe or is cleared. The second child then makes the same injuring movement as in B for an ordinary reason of their own. | No. The later action and injury would still happen if the first child had acted safely. |
 
-**Participant setup.** Use Experiment 1 Pilot 2’s town, actors, six destinations, travel, greetings, Jo/Kit/Pip practice, two slides, four turns per child, and decision screens. Keep the first-visit guidance, later reminders, small scene picture, replay, town-sign confirmation, ending, and reviewer. Each participant visits each context once and sees two A, two B, and two C endings. Use Pilot 2’s shuffled pairing and visit order, stable assignment on refresh, and balanced slide sides. The reviewer would offer all 18 takes. The story film, timed lines, reminder still, and recap for each take are the materials that change. The response stays the same: record separately for each actor the turns kept, given to the hurt child, and missed with nobody riding. A confirmed choice to leave all turns in place remains distinct from an unfinished visit. [Pilot 2](../experiment1/pilot2/) · [Study 2 design in *Intervening Actors and Responsibility*](https://docs.google.com/document/d/1F_6Nmaeg9D9U5oCdZMwdsoYSsdaZkHZP/edit)
+**Participant setup.** Use Experiment 1 Pilot 2’s town, actors, six destinations, travel, greetings, Jo/Kit/Pip practice, two slides, four turns per child, and decision screens. Keep the first-visit guidance, later reminders, small scene picture, replay, town-sign confirmation, ending, and reviewer. Each participant visits each context once and sees two A, two B, and two C endings. Use Pilot 2’s shuffled pairing and visit order, stable assignment on refresh, and balanced slide sides. The reviewer offers all 18 takes. The story film, timed lines, reminder still, and recap for each take are the materials that change. The response stays the same: record separately for each actor the turns kept, given to the hurt child, and missed with nobody riding. A confirmed choice to leave all turns in place remains distinct from an unfinished visit. [Pilot 2](../experiment1/pilot2/) · [Study 2 design in *Intervening Actors and Responsibility*](https://docs.google.com/document/d/1F_6Nmaeg9D9U5oCdZMwdsoYSsdaZkHZP/edit)
 
 ## The six visits
 
-The quoted lines are proposed read-aloud text. Use the common opening, one ending, and the common last line for each visit. The notes beside them describe what the viewer should be able to see without captions.
+The quoted lines are the read-aloud text. Use the common opening, one ending, and the common last line for each visit. The notes beside them describe what the viewer should be able to see without captions.
 
 ### 1. Orchard Hill · Leo, Maya, Sam
 
