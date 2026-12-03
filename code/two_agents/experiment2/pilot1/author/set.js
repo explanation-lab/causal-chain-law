@@ -82,7 +82,7 @@ const stage=(()=>{
  const softGreen=0x77b66c,cream=0xf6d499,skyBlue=0x368caa;
  function surface(x,z,w,d,color,y=0){return box(scene,x,y-.032,z,w,.064,d,color);}
  function legs(p,x,z,w,d,h,col){for(const dx of [-1,1])for(const dz of [-1,1])box(p,x+dx*(w/2-.06),h/2,z+dz*(d/2-.06),.087,h,.087,col);}
- function worktable(x,z,w,d,h){legs(scene,x,z,w,d,h,deep);box(scene,x,h-.045,z,w,.09,d,plank);}
+ function worktable(x,z,w,d,h){legs(scene,x,z,w,d,h-.085,deep);box(scene,x,h-.045,z,w,.09,d,plank);}
  function plant(x,z){
   cyl(scene,x,.15,z,.18,.3,0xbc704c);cyl(scene,x,.30,z,.20,.055,0xd58d65);
   for(let i=0;i<3;i++){const xx=x+.10*Math.cos(2*i),zz=z+.09*Math.sin(2*i);
@@ -104,13 +104,13 @@ const stage=(()=>{
   mesh(scene,new T.ShapeGeometry(shape),softGreen,0,-.012,0).rotation.x=-Math.PI/2;
   box(scene,(x1+x2)/2,-.255,(z1+z2)/2,x2-x1,.035,z2-z1,0x80654b);
  }else if(!indoor&&id!=='cart')surface(0,0,32,24,softGreen,-.012);
- if(id==='cart')grassWithHole(1.22,.79,.23,.19);
+ if(id==='cart')grassWithHole(1.55,1.17,.23,.19);
  if(id==='wagon'){
   // The shallow slope meets the timber path flush.
   const s=new T.Shape();s.moveTo(-4,-.04);s.lineTo(1.4,-.04);s.lineTo(1.4,.12);s.lineTo(-4,.42);s.closePath();
-  mesh(scene,new T.ExtrudeGeometry(s,{depth:1.48,bevelEnabled:false}),softGreen,0,0,-.95);
+  mesh(scene,new T.ExtrudeGeometry(s,{depth:2.30,bevelEnabled:false}),softGreen,0,0,-1.77);
   for(let x=2.82;x<4.4;x+=.49)box(scene,x,.064,.01,.475,.11,1.77,plank);
-  hedge(-2.3,-2.3,1.7,.61);plant(3.23,-1.5);
+  hedge(-3.7,-2.45,1.7,.61);plant(3.23,-1.5);
  }else if(id==='bridge'){
   surface(-1.20,0,6.40,3.20,0xe3c493);
   for(const x of [-3.2,3.2]){box(scene,x,.83,-1.75,.14,1.66,.15,deep);orb(scene,x,1.68,-1.75,.12,.14,.12,cream);}
@@ -137,7 +137,7 @@ const stage=(()=>{
   for(const z of [-1.08,-2.10]){legs(scene,2.45,z,1.54,.33,.39,wood);box(scene,2.45,.39,z,1.59,.10,.36,plank);}
   plant(-2,-1.42);
  }else{
-  for(let i=0;i<7;i++){const x=-.05+i*.61;surface(x,.09,.574,.66,i%2?0xc8bda5:0xdccbac,.037);}
+  for(let i=0;i<7;i++){const x=-.05+i*.61;surface(x,.53,.574,.66,i%2?0xc8bda5:0xdccbac,.037);}
   for(const z of [-.67,1.28]){box(scene,.36,.53,z,.10,1.06,.12,wood);orb(scene,.36,1.08,z,.089,.085,.089,cream);}
   for(const z of [-1.65,2.05])for(const h of [.25,.58])box(scene,.36,h,z,.075,.09,1.47,plank);
   hedge(-1.52,-1.89,2.71,.56);for(const x of [2.15,2.62,3.15])plant(x,-1.65);

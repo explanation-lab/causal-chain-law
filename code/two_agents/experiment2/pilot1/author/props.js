@@ -125,7 +125,7 @@ function buildProps(s){
   crack(p.drain,[[.18,.032,.573],[.205,.032,.55],[.24,.032,.571]]);
  }else{
   if(id==='cart'){
-   p.water=patch(1.20,.075,.36,.30,0x44a6cd);
+   p.water=patch(1.54,.53,.35,.29,0x44a6cd);
    // All spouts face the viewer. Water from an upstream can lands in this
    // trough. Only the can at its open right end can wet the path.
    box(scene,-.25,.53,-.09,2.54,.09,.61,plank);
@@ -139,7 +139,7 @@ function buildProps(s){
     ring(g,cx,.42,0,.139,.012,cream);
     // The high side handle is also the solid point that strikes the next can.
     tube(g,[[cx-.12,.37,-.02],[cx-.13,.53,-.02],[cx,.611,-.02],[cx+.13,.53,-.02],[cx+.13,.37,-.02]],.025,col);
-    const tip=V(cx+.32,.442,.37);
+    const tip=V(cx+.085,.455,.39);
     const base=V(cx+.045,.12,.082),axis=tip.clone().sub(base);
     const spout=mesh(g,new T.CylinderGeometry(.031,.071,axis.length(),20),col,0,0,0);
     spout.position.copy(base).lerp(tip,.5);spout.quaternion.setFromUnitVectors(V(0,1,0),axis.normalize());
@@ -154,8 +154,8 @@ function buildProps(s){
    orb(scene,2.245,.004,-.30,.06,.005,.31,0x85bfce,true);
    p.drip=orb(scene,2.26,.6,-.57,.018,.033,.018,0x65bbcf);
    p.catch=group();bin(p.catch,.43,.27,.38,0x479391);
-   for(const dx of [-.13,.13])bar(p.catch,V(dx,.24,.17),V(dx,.67,.17),.018,teal);
-   bar(p.catch,V(-.14,.67,.17),V(.14,.67,.17),.026,cream);
+   for(const dz of [-.13,.13])bar(p.catch,V(.212,.24,dz),V(.212,.67,dz),.018,teal);
+   bar(p.catch,V(.212,.67,-.14),V(.212,.67,.14),.026,cream);
    for(const x of [-.14,.14])for(const z of [-.12,.12])orb(p.catch,x,0,z,.042,.04,.042,navy);
    // The starting pocket and all lanes share the same built slide. Its lift
    // gate travels in two brackets, rather than detaching from the incline.
@@ -176,11 +176,11 @@ function buildProps(s){
    const h=1.12;
    box(scene,-1.37,h+.065,0,.043,.18,.54,plank);
    for(const z of [-.24,.24]){
-    box(scene,-1.24,h+.079,z,.28,.19,.041,plank);
+    box(scene,-1.24,h+.024,z,.28,.048,.033,plank);
     box(scene,-1.11,h+.082,z,.057,.22,.060,deep);
    }
-   p.gate=group();box(p.gate,0,0,0,.032,.12,.47,teal);
-   bar(p.gate,V(0,.038,.22),V(0,.12,.29),.019,steel);
+   p.gate=group();bar(p.gate,V(0,0,-.24),V(0,0,.24),.022,teal);
+   bar(p.gate,V(0,.038,-.22),V(0,.12,-.29),.019,steel);
    p.balls=Array.from({length:9},(_,i)=>{
     const g=group(),r=.061;
     orb(g,0,0,0,r,r,r,[red,blue,gold][Math.floor(i/3)],true);

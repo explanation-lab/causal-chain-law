@@ -14,37 +14,64 @@ const OrchardStory=(()=>{
   // Times match the studio's release, two possible transmissions, contact and fall.
   const contexts={
     wagon:{name:'Orchard Park',cast:['Maya','Ben'],intro:'Ben is standing on the wooden path.',setup:'Maya puts her hands on a wagon at the top of the slope.',act:'Maya gives the loaded wagon a push.',
-      direct:'The wagon rolls down the slope.',first:'It bumps a parked wagon. That wagon starts rolling.',second:'That wagon bumps a third one. Now the third wagon is rolling.',
+      direct:'The wagon rolls down the slope.',first:'One wagon bumps the next wagon.',second:'That wagon bumps the third wagon.',
       original:['The wagon rolls right up to Ben.','It bumps his leg. Ben falls.'],different:['The wagon rolls onto the board beside Ben.','The cracked board breaks under the extra weight. Ben falls.'],end:'Ben holds his sore knee.'},
-    marbles:{name:'School playroom',cast:['Leo','Sam'],intro:'Sam is visiting the playroom.',setup:'Leo pulls the catch basket away from the marble slide.',act:'Leo lifts the little gate. The red marbles roll.',
-      direct:'The red marbles roll down the slide.',first:'The red marbles bump the blue marbles. The blue ones roll.',second:'The blue marbles bump the yellow marbles. Now the yellow ones roll.',
-      original:['The marbles roll off the slide toward Sam.','One rolls under his shoe. Sam slips and falls.'],different:['The marbles roll toward Sam. He steps back to get out of their way.','His heel lands in a puddle behind him. Water has leaked from the fountain.'],end:'Sam falls on his knee. It hurts.'},
+    marbles:{name:'School playroom',cast:['Leo','Sam'],intro:'Sam is visiting the playroom.',setup:'Leo pulls the catch basket away from the marble slide.',act:'Leo lifts the gate and gives the red marbles a push.',
+      direct:'The red marbles roll down the slide.',first:'The red marbles bump the blue ones.',second:'The blue ones bump the yellow ones.',
+      original:['The marbles roll off the slide toward Sam.','One rolls into Sam’s shoe as he walks. He slips and falls.'],different:['The marbles roll toward Sam. He steps back to get out of their way.','His heel lands in a puddle behind him. Water has leaked from the fountain.'],end:'Sam falls on his knee. It hurts.'},
     bridge:{name:'Playground gates',cast:['Nina','John'],intro:'John is sitting on the playground bench.',setup:'Nina stands a folded scooter on its edge beside the bench.',act:'She lets go. The scooter starts to tip.',
       direct:'The scooter leans farther over.',first:'It tips against a second scooter.',second:'The second scooter tips over a third scooter.',
       original:['The falling scooter reaches John.','It bumps his leg. He slides off the seat.'],different:['John sees the scooter tipping toward him. He gets up and steps aside.','His shoe slips in the mud beside the bench. He falls.'],end:'John lands on his bottom. Ouch!'},
     blocks:{name:'Maplewood classroom',cast:['Nora','June'],intro:'June is by the classroom sink.',setup:'Nora puts her hands on the block bin. It has wheels.',act:'Nora pushes the bin and lets it roll.',
-      direct:'The bin rolls across the classroom.',first:'The bin bumps a second bin and sets it rolling.',second:'The second bin bumps a third. The third rolls across the floor.',
+      direct:'The bin rolls across the classroom.',first:'One bin bumps the next bin.',second:'That bin bumps the third bin.',
       original:['The bin rolls across June’s path.','It bumps her shin. She falls onto her knee.'],different:['The bin folds back the mat. There is water underneath from the dripping sink.','June steps on the wet tile. Her foot slips.'],end:'June holds her sore knee.'},
     lunch:{name:'Picnic Green',cast:['Ava','Zoe'],intro:'Zoe is walking to the picnic table.',setup:'Ava has a tray of cold lemonade.',act:'She sets the tray near the edge of the table. One cup starts to tip.',
       direct:'The cup tips at the edge of the tray.',first:'One cup tips against a second cup.',second:'The second cup tips a third cup at the edge of the tray.',
       original:['Lemonade spills onto the tile just as Zoe steps.','Her shoe slides in the lemonade. She falls.'],different:['Lemonade spills across Zoe’s next step. She steps onto the dry drain cover.','The broken corner tips under her shoe. She falls.'],end:'Zoe holds her sore knee.'},
     cart:{name:'Maplewood garden',cast:['Lina','Milo'],intro:'Milo is walking on the stepping stones to the garden gate.',setup:'Lina puts her hand on a full watering can beside the path.',act:'Lina tips the watering can.',
-      direct:'The can tips toward the stepping stone.',first:'Her can knocks into a second full can. That can tips over.',second:'The second can knocks into a third full can. The third can tips.',
+      direct:'The can tips toward the stepping stone.',first:'One can tips the next can.',second:'That can tips the third can.',
       original:['Water spills onto the stone as Milo steps on it.','His shoe slides on the wet stone. He falls.'],different:['Water splashes across the next stone. Milo steps onto the dry grass beside it.','His foot goes into a little hole in the grass. He falls.'],end:'Milo holds his sore knee.'}
   };
   function timing(id,condition){
-    const long=factors(condition).added_transfers>0;
-    const rolling=id==='wagon'||id==='blocks';
-    // Rolling objects cross the same distance in both versions. For topples and
-    // pours, the short take releases later so the movement itself stays brisk.
-    return {release:long||rolling?6.4:11.4,first:8.75,second:11.15,terminal:14.25,fall:['bridge','marbles'].includes(id)&&condition.endsWith('different')?17.50:16.35};
+    const {chain_length,realized_danger}=factors(condition);
+    const long=chain_length==='long',different=realized_danger==='different';
+    // The film holds the setup and aftermath. Its moving pieces have their own,
+    // much shorter, clock shared by the renderer and reviewer.
+    if(id==='wagon'||id==='blocks'){
+      const target=id==='wagon'?(different?2.01:1.478):(different?1.55:1.394);
+      const arrive=different?14.65:15.65, speed=id==='wagon'?.78:.85;
+      const firstRun=.685,secondRun=.555;
+      const second=arrive-(target-.73)/speed,first=second-secondRun/speed;
+      const release=long?first-firstRun/speed-.16:arrive-(target+2.16)/speed-.16;
+      return {release,first,second,terminal:different?arrive:arrive-1,fall:different?(id==='wagon'?arrive+.04:16.35):arrive};
+    }
+    if(id==='marbles'){
+      const terminal=14.05,fall=different?15.82:14.68;
+      const second=terminal-1.12,first=second-.86;
+      return {release:long?first-1.02:terminal-2.47,first,second,terminal,fall};
+    }
+    const end=14.65,between=id==='bridge'?.45:id==='cart'?.41:.34;
+    const tip=id==='bridge'?.87:id==='cart'?.74:.55;
+    const second=end-tip,first=second-between;
+    return {release:long?first-between:second,first,second,terminal:end,
+      fall:id==='bridge'?(different?15.92:end-.20):16.14};
   }
   function captions(id,condition){
     const s=contexts[id],f=factors(condition),k=timing(id,condition);
-    const cues=[[0,s.intro],[id==='marbles'?2.0:2.8,s.setup],[k.release-.65,s.act]];
-    if(f.added_transfers)cues.push([k.first-.23,s.first],[k.second-.23,s.second]);
-    else if(k.release<10)cues.push([8.6,s.direct]);
-    cues.push([k.terminal-.50,s[f.realized_danger][0]],[k.fall-.50,s[f.realized_danger][1]],[Math.max(18.75,k.fall+1.12),s.end]);
+    // Lead into quick contacts with the script, then let the reader finish the
+    // outcome over the held landing. Each transfer keeps its own reviewer stop.
+    const cues=[[0,s.intro],[id==='marbles'?2.0:2.8,s.setup],[k.release-3.65,s.act]];
+    const hasChain=Boolean(f.added_transfers);
+    if(hasChain){
+      cues.push([k.first-1.85,s.first],[k.second-.18,s.second]);
+    }else{
+      cues.push([k.release-.75,s.direct]);
+    }
+    const outcome=s[f.realized_danger];
+    const lastTransfer=cues[cues.length-1][0];
+    const firstOutcome=Math.max(lastTransfer+1.8,Math.min(k.terminal-.12,k.fall-.56));
+    const secondOutcome=Math.max(firstOutcome+2.25,k.fall+.10);
+    cues.push([firstOutcome,outcome[0]],[secondOutcome,outcome[1]],[Math.min(20.65,Math.max(19.25,secondOutcome+2.25)),s.end]);
     return cues.map(([at,text],i)=>({id:'beat-'+i,at,text}));
   }
   // The shared reviewer accepts a bare chapter id in a saved link. The long
@@ -52,7 +79,8 @@ const OrchardStory=(()=>{
   for(const [id,context] of Object.entries(contexts))context.beats=captions(id,'long-original');
   function recap(id,condition){
     const k=timing(id,condition);
-    return [[2.85,4.45],[k.release-.25,k.release+1.12],...(factors(condition).added_transfers?[[k.first-.14,k.first+.86],[k.second-.12,k.second+.9]]:[]),[k.terminal-.40,k.fall+1.75]];
+    if(factors(condition).added_transfers||k.terminal-.40<=k.release+1.32)return [[2.85,4.45],[k.release-.45,k.fall+1.75]];
+    return [[2.85,4.45],[k.release-.25,k.release+1.12],[k.terminal-.40,k.fall+1.75]];
   }
   function makePlan(ids,shuffle){
     if(new Set(ids).size!==ids.length||ids.length<6)throw Error('Six distinct contexts are required.');

@@ -56,48 +56,64 @@ window.sceneReady=(async()=>{
   aim(w,loc,{yaw:baseYaw,fall:amount,slip,look:.40*amount+.12,lean:.13*amount,surface:ground});
   limp(w,e(amount,.70,1));
  }
+ const tipping=['cart','bridge','lunch'].includes(id)?tippingContact(id,{cart:.52,bridge:.58,lunch:.334}[id]):null;
  const slope=x=>.12+Math.max(0,1.4-x)*.30/5.4;
  function roll(t,k,long,different){
   const wagon=id==='wagon',z=wagon?(different?-.48:.23):(different?-.24:.67);
-  const xs=[-2.16,-.65,.73],gap=.79;
-  const end=wagon?(different?1.72:1.52):(different?1.52:1.394);
-  const hit=k.fall-.08,arrive=different?k.terminal+.70:hit;
+  const xs=[-2.16,-.65,.73];
+
+  const arrive=different?(wagon?k.fall-.04:k.terminal):k.fall;
+  const finish=wagon?(different?2.01:1.478):(different?1.55:1.394);
+  const gapSize=.825, speed=wagon?.78:.85;
+  // A push accelerates the first cart. At each bumper contact the next cart
+  // inherits rolling speed immediately; the cart behind it comes to rest.
+  function leading(start,from,to){
+   const dt=Math.max(0,t-start),ramp=.32;
+   const distance=(dt<ramp?dt*dt/(2*ramp):dt-ramp/2)*speed;
+   return Math.min(to,from+distance);
+  }
   const travel=long?[
-   seq(t,[[k.release,xs[0]],[k.first,xs[1]-gap],[k.first+.45,xs[1]-gap+.035]]),
-   seq(t,[[k.first,xs[1]],[k.second,xs[2]-gap],[k.second+.41,xs[2]-gap+.025]]),
-   seq(t,[[k.second,xs[2]],[arrive,end],[hit+.16,end+.018]])]:
-   [mix(xs[0],end,e(t,k.release,arrive)),xs[1],xs[2]];
-  const breakAmt=different?e(t,k.fall-.22,k.fall+.42):0;
+   leading(k.release,xs[0],xs[1]-gapSize),
+   mix(xs[1],xs[2]-gapSize,raw(t,k.first,k.second)),
+   mix(xs[2],finish,raw(t,k.second,arrive))]:
+   [leading(k.release,xs[0],finish),xs[1],xs[2]];
+  const breakAmt=wagon&&different?e(t,k.fall,k.fall+.28):0;
+  if(wagon)p.planks.forEach((board,i)=>{board.rotation.x=(i===0?.30:-.26)*breakAmt;});
   p.row.forEach((o,i)=>{
-   const active=long||i===0;
-   let x=travel[i];const zz=active?z:-1.42;
-   if(!wagon&&!different&&active&&i===(long?2:0)){
-    const start=long?k.second:k.release,from=long?xs[2]:xs[0],u=raw(t,start,k.fall);
-    // Retain rolling speed all the way to the outside of the planted shin.
-    const d=u<.18?u*u/.3276:(u-.09)/.91;
-    x=mix(from,end,d)-.028*e(t,k.fall+.05,k.fall+.40);
+   const active=long||i===0,x=travel[i],zz=active?z:-1.42;
+   const left=slope(x-.25),right=slope(x+.25);
+   const angle=wagon?Math.atan2(right-left,.5):0;
+   o.rotation.set(0,0,angle);
+   const floor=wagon?(left+right)/2+.185*(1/Math.cos(angle)-1):.004;
+   o.position.set(x,floor,zz);
+   if(wagon&&active&&i===(long?2:0)&&breakAmt){
+    const board=p.planks[0];
+    o.position.copy(world(board,x-board.position.x,0,z-board.position.z));
+    o.rotation.x=board.rotation.x;
    }
-   if(!wagon&&different&&active&&i===(long?2:0)){
-    const start=long?k.second:k.release;
-    x=seq(t,[[start,long?xs[2]:xs[0]],[k.terminal-.16,.94],[k.terminal+1.11,1.54]]);
-   }
-   o.position.set(x,wagon?slope(x):.004,zz);o.rotation.set(0,0,wagon&&x<1.45?-.055:0);
-   if(wagon&&active&&i===(long?2:0)){o.position.y-=.20*breakAmt;o.rotation.x=.13*breakAmt;}
    o.userData.wheels.forEach(w=>w.rotation.z=-(x-xs[i])/(wagon?.185:.135));
   });
-  const ownerLocation=path(t,[[0,-2.97,z+.05],[2.1,-2.97,z+.05],[4.50,-2.75,z+.045],[k.release-.3,-2.75,z+.045],[k.release+.45,-2.65,z+.045],[k.release+1,-2.65,z+.045],[k.release+3.3,-2.75,z-1],[25,-2.75,z-1]],[[0,1.49],[k.release+.64,1.49],[k.release+1.25,3.18],[k.release+3.25,3.26],[k.release+4.2,1.20]]);
+  const clearSide=wagon?Math.min(.23,z+.28):z-.64;
+  const ownerLocation=path(t,[[0,-2.97,z+.05],[2.1,-2.97,z+.05],[4.50,-2.75,z+.045],[k.release-.3,-2.75,z+.045],[k.release+.38,-2.63,z+.045],[k.release+.66,-2.63,z+.045],[k.release+2.35,-3.37,clearSide],[25,-3.37,clearSide]],[[0,1.49],[k.release+.45,1.49],[k.release+1.0,-1.30],[k.release+2.36,-1.30],[k.release+2.92,.99]]);
   aim(a,ownerLocation,{yaw:mix(1.50,.66,e(t,k.release+2,k.release+4)),lean:.16*(1-e(t,k.release+.2,k.release+.7)),crouch:.52*e(t,2.55,4.9)*(1-e(t,k.release+.2,k.release+.8)),surface:wagon?slope(ownerLocation.x):.003,headTurn:.09});
   const grip=e(t,2.55,4.9)*(1-e(t,k.release+.17,k.release+.66));
   for(let j=0;j<2;j++)held(a,j,p.row[0],-.38,wagon?.655:.51,(j?-.12:.12),grip);
-  const fall=e(t,k.fall-.04,k.fall+.93);
+  const contact=raw(t,k.fall,k.fall+.58);
+  const fall=wagon?1-(1-contact)**2:e(t,k.fall,k.fall+.80);
   if(wagon){
-   p.planks.forEach((o,i)=>{o.rotation.x=(i===0?.54:-.53)*breakAmt;
-    o.position.z=(i===0?-.87:.91)+(i===0?-.045:.045)*breakAmt;});
-   const bx=different?2.23:2.02,bz=different?.66:.23;
-   fallen(b,at(bx+(different?.14:.42)*fall,bz+.26*fall),mix(-.95,-.14,fall),.12-.085*breakAmt,fall);
+   const bx=different?2.23:2.04,bz=different?.66:.23;
+   const ground=different?.12-Math.tan(p.planks[1].rotation.x)*(bz-p.planks[1].position.z):.12;
+   fallen(b,at(bx+(different?.14:.30)*fall,bz+.20*fall),mix(-.95,-.14,fall),ground,fall);
+   if(!different){
+    const wince=Math.sin(Math.PI*raw(t,k.fall,k.fall+.42));
+    b.body.rotation.x-=wince*.23;b.head.rotation.x+=wince*.28;
+    limp(b,1-(1-raw(t,k.fall,k.fall+.24))**2);
+   }
   }else{
    p.drip.position.y=mix(.95,.1,(t*2.5)%1);
-   const fold=different?e(t,k.terminal-.16,k.terminal+1.11):0;
+   // Follow the moving bumper as it catches the raised hem.
+   const bumper=travel[long?2:0]+.40;
+   const fold=different?clamp((bumper-1.33)/.62):0;
    const attr=p.mat.geometry.attributes.position,src=p.matCoords;
    for(let i=0;i<attr.count;i++){
     const x=src[i*3],z0=src[i*3+2],front=-.56+.61*fold;
@@ -117,7 +133,7 @@ window.sceneReady=(async()=>{
  }
  function seatedJohn(x,z,amount,standPose,ground=.018,yaw=0,planted=null){
   // The pelvis rests on the seat and both shins are entirely forward of its lip.
-  const level=mix(.345,ground,amount),baseY=level+.072-.715;
+  const level=mix(.345,ground,amount),baseY=level+.127-.715;
   const loc=at(x,z);
   pose(b,loc,clock,{sitting:1,yaw,look:.16+.22*amount,lean:-.06+.09*amount});
   b.root.position.y=mix(baseY,-.044,standPose);
@@ -130,62 +146,61 @@ window.sceneReady=(async()=>{
     const progress=j?e(1-standPose,0,.76):e(1-standPose,.25,1);
     target.lerp(planted[j],1-progress);target.y+=.035*Math.sin(Math.PI*progress);
    }
-   VisitRig.placeShoe(b,j,target,yaw,1,0);
+   VisitRig.placeShoe(b,j,target,yaw,1,0,V(x+.08*Math.sin(yaw),level+.58,z+.51*Math.cos(yaw)));
   }
   b.root.updateMatrixWorld(true);
  }
- // After first contact the striking object stays against the one ahead.
- // Its leading edge can move farther only as the next object tips away.
- function relay(t,k,long,contact,rest,last){
-  if(!long)return [last,0,0];
-  const angles=[0,0,last];
-  for(let i=1;i>=0;i--){
-   const from=i?k.first:k.release,hit=i?k.second:k.first;
-   const u=raw(t,from,hit);
-   angles[i]=contact*(.27*u+.73*u*u)+(rest-contact)*angles[i+1]/rest;
-  }
-  return angles;
+ // Place bent knees above the floor and support the pelvis on its seat.
+ function groundSeated(w,ground){
+  let low=Infinity;
+  w.root.traverseVisible(o=>{
+   if(!o.isMesh)return;
+   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+   const b=o.geometry.boundingBox,m=o.matrixWorld.elements;
+   const localMin=m[13]+m[1]*(m[1]>0?b.min.x:b.max.x)+m[5]*(m[5]>0?b.min.y:b.max.y)+m[9]*(m[9]>0?b.min.z:b.max.z);
+   low=Math.min(low,localMin);
+  });
+  if(low<ground){w.root.position.y+=ground-low;w.root.updateMatrixWorld(true);}
  }
  function scooters(t,k,long,different){
-  const lastX=.59,spacing=.58,base=long?lastX-spacing*2:lastX;
-  const endLean=seq(t,[[long?k.second:k.release,0],[k.terminal,.68],[16.29,1.18],[17.03,1.53]]);
-  const angles=relay(t,k,long,.58,1.53,endLean);
-  angles[0]+=mix(-.38,0,e(t,2.70,4.70))-.05*(1-e(t,k.release-.13,k.release+.10));
+  const lastX=different?.39:.59,spacing=.58,base=long?lastX-spacing*2:lastX;
+  const lane=different?-.20:.235,seat=.345,ground=.016;
+  const rest=different?Math.acos((seat+.103-ground-.105)/.905):Math.PI/2;
+  const angles=tipping.angles(t,k,long,rest,k.terminal);
+  angles[0]-=.38*(1-e(t,2.70,4.70));
   p.row.forEach((o,i)=>{
-   const active=long||i===0,angle=angles[i];
-   o.position.set(active?base+spacing*i:-1.75+i*.43,.02+.105*(1-Math.cos(angle)),active?.27+(i-(long?2:0))*.076:-1.21);
+   const active=long||i===0,angle=angles[i],offset=tipping.offset(angle);
+   o.position.set((active?base+spacing*i:-1.75+i*.43)+offset[0],ground+offset[1],active?lane:-1.21);
    o.rotation.set(0,0,-angle);
   });
-  const az=long?.118:.27;
-  const walk=path(t,[[0,base-.37,az-.29],[k.release+.44,base-.37,az-.29],[k.release+1.58,base-.80,az-.39],[24,base-.80,az-.39]],1.13);
-  aim(a,walk,{look:.13});held(a,1,p.row[0],-.01,.97,.012,1-e(t,k.release-.06,k.release+.23));
-  const fall=e(t,k.fall,k.fall+.90);
+  const walk=path(t,[[0,base-.35,lane-.27],[k.release+.15,base-.35,lane-.27],[k.release+1.36,base-.77,lane-.36],[24,base-.77,lane-.36]],1.13);
+  aim(a,walk,{look:.13});held(a,1,p.row[0],0,.97,0,1-e(t,k.release-.08,k.release+.14));
   if(!different){
-   const forward=e(t,k.fall,k.fall+.56),drop=e(t,k.fall+.18,k.fall+.91);
-   seatedJohn(1.69+.17*forward,-.033+.50*forward,drop,0);
-   b.body.rotation.z=.13*Math.sin(Math.PI*forward);b.root.updateMatrixWorld(true);
+   const forward=e(t,k.fall,k.fall+.34),down=raw(t,k.fall+.13,k.fall+.62);
+   seatedJohn(1.59+.21*forward,-.033+.54*forward,down*down*(3-2*down),0);
+   b.body.rotation.x=-.22*Math.sin(Math.PI*forward);
   }else{
-   const rise=e(t,k.terminal-.10,k.terminal+.90);
+   const notice=long?k.second-.12:k.release+.06;
+   const rise=e(t,notice,notice+.62);
    if(rise<1){
-    seatedJohn(1.69+.06*rise,-.033+.29*rise,0,rise);
-    b.body.rotation.x=.23*Math.sin(Math.PI*rise);b.root.updateMatrixWorld(true);
+    seatedJohn(1.72+.13*rise,-.033+.34*rise,0,rise);
+    b.head.rotation.y=-.63*e(t,notice-.18,notice+.11);b.body.rotation.x=.19*Math.sin(Math.PI*rise);
    }else{
-    const points=[[0,1.75,.257],[k.terminal+.90,1.75,.257],[k.fall,2.23,.61],[k.fall+.77,2.43,.88],[24,2.43,.88]];
-    const turns=[[0,0],[k.terminal+.96,0],[k.terminal+1.35,.87],[k.fall,.92]];
+    const points=[[0,1.85,.307],[notice+.62,1.85,.307],[k.fall,2.34,.64],[k.fall+.58,2.57,.94],[24,2.57,.94]];
+    const turns=[[0,0],[notice+.62,.05],[k.fall-.25,.91],[k.fall,.91]];
     const loc=path(t,points,turns,k.fall);
-    const floor=x=>mix(.018,-.005,e(x,1.88,2.15));
-    if(t<=k.fall)aim(b,loc,{surface:floor(loc.x),look:.21});
+    if(t<k.fall)aim(b,loc,{surface:mix(.016,-.005,e(loc.x,1.90,2.16)),look:.10,headTurn:-.31*(1-e(t,notice+.62,k.fall))});
     else{
-     const contact=path(k.fall,points,turns,k.fall);
-     aim(b,contact,{surface:floor(contact.x),look:.21});
+     aim(b,path(k.fall,points,turns,k.fall),{surface:-.005,look:.10});
      const feet=b.legs.map(leg=>leg[2].getWorldPosition(V()));
-     seatedJohn(loc.x,loc.z,1,1-fall,-.005,mix(.92,.34,fall),feet);
-     b.body.rotation.x=-.18*Math.sin(Math.PI*fall)+.10*fall;
-     for(let j=0;j<2;j++)b.arms[j][0].rotation.z+=(j?1:-1)*.56*Math.sin(Math.PI*fall);
-     b.root.updateMatrixWorld(true);
+     const slip=e(t,k.fall,k.fall+.59);
+     seatedJohn(loc.x,loc.z,1,1-slip,-.005,mix(.91,.32,slip),feet);
+     b.body.rotation.x=-.21*Math.sin(Math.PI*slip)+.12*slip;
+     for(let j=0;j<2;j++)b.arms[j][0].rotation.z+=(j?1:-1)*.51*Math.sin(Math.PI*slip);
     }
    }
   }
+  b.root.updateMatrixWorld(true);groundSeated(b,different&&b.root.position.x>2.19?-.005:ground);
  }
  function picnic(t,k,long,different){
   const fall=e(t,k.fall-.02,k.fall+.90),pour=e(t,k.terminal-.25,k.terminal+.68);
@@ -194,15 +209,11 @@ window.sceneReady=(async()=>{
   p.tray.position.set(x,.758+.099*rise*(1-place),z);
   p.tray.rotation.z=-.045*Math.sin(Math.PI*place);
   const xs=long?[-.407,-.073,.261]:[.261,-.407,-.073];
-  const tip=seq(t,[[long?k.second:k.release,0],[k.terminal,.90],[k.terminal+.78,1.52]]);
-  const angles=relay(t,k,long,.55,1.52,tip);
+  const angles=tipping.angles(t,k,long,1.52,k.terminal);
   p.row.forEach((g,i)=>{
-   const angle=angles[i],d=Math.sin(angle);
-   // Roll around the lower edge and then around the flared rim. Both
-   // contacts stay above the tray as the next cup moves out of the way.
-   const lift=Math.max(.064*d,.09*d-.32*Math.cos(angle));
-   const zz=long?.005+i*.048:(i===0?.10:-.112);
-   g.position.set(xs[i]+.045*d,.032+lift,zz);g.rotation.z=-angle;
+   const angle=angles[i],offset=tipping.offset(angle);
+   const zz=long?.06:(i===0?.10:-.112);
+   g.position.set(xs[i]+offset[0],.03+offset[1],zz);g.rotation.z=-angle;
    g.userData.juice.scale.y=.013*(1-.95*e(angle,.50,1.40));
   });
   p.caught.forEach((o,i)=>{o.visible=long;o.position.x=xs[i]+.19;o.scale.x=.12*e(t,i?k.second:k.first,(i?k.second:k.first)+.8);});
@@ -222,18 +233,23 @@ window.sceneReady=(async()=>{
    VisitRig.placeShoe(b,1,ankle,-1.25,contact,.06);
   }
  }
+ const marbleContacts=new Map();
  function marbles(t,k,long,different){
-  const pull=e(t,1.82,3.27);
-  p.catch.position.set(1.043-.37*pull,.047,.94*pull);
-  p.gate.position.set(-1.11,1.169+.205*e(t,k.release-.21,k.release+.18),0);
-  const points=[[0,1.04,.416],[1.82,1.04,.416],[3.27,.67,1.356],[3.6,.64,1.356],
-   [5.48,-.90,.64],[6.10,-1.12,.39],[k.release+.49,-1.12,.39],[k.release+1.56,-1.52,.67],[24,-1.52,.67]];
-  const yaw=[[0,3.14],[3.18,3.14],[3.77,4.13],[5.43,4.17],[6.06,3.13],[k.release+.62,3.13],[k.release+1.61,1.70]];
-  const bend=e(t,.66,1.60)*(1-e(t,3.29,3.81));
-  aim(a,path(t,points,yaw),{look:.24,crouch:.58*bend});
-  const grip=e(t,.84,1.70)*(1-e(t,3.28,3.56));
-  for(let j=0;j<2;j++)held(a,j,p.catch,j?-.117:.117,.67,.17,grip);
-  held(a,0,p.gate,.00,.090,.28,e(t,5.76,6.13)*(1-e(t,k.release+.32,k.release+.59)));
+  const clear=e(t,1.68,2.48),park=e(t,2.48,3.82);
+  const pullX=1.235+.48*clear-.22*park,pullZ=.035-1.10*park;
+  p.catch.position.set(pullX,.042,pullZ);
+  p.gate.position.set(-1.11,1.170+.205*e(t,k.release-.30,k.release-.05),0);
+  const points=[[0,1.73,.06],[1.68,1.73,.06],[2.48,2.21,.06],[3.82,1.98,-1.04],
+   [4.35,1.82,-1.12],[6.9,-.43,-.76],[8.71,-1.64,-.35],[k.release+.36,-1.64,-.35],[k.release+1.24,-1.93,-.49],[24,-1.93,-.49]];
+  const yaw=[[0,-1.57],[3.82,-1.57],[4.44,-1.80],[6.9,-1.48],[8.66,.89],[k.release+.40,.89],[k.release+1.21,1.16]];
+  const bend=e(t,.56,1.49)*(1-e(t,3.82,4.21));
+  aim(a,path(t,points,yaw),{look:.12,crouch:.53*bend});
+  const grip=e(t,.61,1.58)*(1-e(t,3.82,4.10));
+  for(let j=0;j<2;j++)held(a,j,p.catch,.212,.67,j?-.108:.108,grip);
+  held(a,0,p.gate,0,.085,-.26,e(t,8.75,9.55)*(1-e(t,k.release+.12,k.release+.29)));
+  const press=e(t,k.release-.51,k.release-.10)*(1-e(t,k.release+.13,k.release+.34));
+  const nudge=V(-1.29+.095*raw(t,k.release-.08,k.release+.16),1.19,.018);
+  support(a,1,nudge,press,true);
   const slopeY=x=>{
    const profile=p.profile;
    for(let j=1;j<profile.length;j++)if(x<=profile[j][0]){
@@ -242,52 +258,65 @@ window.sceneReady=(async()=>{
    }
    return .30;
   };
-  const fall=e(t,k.fall,k.fall+.96);
+  const fall=e(t,k.fall,k.fall+.61);
+  const turn=different?[[0,-1.58],[k.terminal+.4,-1.58],[k.fall,-1.58],[k.fall+.6,-.78]]:[[0,-2.39],[k.fall,-2.39],[k.fall+.6,-1.04]];
+  const walk=different?[[0,2.69,.86],[10.10,2.69,.86],[k.terminal-.32,1.64,.14],[k.terminal+.18,1.64,.14],
+    [k.fall,2.22,.14],[k.fall+.73,2.38,.35],[24,2.38,.35]]:
+    [[0,3.07,1.62],[k.release-.70,3.07,1.62],[k.fall+.64,1.44,-.03],[24,1.44,-.03]];
+  const walkingEnd=k.fall+.64;
+  const shoeKey=long?'long':'short';
+  if(!different&&!marbleContacts.has(shoeKey)){
+   const saved=clock;clock=k.fall;
+   aim(b,path(k.fall,walk,turn,walkingEnd),{surface:.006});clock=saved;
+   const boxes=b.legs.map(leg=>new T.Box3().setFromObject(leg[2],true));
+   const lead=boxes[0].min.y<boxes[1].min.y-.015?0:boxes[1].min.y<boxes[0].min.y-.015?1:(boxes[0].min.x<boxes[1].min.x?0:1);
+   const boot=boxes[lead],center=boot.getCenter(V());
+   marbleContacts.set(shoeKey,at(boot.min.x-.045,center.z));
+  }
+  const contact=different?at(1.54,.12):marbleContacts.get(shoeKey);
+  let pos=path(t,walk,turn,different?k.fall:walkingEnd);
+  if(!different&&t>k.fall){
+   const struck=VisitRig.path(k.fall,walk);
+   const settle=e(t,k.fall,k.fall+.32);
+   pos.x=mix(pos.x,struck.x+.09*fall,settle);pos.z=mix(pos.z,struck.z+.31*fall,settle);
+  }
+  fallen(b,pos,seq(t,turn),.006,fall,.57*Math.sin(Math.PI*fall));
   p.balls.forEach((o,i)=>{
-   const g=Math.floor(i/3),lane=i%3-1;
+   const g=Math.floor(i/3),lane=i%3-1,last=g===(long?2:0);
    o.visible=long||g===0;if(!o.visible)return;
-   const start=[-1.191,-.477,.174][g],last=g===(long?2:0);
-   const launch=long?[k.release,k.first,k.second][g]:k.release;
-   const end=last?k.terminal-.44:[k.first,k.second][g];
+   const start=[-1.218,-.477,.174][g],launch=long?[k.release,k.first,k.second][g]:k.release;
+   const end=last?k.terminal-.24:[k.first,k.second][g];
    const hit=last?.98:[-.477-.122,.174-.122][g];
    const u=raw(t,launch,end);
-   let x=mix(start,hit,(.24*u+.76*u*u)),y=slopeY(x),z=lane*.144;
+   let x=mix(start,hit,.64*u+.36*u*u),y=slopeY(x),z=lane*.144;
    if(last&&t>end){
-    const d=raw(t,end,k.terminal+.04);
-    x=mix(.98,1.19,d);y=.30*(1-d*d);
-    const run=e(t,k.terminal+.04,k.terminal+.79+lane*.06);
-    x+=(.26+.026*lane)*run;z+=lane*.064*run;
-    if(!different&&lane===1)x+=.115*e(t,k.fall-.60,k.fall)+.215*e(t,k.fall,k.fall+.45);
-    y+=.036*Math.abs(Math.sin(run*2*Math.PI))*(1-run);
+    const d=raw(t,end,k.terminal);
+    x=mix(.98,1.18,d);y=.30*(1-d*d);
+    const floorTime=different?k.terminal+.69:k.fall;
+    const run=raw(t,k.terminal,floorTime);
+    const destX=contact.x+(lane-1)*.055,destZ=contact.z+(lane-1)*.135;
+    x+=(destX-1.18)*run;z=mix(z,destZ,run);y+=.015*Math.sin(Math.PI*run);
+    const coast=1-(1-raw(t,floorTime,floorTime+.48))**2;
+    x+=(different?.055:.17)*coast;
    }
    o.position.set(x,y+.064,z);o.rotation.z=-(x-start)/.061;
   });
   p.drip.position.y=mix(.82,.025,(t*1.55)%1);
-  const turn=[ [0,-1.58],[k.terminal+.4,-1.58],[k.fall,-1.58],[k.fall+.84,-.78] ];
-  const dest=different?2.22:1.55;
-  const walk=[[0,2.69,.86],[10.80,2.69,.86],[13.58,1.63,.14],[k.terminal+.34,1.63,.14],
-   [k.fall,dest,.14],[k.fall+.83,dest+(different?.16:-.10),.35],[24,dest+(different?.16:-.10),.35]];
-  fallen(b,path(t,walk,turn,k.fall),seq(t,turn),.006,fall,.65*Math.sin(Math.PI*fall));
-  if(!different){
-   const foot=e(t,k.fall-.54,k.fall-.02)*(1-e(t,k.fall+.26,k.fall+.72));
-   const rolled=p.balls[(long?6:0)+2].position;
-   VisitRig.placeShoe(b,1,V(rolled.x+.030,rolled.y+.061+b.soles[1].offset,rolled.z),-1.58,foot,.025);
-  }
  }
  function garden(t,k,long,different){
   const step=.52,lastX=.455,base=long?lastX-2*step:lastX;
-  const terminal=seq(t,[[long?k.second:k.release,0],[k.terminal-.22,.60],[k.terminal+.72,1.39]]);
-  const angles=relay(t,k,long,.59,1.39,terminal);
+  const angles=tipping.angles(t,k,long,1.39,k.terminal);
   p.cans.forEach((can,i)=>{
    can.visible=long||i===0;
-   can.position.set(base+i*step,.581,-.155);can.rotation.z=-angles[i];
+   const offset=tipping.offset(angles[i]);
+   can.position.set(base+i*step+offset[0],.576+offset[1],-.155);can.rotation.z=-angles[i];
    const used=e(angles[i],.48,1.32);
    can.userData.water.scale.y=.012*(1-used);can.userData.water.visible=used<.95;
    if(!can.visible)return;
    const isLast=i===(long?2:0),time=isLast?k.terminal:i?k.second:k.first;
    const strength=e(t,time-.22,time+.10)*(1-e(t,time+1.12,time+1.54));
    const lip=can.userData.spout.getWorldPosition(V());
-   const floor=isLast?V(1.16,.054,.19):V(lip.x+.055,.397,.43);
+   const floor=isLast?V(1.50,.054,.53):V(lip.x+.055,.397,.43);
    stream(i,lip,floor,strength,.038);
   });
   p.caught.forEach((o,i)=>{
@@ -299,15 +328,15 @@ window.sceneReady=(async()=>{
    [k.release+.42,base-.37,-.56],[k.release+1.77,base-.89,-.63],[24,base-.89,-.63]];
   aim(a,path(t,walk,-.24),{look:.22,lean:.10});
   held(a,1,p.cans[0],-.14,.603,-.02,e(t,2.86,3.85)*(1-e(t,k.release+.28,k.release+.68)));
-  const dx=1.22,dz=different?.79:.10;
-  const points=[[0,2.95,.105],[11.12,2.95,.105],[k.terminal-.31,1.71,.105],[k.terminal+.22,1.68,.105],
-   [k.fall,dx,dz],[k.fall+.90,dx-.13,dz+.10],[24,dx-.13,dz+.10]];
+  const dx=1.55,dz=different?1.17:.58;
+  const points=[[0,3.24,.57],[11.12,3.24,.57],[k.terminal-.31,2.06,.57],[k.terminal+.22,1.99,.57],
+   [k.fall,dx,dz],[k.fall+.78,dx+.23,dz+.30],[24,dx+.23,dz+.30]];
   const yaw=different?[[0,-1.55],[k.terminal,-1.55],[k.terminal+.91,-.63],[k.fall,-.65]]:-1.54;
   const fall=e(t,k.fall,k.fall+.95);
   fallen(b,path(t,points,yaw,k.fall),-.86,.043-(different?.07*fall:0),fall,different?0:.72*Math.sin(Math.PI*fall));
   if(different){
    const weight=e(t,k.fall-.24,k.fall+.12)*(1-e(t,k.fall+.56,k.fall+.91));
-   if(weight)VisitRig.placeShoe(b,1,V(1.22,.087-.091*weight,.79),-.65,weight,.10);
+   if(weight)VisitRig.placeShoe(b,1,V(1.55,.087-.091*weight,1.17),-.65,weight,.10);
   }
  }
  function poseGreetingArm(w,j,t,wave){
@@ -347,11 +376,14 @@ window.sceneReady=(async()=>{
    focus.y=mix(focus.y,.54,near);
    if(id==='marbles'){
     const opener=1-e(t,3.45,5.85);
-    dir.set(mix(.85,-3.06,opener),1.49+.28*near,2.89);
-    focus.x=mix(mix(focus.x,different?1.65:1.29,near*.77),.60,opener);
-    width=mix(width,mix(6.0,4.48,e(t,.65,1.83)),opener);
+    dir.set(mix(-1.65,-2.55,opener),1.77+.52*near,3.40);
+    focus.x=mix(mix(focus.x,different?1.65:1.29,near*.77),1.04,opener);
+    width=mix(width,mix(6.0,4.60,e(t,.65,1.83)),opener);
+    const releaseView=e(t,6.9,8.6)*(1-e(t,k.release+.34,k.release+1.0));
+    focus.x=mix(focus.x,.54,releaseView);width=mix(width,different?5.30:6.52,releaseView);
+    dir.x=mix(dir.x,-.60,releaseView);dir.y+=.24*releaseView;
    }
-   if(id==='bridge'){dir.set(-2.05,1.14,2.79);focus.y=mix(focus.y,.53,near);}
+   if(id==='bridge'){dir.set(-.81,1.59,3.28);focus.y=mix(focus.y,.53,near);}
    if(id==='cart'||id==='lunch'||id==='wagon'&&different)dir.y+=.89*near;
    if(different&&['wagon','blocks'].includes(id)){
     const side=e(t,k.second,k.terminal-.15);dir.x=mix(dir.x,-2.15,side);dir.y=mix(dir.y,2.22,side);
