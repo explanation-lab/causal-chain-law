@@ -112,23 +112,23 @@ const stage=(()=>{
   for(let x=2.82;x<4.4;x+=.49)box(scene,x,.064,.01,.475,.11,1.77,plank);
   hedge(-2.3,-2.3,1.7,.61);plant(3.23,-1.5);
  }else if(id==='bridge'){
-  surface(0,0,8.8,3.2,0xe3c493);
+  surface(-1.20,0,6.40,3.20,0xe3c493);
   for(const x of [-3.2,3.2]){box(scene,x,.83,-1.75,.14,1.66,.15,deep);orb(scene,x,1.68,-1.75,.12,.14,.12,cream);}
   fence(-6,-3.2,-1.75);fence(3.2,6,-1.75);
-  surface(1.15,.24,3.4,1.80,0x70a99c,.016);
+  surface(.77,.24,2.40,1.80,0x70a99c,.016);
   for(const x of [-2.6,-2.0,-1.4]){tube(scene,[[x,0,-1.15],[x,.48,-1.15],[x+.28,.48,-1.15],[x+.28,0,-1.15]],.033,skyBlue);}
  }else if(id==='blocks'){
   shelf(-2.6,-2.13,2.15,1.1);worktable(2.28,-2.12,1.5,.61,.76);
   box(scene,2.24,.70,-1.99,1.42,.18,.63,0xb8d1c9);orb(scene,2.18,.809,-1.98,.34,.016,.22,0x74a7a9,true);
  }else if(id==='marbles'){
   shelf(-2.8,-2.35,2.1,1.24);
-  // Two wall wings define the main and side entrances. The end of the
-  // bookcase hides the fountain floor from Sam's approach.
+  // Keep the wet tile behind Sam and the foreground open for his backward step.
   for(const [z,d] of [[-2.52,1.12]])box(backWall,.93,.82,z,.15,1.64,d,0x83b4aa);
-  shelf(1.30,-.61,1.05,.87);
-  box(scene,.24,.49,-1.05,.31,.84,.24,0x60949d);
-  box(scene,.26,.82,-1.00,.26,.31,.22,0x60949d);orb(scene,.26,.99,-1.09,.23,.046,.19,0xb8d7d1,true);
-  tube(scene,[[.21,1.00,-1.13],[.21,1.14,-1.15],[.27,1.14,-1.18],[.28,1.06,-1.18]],.018,0x456b74);
+  const fountain=group();fountain.position.set(2.22,0,-.80);
+  box(fountain,0,.49,0,.49,.88,.38,0x5994a2);
+  orb(fountain,0,.93,.04,.32,.065,.26,0xb7dad9,true);
+  tube(fountain,[[-.09,.96,.10],[-.09,1.10,.15],[.01,1.10,.18],[.04,1.02,.18]],.020,0x456b74);
+  box(fountain,.04,.83,.22,.17,.08,.12,0x659197);
   surface(.28,-.02,1.05,.99,0xe1b67e,.009);
  }else if(id==='lunch'){
   for(let i=-4;i<=5;i++)for(let j=-2;j<=2;j++){if(i===2&&j===1)continue;surface(i*.61,j*.61,.599,.599,(i+j)%2===0?0xc3d3cf:0xa9c1c0,.036);}

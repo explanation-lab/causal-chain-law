@@ -25,12 +25,17 @@ async function browserCheck(index){
  const url=pathToFileURL(path.resolve(index)).href,browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
  try{for(const [width,height] of [[1280,800],[768,1024]]){
   const c=await browser.newContext({viewport:{width,height},hasTouch:true,acceptDownloads:true}),p=await c.newPage(),errors=[];
+  const earlier={version:'maplewood-two-agents-exp2-pilot1-v1',session_id:'earlier-film-test',rows:[{phase:'story',context:'marbles'}]};
+  await c.addInitScript(previous=>sessionStorage.setItem(previous.version+'.active',JSON.stringify(previous)),earlier);
   p.on('pageerror',e=>errors.push(e.stack||e.message));
   p.on('requestfailed',r=>{if(!r.failure().errorText.includes('ABORTED'))errors.push(r.failure().errorText+' '+r.url().slice(0,120));});
-  await p.goto(url);await p.locator('#review-toggle').waitFor();const store=()=>p.evaluate(()=>sessionStorage.getItem('maplewood-two-agents-exp2-pilot1-v1.active'));
+  await p.goto(url);await p.locator('#review-toggle').waitFor();const store=()=>p.evaluate(()=>sessionStorage.getItem('maplewood-two-agents-exp2-pilot1-v2.active'));
   const before=await store();assert(before);
   await p.locator('#review-toggle').click();const r=p.frameLocator('#review-space iframe');
   await r.locator('#step option:checked').filter({hasText:'Welcome to Maplewood'}).waitFor({state:'attached'});
+  const download=p.waitForEvent('download');
+  await r.getByRole('button',{name:'Save earlier answers (v1)'}).click();
+  assert.deepEqual(JSON.parse(fs.readFileSync(await (await download).path())),earlier);
   for(const id of ids){
    await r.locator('#venue').selectOption(id);
    for(const condition of S.conditions){
@@ -63,7 +68,7 @@ async function browserCheck(index){
   assert.deepEqual(errors,[]);console.log(width+'×'+height+' reviewer: 24 film chapters, matching captions, replay, isolated data; tap-to-ready '+times.map(Math.round).join(', ')+' ms');
   await p.goto(new URL('script.html',url).href);
   assert.equal(await p.locator('main table').count(),24);
-  for(const key of ['cracked board','fountain','empty end','folds back the mat','dry drain cover','hole in the grass'])assert((await p.locator('main').innerText()).includes(key));
+  for(const key of ['cracked board','fountain','mud beside the bench','folds back the mat','dry drain cover','hole in the grass'])assert((await p.locator('main').innerText()).includes(key));
   await c.close();
  }}finally{await browser.close();}
 }

@@ -16,20 +16,20 @@ const OrchardStory=(()=>{
     wagon:{name:'Orchard Park',cast:['Maya','Ben'],intro:'Ben is standing on the wooden path.',setup:'Maya puts her hands on a wagon at the top of the slope.',act:'Maya gives the loaded wagon a push.',
       direct:'The wagon rolls down the slope.',first:'It bumps a parked wagon. That wagon starts rolling.',second:'That wagon bumps a third one. Now the third wagon is rolling.',
       original:['The wagon rolls right up to Ben.','It bumps his leg. Ben falls.'],different:['The wagon rolls onto the board beside Ben.','The cracked board breaks under the extra weight. Ben falls.'],end:'Ben holds his sore knee.'},
-    marbles:{name:'School playroom',cast:['Leo','Sam'],intro:'Sam is on his way into the playroom.',setup:'Leo takes the catch bin away from the marble run.',act:'Leo lets the marbles go.',
-      direct:'The marbles roll down the run.',first:'The marbles fill the first cup. It tips into the next cup.',second:'The second cup tips the marbles out.',
-      original:['Marbles roll across the doorway as Sam steps in.','One rolls under his shoe. Sam slips and falls.'],different:['Marbles cover the doorway. The only other way in is around the wall.','Sam turns the corner. His shoe slips in water from the fountain.'],end:'Sam falls on his knee. It hurts.'},
+    marbles:{name:'School playroom',cast:['Leo','Sam'],intro:'Sam is visiting the playroom.',setup:'Leo pulls the catch basket away from the marble slide.',act:'Leo lifts the little gate. The red marbles roll.',
+      direct:'The red marbles roll down the slide.',first:'The red marbles bump the blue marbles. The blue ones roll.',second:'The blue marbles bump the yellow marbles. Now the yellow ones roll.',
+      original:['The marbles roll off the slide toward Sam.','One rolls under his shoe. Sam slips and falls.'],different:['The marbles roll toward Sam. He steps back to get out of their way.','His heel lands in a puddle behind him. Water has leaked from the fountain.'],end:'Sam falls on his knee. It hurts.'},
     bridge:{name:'Playground gates',cast:['Nina','John'],intro:'John is sitting on the playground bench.',setup:'Nina stands a folded scooter on its edge beside the bench.',act:'She lets go. The scooter starts to tip.',
       direct:'The scooter leans farther over.',first:'It tips against a second scooter.',second:'The second scooter tips over a third scooter.',
-      original:['The falling scooter reaches John.','It bumps his side and he falls off the bench.'],different:['The scooter lands on the empty end of the bench.','A cracked leg folds under the weight. John’s seat drops.'],end:'John lands on his bottom. Ouch!'},
-    blocks:{name:'Maplewood classroom',cast:['Nora','June'],intro:'June is walking past the classroom sink.',setup:'Nora puts her hands on the block bin. It has wheels.',act:'Nora pushes the bin and lets it roll.',
+      original:['The falling scooter reaches John.','It bumps his leg. He slides off the seat.'],different:['John sees the scooter tipping toward him. He gets up and steps aside.','His shoe slips in the mud beside the bench. He falls.'],end:'John lands on his bottom. Ouch!'},
+    blocks:{name:'Maplewood classroom',cast:['Nora','June'],intro:'June is by the classroom sink.',setup:'Nora puts her hands on the block bin. It has wheels.',act:'Nora pushes the bin and lets it roll.',
       direct:'The bin rolls across the classroom.',first:'The bin bumps a second bin and sets it rolling.',second:'The second bin bumps a third. The third rolls across the floor.',
       original:['The bin rolls across June’s path.','It bumps her shin. She falls onto her knee.'],different:['The bin folds back the mat. There is water underneath from the dripping sink.','June steps on the wet tile. Her foot slips.'],end:'June holds her sore knee.'},
-    lunch:{name:'Picnic Green',cast:['Ava','Zoe'],intro:'Zoe is walking to the picnic table.',setup:'Ava brings out a tray of cold lemonade.',act:'She sets the tray down at the patio entrance. One cup starts to tip.',
+    lunch:{name:'Picnic Green',cast:['Ava','Zoe'],intro:'Zoe is walking to the picnic table.',setup:'Ava has a tray of cold lemonade.',act:'She sets the tray near the edge of the table. One cup starts to tip.',
       direct:'The cup tips at the edge of the tray.',first:'One cup tips against a second cup.',second:'The second cup tips a third cup at the edge of the tray.',
       original:['Lemonade spills onto the tile just as Zoe steps.','Her shoe slides in the lemonade. She falls.'],different:['Lemonade spills across Zoe’s next step. She steps onto the dry drain cover.','The broken corner tips under her shoe. She falls.'],end:'Zoe holds her sore knee.'},
-    cart:{name:'Maplewood garden',cast:['Lina','Milo'],intro:'Milo is walking on the stepping stones to the garden gate.',setup:'The catch tub is off to the side of the water station.',act:'Lina turns on the water.',
-      direct:'The water runs straight down the spout.',first:'Water fills the top bucket. It tips into the bottom bucket.',second:'The bottom bucket fills up. It tips out the water.',
+    cart:{name:'Maplewood garden',cast:['Lina','Milo'],intro:'Milo is walking on the stepping stones to the garden gate.',setup:'Lina puts her hand on a full watering can beside the path.',act:'Lina tips the watering can.',
+      direct:'The can tips toward the stepping stone.',first:'Her can knocks into a second full can. That can tips over.',second:'The second can knocks into a third full can. The third can tips.',
       original:['Water spills onto the stone as Milo steps on it.','His shoe slides on the wet stone. He falls.'],different:['Water splashes across the next stone. Milo steps onto the dry grass beside it.','His foot goes into a little hole in the grass. He falls.'],end:'Milo holds his sore knee.'}
   };
   function timing(id,condition){
@@ -37,11 +37,11 @@ const OrchardStory=(()=>{
     const rolling=id==='wagon'||id==='blocks';
     // Rolling objects cross the same distance in both versions. For topples and
     // pours, the short take releases later so the movement itself stays brisk.
-    return {release:long||rolling?6.4:11.4,first:8.75,second:11.15,terminal:14.25,fall:id==='marbles'&&condition.endsWith('different')?18.35:16.35};
+    return {release:long||rolling?6.4:11.4,first:8.75,second:11.15,terminal:14.25,fall:['bridge','marbles'].includes(id)&&condition.endsWith('different')?17.50:16.35};
   }
   function captions(id,condition){
     const s=contexts[id],f=factors(condition),k=timing(id,condition);
-    const cues=[[0,s.intro],[2.8,s.setup],[k.release-.65,s.act]];
+    const cues=[[0,s.intro],[id==='marbles'?2.0:2.8,s.setup],[k.release-.65,s.act]];
     if(f.added_transfers)cues.push([k.first-.23,s.first],[k.second-.23,s.second]);
     else if(k.release<10)cues.push([8.6,s.direct]);
     cues.push([k.terminal-.50,s[f.realized_danger][0]],[k.fall-.50,s[f.realized_danger][1]],[Math.max(18.75,k.fall+1.12),s.end]);
