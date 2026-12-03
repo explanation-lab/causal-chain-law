@@ -4,39 +4,37 @@ const OrchardStory = (() => {
   const labels={A:'A · Original danger continues',B:'B · Connected new danger',C:'C · Independent new danger'};
   const contexts={
     wagon: {
-      name: "Orchard Hill", cast: ["Leo", "Maya", "Sam"],
+      name: "Orchard Hill", cast: ["Leo","Maya","Sam"],
       lines: {
         opening: [
-          [0, "Leo leaves the wagon at the top of the hill."],
-          [4, "Nothing is holding it there."],
-          [6.5, "Maya is carrying a bucket to the flowers."],
-          [9, "Sam is walking along the path."]
+          [0, "Leo pulls his wagon up the hill."],
+          [4, "He leaves it at the top. Nothing is holding it there."],
+          [6.7, "Maya has a bucket of water. Sam is waiting by the path."]
         ],
         A: [
-          [11, "Maya walks past the wagon."],
-          [13.6, "Her bucket bumps the handle."],
-          [16, "The wagon rolls down the hill and bumps Sam."],
-          [20, "He falls on one knee."]
+          [9, "Maya walks up the hill with her bucket."],
+          [13.3, "Her bucket bumps the wagon handle."],
+          [15, "The wagon rolls down toward Sam."],
+          [19.3, "It bumps him. He falls on one knee."]
         ],
         B: [
-          [10.6, "The wagon starts rolling across Maya’s path."],
-          [13, "She turns to get out of its way."],
-          [15.2, "Water splashes out of her bucket."],
-          [17.5, "The wagon stops in the grass."],
-          [19, "Sam steps on the wet path and slips onto one knee."]
+          [9.6, "Maya is at the bottom. The wagon starts rolling toward her."],
+          [13.6, "She sees it coming and runs out of the way."],
+          [15.05, "Water splashes out of her bucket, all over the tiles."],
+          [17.2, "The wagon stops in the grass."],
+          [18.9, "Sam walks onto the wet tiles and slips onto one knee."]
         ],
         C: [
-          [10, "The wagon rolls into the grass and stops."],
-          [13.1, "Maya reaches the flowers."],
-          [15, "She tips her bucket to water them."],
-          [17.1, "Some water splashes onto the path."],
-          [19, "Sam steps on the wet path and slips onto one knee."]
+          [9.5, "The wagon rolls into the grass and stops."],
+          [13.2, "Maya walks over to water the flowers."],
+          [15.35, "She tips her bucket. Some water spills onto the tiles."],
+          [18.9, "Sam walks onto the wet tiles and slips onto one knee."]
         ]
       },
       last: "Sam’s knee hurts."
     },
     blocks: {
-      name: "Maplewood School", cast: ["Nora", "Eli", "June"],
+      name: "Maplewood School", cast: ["Nora","Eli","June"],
       lines: {
         opening: [
           [0, "Nora puts one more block on her tower."],
@@ -50,24 +48,23 @@ const OrchardStory = (() => {
           [17, "A block falls off the tower and hits June’s knee."]
         ],
         B: [
-          [11.5, "The tower tips toward Eli."],
-          [14, "He lets go of the mat and holds the blocks up with both hands."],
-          [18, "The mat rolls under June’s shoe."],
-          [20, "She falls on one knee."]
+          [11.3, "The tower is tipping toward Eli."],
+          [13.25, "He reaches to hold it up. His rolled-up mat drops."],
+          [15.85, "He holds the blocks still with both hands. The mat rolls across the floor."],
+          [19.1, "It rolls under June’s shoe. She falls on one knee."]
         ],
         C: [
-          [10.5, "The loose blocks fall into the bin."],
-          [12.6, "They stay there."],
-          [14.4, "Eli reaches the reading corner."],
-          [17, "As he moves the mat from one arm to the other, it slips out."],
-          [19.4, "It rolls under June’s shoe."],
-          [21.4, "She falls on one knee."]
+          [10.5, "The loose blocks fall into the bin. They stay there."],
+          [13.1, "Eli walks toward the reading corner."],
+          [16, "As he moves the rolled-up mat in his arms, it slips out."],
+          [17.65, "The mat rolls across the floor."],
+          [19.1, "It rolls under June’s shoe. She falls on one knee."]
         ]
       },
       last: "June rubs her sore knee."
     },
     shelf: {
-      name: "Maplewood Library", cast: ["Ravi", "Tess", "Ben"],
+      name: "Maplewood Library", cast: ["Ravi","Tess","Ben"],
       lines: {
         opening: [
           [0, "Ravi leaves a box sticking out over the edge of the shelf."],
@@ -75,112 +72,115 @@ const OrchardStory = (() => {
           [8, "Tess is bringing books back on the cart."]
         ],
         A: [
-          [12.3, "As Tess pushes the cart past, it bumps the shelf."],
-          [18.2, "The box tips off and lands on Ben’s foot."]
+          [11, "Tess pushes the book cart alongside the shelf."],
+          [16.5, "The cart bumps the shelf."],
+          [18.18, "The box tips off and lands on Ben’s foot."]
         ],
         B: [
-          [11, "The box tips toward Tess’s cart."],
-          [13.6, "She turns the cart to get around the falling box."],
-          [16.5, "The box lands in the bin."],
-          [19, "The cart rolls onto the rug and bumps Ben’s foot."]
+          [10.9, "Tess pushes the cart toward the end of the shelf."],
+          [13, "The box starts to tip, right in front of her cart."],
+          [14.3, "She turns the cart out of the way."],
+          [15.65, "The box falls into the bin."],
+          [17.85, "A wheel rolls over the end of Ben’s shoe."]
         ],
         C: [
-          [10.5, "The box falls into the bin."],
-          [12.5, "It stays there."],
-          [14.2, "Tess puts the last book away."],
-          [16.8, "She turns the empty cart into its parking spot."],
-          [19.1, "It rolls onto the rug and bumps Ben’s foot."]
+          [10.5, "The box falls into the bin. It stays there."],
+          [13.8, "Tess puts the last book away."],
+          [16.2, "She turns the empty cart toward its parking spot."],
+          [17.85, "A wheel rolls over the end of Ben’s shoe."]
         ]
       },
       last: "Ben’s foot hurts."
     },
     picnic: {
-      name: "Picnic Green", cast: ["Ava", "Finn", "Zoe"],
+      name: "Picnic Green", cast: ["Ava","Finn","Zoe"],
       lines: {
         opening: [
           [0, "Ava leaves the picnic basket at the edge of the table."],
-          [3.3, "Part of it sticks out."],
-          [6, "Finn is bringing a pitcher of juice."],
-          [8.9, "Zoe is walking beside the table."]
+          [4.5, "Part of it sticks out."],
+          [7, "Finn brings a pitcher of juice. Zoe walks toward the end of the table."]
         ],
         A: [
-          [10.8, "Finn sets the pitcher down."],
-          [13.4, "His elbow bumps the table."],
-          [17, "The basket falls and bumps Zoe’s leg."],
-          [20, "She lands on her bottom."]
+          [12.8, "Zoe is right beside the basket."],
+          [14.6, "Finn sets down the juice."],
+          [17.08, "His hand bumps the table. The basket tips off."],
+          [18.57, "It bumps Zoe’s leg. She lands on her bottom."]
         ],
         B: [
-          [10.8, "The basket starts to tip."],
-          [13, "Finn reaches out to steady it."],
-          [15.7, "His pitcher tips, and juice spills onto the tiles."],
-          [19.7, "Zoe slips on the juice and lands on her bottom."]
+          [12.8, "Zoe is right beside the basket."],
+          [14.5, "It tips toward her leg. Finn catches it with one hand."],
+          [16.05, "His pitcher tilts in his other hand. Juice spills on the tiles."],
+          [18, "He sets the basket on the bench."],
+          [19.85, "Zoe steps on the juice and slips onto her bottom."]
         ],
         C: [
-          [10.8, "The basket tips onto the empty bench and stays there."],
-          [14, "Finn pours juice into a cup."],
-          [16.3, "Some misses the cup and spills onto the tiles."],
-          [19.7, "Zoe slips on the juice and lands on her bottom."]
+          [10.45, "The basket tips onto the empty bench. It stays there."],
+          [13.5, "Zoe reaches the end of the table."],
+          [15, "Finn tips the pitcher to fill a cup. Some juice spills on the tiles."],
+          [19.85, "Zoe steps on the juice and slips onto her bottom."]
         ]
       },
       last: "Zoe’s bottom hurts."
     },
     puddle: {
-      name: "Maplewood School Hallway", cast: ["Omar", "Ivy", "Max"],
+      name: "Maplewood School Hallway", cast: ["Omar","Ivy","Max"],
       lines: {
         opening: [
           [0, "Omar spills water on the tiles."],
-          [2.7, "He sees the puddle and walks away."],
-          [5.6, "Ivy is tidying the hallway."],
-          [8, "Max is waiting beside the cupboard."]
+          [3.5, "He sees the puddle and walks away."],
+          [6.7, "Ivy is tidying the hallway. Max is by the lockers."]
         ],
         A: [
-          [11.5, "Ivy pushes the mop through the puddle."],
-          [15, "Water spreads onto the tile by Max."],
-          [18, "Max takes a step."],
-          [20, "He slips and lands on one knee."]
+          [10, "Ivy pushes her mop through the puddle."],
+          [13.7, "The mop spreads water onto the tile in front of Max."],
+          [17.4, "Max walks across the hall."],
+          [20.1, "His shoe slips on the wet tile. He lands on one knee."]
         ],
         B: [
-          [10.6, "The puddle is spreading."],
-          [14, "Ivy opens the cupboard to get a towel."],
-          [18.9, "The door bumps Max."],
-          [20.4, "He lands on one knee."]
+          [9.4, "Ivy sees the puddle. She goes to get a towel to dry it."],
+          [14.5, "She pulls a towel from the pile. Another towel slips off."],
+          [16.6, "It lands on the dry floor behind her."],
+          [18.65, "As Ivy dries the spill, Max walks past."],
+          [20, "His shoe catches on the towel. He falls on one knee."]
         ],
         C: [
-          [10, "Ivy wipes up the water."],
-          [12.6, "The tiles are dry."],
-          [14.2, "The recess bell rings."],
-          [16.4, "Ivy opens the cupboard to get her jacket."],
-          [19, "The door bumps Max."],
-          [20.6, "He lands on one knee."]
+          [9.15, "Ivy mops up the spill. The tiles are dry."],
+          [12.95, "The bell rings. It’s time for gym."],
+          [15.55, "Ivy takes a towel for gym. Another towel slips off."],
+          [17.62, "It lands on the dry floor behind her."],
+          [20, "Max catches his shoe on the towel. He falls on one knee."]
         ]
       },
       last: "Max’s knee hurts."
     },
     steps: {
-      name: "Garden Steps", cast: ["Lina", "Theo", "Milo"],
+      name: "Garden Steps", cast: ["Lina","Theo","Milo"],
       lines: {
         opening: [
-          [0, "Lina spills her marbles on the path by the garden."],
+          [0, "Lina spills her marbles on the garden path."],
           [4, "She sees them and walks away."],
-          [8.2, "Milo is walking past the shed."]
+          [7.15, "Theo is by the bench. Milo is on the other side of the path."]
         ],
         A: [
-          [12.8, "Theo’s shoe bumps a marble."],
-          [17.1, "It rolls under Milo’s shoe."],
-          [19.7, "Milo slips and falls on one knee."]
+          [11.8, "Theo walks past the edge of the marbles."],
+          [15.45, "His shoe bumps just one marble."],
+          [17.7, "It rolls out across the clear path."],
+          [19.8, "Milo steps on that marble and slips onto one knee."]
         ],
         B: [
-          [11.3, "Theo sees the marbles."],
-          [14, "He opens the shed door to get a broom to sweep them up."],
-          [19, "The door bumps Milo."],
-          [20.6, "He falls on one knee."]
+          [10.6, "Theo sees the marbles. He wants the dustpan to pick them up."],
+          [13.15, "He moves the broom to reach the dustpan."],
+          [15.78, "He lets go. The broom tips over and lies across the path."],
+          [18.25, "Theo takes the dustpan. Milo walks past."],
+          [20, "Milo trips on the broom handle and falls on one knee."]
         ],
         C: [
-          [10.5, "The marbles roll off the path and stop in the grass."],
-          [14.2, "It’s playtime."],
-          [15.9, "Theo opens the shed door to get his soccer ball."],
-          [19, "The door bumps Milo."],
-          [20.6, "He falls on one knee."]
+          [9.6, "The marbles roll off the path and stop in the grass."],
+          [12.5, "It’s playtime. Theo wants his soccer ball."],
+          [14.05, "He moves the broom to reach his ball."],
+          [16.12, "He lets go. The broom tips over and lies across the path."],
+          [18.3, "Theo picks up his ball. Milo walks past."],
+          [20, "Milo trips on the broom handle and falls on one knee."]
         ]
       },
       last: "Milo’s knee hurts."
@@ -193,15 +193,14 @@ const OrchardStory = (() => {
     const story=contexts[id];
     return [...story.lines.opening,...story.lines[c],[22.8,story.last]].map(([at,text],i)=>({id:'beat-'+i,at,text}));
   }
-  // Replay the handoff, the contact and the outcome from the assigned film.
-  // The door endings include a last look at the item the child went to get.
+  // Replay the original hazard, the intervention and the contact from the assigned film.
   const replayWindows={
-    wagon:{A:[[12.5,15.6],[16.6,21.4]],B:[[11.5,16.3],[17,21.2]],C:[[11.4,13.4],[15.4,18.1],[18.8,21.2]]},
-    blocks:{A:[[12.3,14.2],[16.5,19.7]],B:[[11.6,15.3],[17.3,20.9]],C:[[10.8,13.0],[16.8,20.9]]},
-    shelf:{A:[[13.0,15.8],[17.7,20.6]],B:[[11.6,15.2],[17.9,21.1]],C:[[11.2,13],[14.5,16.4],[17.9,21.1]]},
-    picnic:{A:[[11.3,14.6],[17.2,21.1]],B:[[11.8,16.5],[18.9,21.1]],C:[[11.7,13.5],[15.0,17.7],[18.9,21.1]]},
-    puddle:{A:[[11.5,15.7],[18.6,21.6]],B:[[12.1,15.4],[18.4,21.1],[23.3,24.7]],C:[[11.2,15.4],[17.8,21.1],[23.3,24.7]]},
-    steps:{A:[[15.8,18.4],[18.6,21.3]],B:[[12.1,15.4],[18.4,21.0],[23.3,24.7]],C:[[11.3,14.1],[17.4,21.0],[23.3,24.7]]}
+    wagon:{"A":[[12.8,15.4],[16.8,21.4]],"B":[[10.8,12.8],[13.55,17.65],[18.6,22.1]],"C":[[10.35,13.1],[15.3,18.1],[19.35,22]]},
+    blocks:{"A":[[12.5,14.15],[16.5,19.7]],"B":[[11.9,15.05],[17.2,20.95]],"C":[[10.7,12.9],[16,20.95]]},
+    shelf:{"A":[[15.3,19.6]],"B":[[12.6,16.1],[17.4,20.35]],"C":[[10.63,12.68],[14.4,16.2],[17.4,20.35]]},
+    picnic:{"A":[[14.75,16.47],[17.15,20.28]],"B":[[13.55,18.22],[19.16,21.25]],"C":[[10.75,12.2],[15.2,17.8],[19.16,21.25]]},
+    puddle:{"A":[[10.6,15.15],[18.8,21.53]],"B":[[11.05,12.84],[14.75,17.5],[18.82,21.54]],"C":[[10.35,13.64],[16.46,18.49],[19.1,21.54]]},
+    steps:{"A":[[14.65,17.1],[18.24,21.3]],"B":[[11.25,12.93],[13.77,17.43],[18.48,21.31]],"C":[[10.8,13],[14.25,17.4],[18.48,21.31]]}
   };
   function recap(id,c){return [[2.4,4.6],...replayWindows[id][c]];}
   function makePlan(ids,shuffle){

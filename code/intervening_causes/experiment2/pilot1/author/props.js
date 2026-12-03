@@ -38,9 +38,11 @@ function visitProps(scene,id){
   else tube(p.jug,[[-.165,.25,0],[-.16,.42,0],[0,.50,0],[.16,.42,0],[.165,.25,0]],.018,0xe9d099);
   p.stream=cylinder(scene,0,0,0,.022,.029,1,fluid);p.wet=wet(fluid);
   if(juice){
-   tiles(-1.93,-.93,5,8);p.cup=group();vessel(p.cup,[[.012,0],[.064,0],[.081,.145],[.070,.151],[.055,.025],[.005,.022]],0xf5cb56);p.cup.position.set(.355,.77,.035);
-   box(scene,.77,.37,-.30,.81,.072,.48,0xb77e48);for(const dx of [-.27,.27])box(scene,.77+dx,.18,-.3,.065,.36,.36,0x497a6b);
+   tiles(-1.93,-.93,5,8);p.cup=group();vessel(p.cup,[[.012,0],[.064,0],[.081,.145],[.070,.151],[.055,.025],[.005,.022]],0xf5cb56);p.cup.position.set(.30,.765,.235);
+   box(scene,.735,.37,-.155,.62,.072,.36,0xb77e48);for(const dx of [-.225,.225])box(scene,.735+dx,.18,-.155,.065,.36,.28,0x497a6b);
   }else{
+   p.spray=Array.from({length:24},()=>oval(scene,0,0,0,.037,.054,.039,0x389cc7));
+   p.slosh=Array.from({length:5},(_,i)=>cylinder(scene,0,0,0,.039-.002*i,.044-.002*i,1,0x469cc7));
    for(let i=0;i<5;i++)for(let j=0;j<4;j++){
     const x=3.65+.62*i,z=-.65+.62*j;
     const hill=x=>.204+3.45*(1-T.MathUtils.smoothstep(x,-3.65,4.5));
@@ -55,45 +57,72 @@ function visitProps(scene,id){
   for(const side of [-1,1]){
    const spiral=[];for(let i=0;i<60;i++){const a=i*.22,r=.012+.0019*i;spiral.push([side*.287,r*Math.cos(a),r*Math.sin(a)]);}tube(p.mat,spiral,.008,0xa3d5c4);
    const stripe=cylinder(p.mat,side*.19,0,0,.137,.137,.027,0xf2ce72);stripe.rotation.z=Math.PI/2;
-  }bin(.83,-.67,.73,.62,.48);box(scene,2.67,.008,.75,1.07,.016,.76,0x77b9aa);
- }
- if(id==='shelf'){p.lastBook=box(scene,0,0,0,.062,.25,.22,0xce6844);p.lastBook.visible=false;bin(1.13,.36,.80,.68,.43);for(const z of [.74,1.36])box(scene,2.28,.008,z,.78,.012,.029,0xd1a94d);}
- if(id==='puddle'||id==='steps'){
-  const garden=id==='steps',w=1.06;p.hinge=group();p.hinge.position.set(1.59,0,-.59);
-  const wood=garden?0x498b73:0x719daa,trim=garden?0xe6bd82:0xe6cf9c,back=garden?0x8a654d:0x8e765f;
-  // A ground-level equipment bay adjoins the original garden shed.
-  const cx=1.59-w/2;
-  box(scene,cx,.86,-1.29,w+.12,1.72,.08,back);box(scene,cx,1.74,-.95,w+.17,.10,.79,trim);
-  for(const side of [-1,1])box(scene,cx+side*(w/2+.024),.85,-.96,.07,1.70,.70,wood);
-  box(scene,cx,.075,-.95,w,.15,.68,trim);
-  if(garden){const roof=box(scene,cx-.17,1.89,-.95,w+.81,.16,1.18,0x467958);roof.rotation.z=-.11;box(scene,.26,.78,-1.18,.46,1.56,.18,0xe0cba4);}
-  box(p.hinge,-w/2,.89,0,w,1.68,.07,wood);for(const yy of [.53,1.25])box(p.hinge,-.53,yy,.043,.86,.55,.025,garden?0x60977b:0x85aab2);
-  if(garden){for(let i=0;i<7;i++)box(p.hinge,-.10-i*.143,.89,.064,.011,1.58,.014,0x40765f);const brace=box(p.hinge,-.53,.88,.083,.072,1.35,.038,0x91b18a);brace.rotation.z=-.62;}
-  oval(p.hinge,-.94,.93,.087,.044,.044,.048,0xe7bc63);
-  p.first=group();p.second=group();
-  if(garden){
-   cylinder(p.first,0,.55,0,.024,.024,1.06,0xbc8a55);
-   box(p.first,0,.072,0,.25,.14,.096,0xd5ac5b);for(let i=0;i<9;i++)box(p.first,-.12+i*.03,.032,.052,.017,.058,.012,0xaa7d39);
-   oval(p.second,0,0,0,.166,.166,.166,0xf8f6df);
-   for(const [x,y,z] of [[0,0,.161],[.126,.084,.066],[-.122,.08,.07],[0,-.126,.095],[.15,-.055,0],[-.14,-.065,0]])oval(p.second,x,y,z,.044,.046,.035,0x364651);
-   p.sack=group();vessel(p.sack,[[.01,0],[.118,.025],[.147,.14],[.106,.225],[.112,.261],[.09,.253],[.067,.18]],0x8f5f9a);
-   p.balls=[];for(let i=0;i<15;i++){const g=group();const r=i===0?.048:.033+.004*(i%2);oval(g,0,0,0,r,r,r,[0x277bb2,0xeab44a,0xd2685b,0x538d68][i%4]);oval(g,-r*.23,r*.50,r*.63,r*.24,r*.16,r*.14,0xfff3d7);p.balls.push(g);}
-  }else{
-   // A folded towel drapes over the peg in two layers with a striped hem.
-   for(const [z,len] of [[0,.34],[.046,.24]]){
-    const cloth=new T.PlaneGeometry(.245,len,12,12),v=cloth.attributes.position;
-    for(let i=0;i<v.count;i++){const x=v.getX(i),y=v.getY(i);v.setXYZ(i,x+.014*Math.sin(8*y),y+(len-.34)/2+.011*Math.cos(28*x),z+.025*Math.cos(x*36)+.024*(.18-y));}
-    cloth.computeVertexNormals();const panel=mesh(p.first,cloth,0xf0bb54);panel.material.side=T.DoubleSide;
-    for(const dy of [.018,.039])tube(p.first,Array.from({length:12},(_,i)=>{const x=-.12+i*.022;return [x,-.17+(.34-len)+dy,z+.031*Math.cos(x*36)+.023];}),.005,0xffedb4);
-   }
-   for(const x of [.80,1.27]){box(scene,x,1.19,-1.18,.065,.065,.20,0x986e48);tube(scene,[[x,1.15,-1.12],[x-.065,1.18,-.95],[x,1.21,-.90]],.009,0x8c7055);}
-
-   box(p.second,0,0,0,.265,.36,.11,0xd6654e);for(const side of [-1,1]){const arm=box(p.second,side*.159,.014,0,.075,.25,.089,0xd16b52);arm.rotation.z=side*.26;}
-   box(p.second,0,.015,.06,.012,.31,.012,0xf4cfa0);
-   p.mop=group();cylinder(p.mop,0,.55,0,.021,.021,1.08,0xc09659);box(p.mop,0,.055,0,.38,.079,.13,0x4a888e);
-   for(let j=0;j<11;j++)box(p.mop,-.172+j*.034,.027,.03,.028,.046,.16,0xc8d8c6);
-   p.bell=group();p.bell.position.set(1.99,1.94,-1.85);box(p.bell,0,0,0,.29,.31,.08,0x536b72);oval(p.bell,0,0,.066,.111,.113,.056,0xe3ab45);p.striker=box(p.bell,-.136,-.06,.066,.04,.12,.045,0x7c6461);
   }
+  // The contrasting fabric edge travels around the circumference as the mat rolls.
+  box(p.mat,0,.126,.044,.55,.020,.045,0xefd288);
+  for(const side of [-1,1])tube(p.mat,[[side*.292,.019,.017],[side*.292,.094,.069]],.012,0xf4d68a);
+  bin(.83,-.67,.73,.62,.48);box(scene,2.67,.008,.75,1.07,.016,.76,0x77b9aa);
+ }
+ if(id==='shelf'){p.lastBook=box(scene,0,0,0,.062,.25,.22,0xce6844);p.lastBook.visible=false;bin(1.28,.035,.55,.49,.39);for(const z of [.74,1.36])box(scene,2.28,.008,z,.78,.012,.029,0xd1a94d);}
+ if(id==='puddle'){
+  // The shelf is open on the aisle. The lower, displaced towel can be seen
+  // falling behind Ivy without a cupboard or a swinging door in the shot.
+  for(const x of [.51,1.06])for(const z of [-.52,-.12])box(scene,x,.36,z,.055,.72,.055,0x477c80);
+  box(scene,.785,.73,-.32,.70,.09,.55,0xbe966a);
+  for(const [j,color] of [0x719b93,0xd78e71].entries()){
+   box(scene,.77,.793+j*.033,-.255,.44,.032,.28,color);
+   box(scene,.61,.795+j*.033,-.11,.036,.023,.010,0xf1dfb6);
+  }
+  // An open gym bag at the gym end of the hall gives the clean towel a
+  // visible destination after the bell. Its opening is at the child's reach.
+  box(scene,-1.33,.45,-.61,.74,.08,.42,0xc49d70);
+  for(const x of [-1.58,-1.08])box(scene,x,.21,-.61,.055,.42,.27,0x508d83);
+  const bag=group();bag.position.set(-1.22,.49,-.52);
+  box(bag,0,.04,0,.45,.08,.26,0x597d9d);
+  for(const z of [-.105,.105]){box(bag,0,.14,z,.45,.16,.046,0x497690);tube(bag,[[-.14,.19,z],[-.09,.32,z],[.09,.32,z],[.14,.19,z]],.012,0xd8d5a9);}
+  for(const x of [-.208,.208])box(bag,x,.14,0,.044,.16,.23,0x527f96);
+  oval(bag,0,.14,.135,.050,.049,.010,0xf0ba6a);
+  function towel(color,trim){
+   const g=group(),w=.43,d=.28,geo=new T.PlaneGeometry(w,d,24,14),pos=geo.attributes.position;
+   for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),z=pos.getY(i);
+    pos.setXYZ(i,x,.028+.024*Math.cos(25*x)+.016*Math.sin(26*z+11*x),z);
+   }
+   geo.computeVertexNormals();const fabric=mesh(g,geo,color);fabric.material.side=T.DoubleSide;
+   for(const x of [-.166,-.15])tube(g,Array.from({length:12},(_,i)=>{const z=-d/2+i*d/11;return [x,.032+.024*Math.cos(25*x)+.016*Math.sin(26*z+11*x),z];}),.005,trim);
+   return g;
+  }
+  p.linen=towel(0xe3ac3d,0xfff4bf);p.loose=towel(0x5755a1,0xd6cef4);
+  // A low upright and open clip support the mop beside the gym table.
+  cylinder(scene,-1.67,.023,-.39,.145,.150,.046,0x61787d);
+  cylinder(scene,-1.67,.37,-.48,.016,.019,.70,0x6c888b);
+  tube(scene,[[-1.70,.704,-.34],[-1.70,.704,-.397],[-1.67,.704,-.415],[-1.64,.704,-.395],[-1.64,.704,-.34]],.010,0x46676c);
+  p.mop=group();cylinder(p.mop,0,.59,0,.020,.022,1.12,0x487e8b);
+  cylinder(p.mop,0,.108,0,.075,.089,.125,0x39899b);
+  for(let i=0;i<24;i++){
+   const a=i*2.4,x=Math.cos(a),z=Math.sin(a),length=.135+.065*(i%4)/3;
+   tube(p.mop,[[.052*x,.102,.052*z],[x*.083,.035,z*.092],[x*length,.016,z*length+.025*Math.sin(a*3)]],.016,i%3?0xe3e1c8:0xafc8c3);
+  }
+  p.bell=group();p.bell.position.set(1.99,1.94,-1.85);box(p.bell,0,0,0,.29,.31,.08,0x536b72);oval(p.bell,0,0,.066,.111,.113,.056,0xe3ab45);p.striker=box(p.bell,-.136,-.06,.066,.04,.12,.045,0x7c6461);
+ }
+ if(id==='steps'){
+  // Outdoor equipment bench. The broom rests in front of both objects.
+  box(scene,.77,.64,.19,.99,.08,.45,0xb38358);
+  for(const x of [.39,1.15])for(const z of [.04,.34])box(scene,x,.30,z,.06,.59,.065,0x537e70);
+  p.broom=group();cylinder(p.broom,0,.55,0,.024,.024,1.05,0xc37936);
+  cylinder(p.broom,0,1.04,0,.026,.026,.10,0x385e61);
+  box(p.broom,0,.09,0,.29,.10,.105,0x397f79);
+  for(let i=0;i<13;i++)box(p.broom,-.142+i*.024,.043,.00,.020,.087,.095,i%2?0xbc873d:0xd7aa58);
+  p.pan=group();box(p.pan,0,0,0,.24,.024,.22,0x4697aa);box(p.pan,0,.053,-.10,.24,.11,.024,0x2e798b);
+  for(const x of [-.109,.109])box(p.pan,x,.035,0,.024,.071,.20,0x398799);
+  cylinder(p.pan,0,.13,-.10,.018,.022,.18,0x38575b);
+  p.ball=group();oval(p.ball,0,0,0,.166,.166,.166,0xf8f6df);
+  for(const [x,y,z] of [[0,0,.161],[.126,.084,.066],[-.122,.08,.07],[0,-.126,.095],[.15,-.055,0],[-.14,-.065,0]])oval(p.ball,x,y,z,.044,.046,.035,0x364651);
+  p.sack=group();vessel(p.sack,[[.01,0],[.118,.025],[.147,.14],[.106,.225],[.112,.261],[.09,.253],[.067,.18]],0x8f5f9a);
+  p.balls=Array.from({length:14},(_,i)=>{
+   const g=group(),r=i===0?.062:.034+.004*(i%2);
+   oval(g,0,0,0,r,r,r,[0x246ba8,0xefa742,0xdf735a,0x55926c][i%4]);oval(g,-r*.23,r*.50,r*.70,r*.25,r*.18,r*.14,0xfff3d7);return g;
+  });
  }
  return p;
 }

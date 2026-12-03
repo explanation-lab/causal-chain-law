@@ -68,7 +68,7 @@ window.sceneReady=(async()=>{
  function stream(o,src,dst,f){o.visible=f>.01;if(!o.visible)return;const delta=dst.clone().sub(src);o.position.copy(src).lerp(dst,.5);o.scale.set(f,delta.length(),f);o.quaternion.setFromUnitVectors(V(0,1,0),delta.normalize());}
  const tools={T,id,ctx,cast,props,node,V,ease,mix,rad,floor,walk,local,hand,grasp,keypos,stream};
  const stage=makeVisit(tools);
- const dir=V(...({wagon:[.24,.40,1],blocks:[.26,.42,1],shelf:[.27,.45,1],picnic:[.72,.46,1],puddle:[-.19,.42,1],steps:[.23,.43,1]}[id])).normalize();
+ const dir=V(...({wagon:[.24,.40,1],blocks:[.65,.39,1],shelf:[.05,.48,1],picnic:[.31,.48,1],puddle:[.10,.44,1],steps:[-.40,.55,1]}[id])).normalize();
  const camera=new T.OrthographicCamera(-1,1,1,-1,.05,220),portrait=portraitPlate(renderer,scene);
  const faceLight=new T.PointLight(0xffedc8,0,2);scene.add(faceLight);
  function frame(points,minimum=3.2,aspect=16/9){
@@ -101,22 +101,9 @@ window.sceneReady=(async()=>{
   if(mode==='story'){
    const close=frame([...cast.slice(1).flatMap(body),...result],3.7);
    const k=ease(t,7.6,10.6);box={center:wide.center.clone().lerp(close.center,k),width:mix(wide.width,close.width,k)};
-   if(id==='wagon'&&t<7.6){
-    const maker=frame([...body(cast[0]),node('Red wagon').getWorldPosition(V())],4.0);
-    const f=ease(t,.1,1.9)*(1-ease(t,5.5,7.6));box.center.lerp(maker.center,f);box.width=mix(box.width,maker.width,f);
-   }
-   if(id==='wagon'&&c==='A'&&t>8){
-    const w=node('Red wagon');const toCart=frame([...body(cast[1]),pointAt(w,0,.35,0)],5.0);
-    const chase=frame([pointAt(w,0,.32,0),pointAt(w,.90,.72,0)],4.70);
-    const land=frame([...body(cast[2]),pointAt(w,.22,.66,0)],4.35);
-    const follow=ease(t,14.2,15.8),end=ease(t,17.25,19.0);
-    toCart.center.lerp(chase.center,follow).lerp(land.center,end);
-    toCart.width=mix(mix(toCart.width,chase.width,follow),land.width,end);
-    const k=ease(t,8,10.5);box.center.lerp(toCart.center,k);box.width=mix(box.width,toCart.width,k);
-   }
-   if(id==='wagon'&&c!=='A'&&t>12.8){
-    const tight=frame(cast.slice(1).flatMap(body),4.65),k=ease(t,12.8,15.20);
-    box.center.lerp(tight.center,k);box.width=mix(box.width,tight.width,k);
+   if(id==='wagon'){
+    // Keep the crest, Leo, the entire downhill run and the paving in one shot.
+    box=frame([V(-5.95,3.62,-1.55),V(-5.55,5.36,-1.55),V(6.52,.21,1.33),V(6.30,1.91,.60),V(3.52,.28,2)],13.6);
    }
   }else if(mode.startsWith('hello')){
    const i=Number(mode.slice(-1)),w=cast[i],busy=i===0||['Ben','Maya','Eli','Finn','Ivy','Tess'].includes(w.name);
@@ -131,5 +118,5 @@ window.sceneReady=(async()=>{
   if(mode.startsWith('hello')){const w=cast[Number(mode.slice(-1))];return portrait(camera,[w],w);}
   return renderer.domElement;
  }
- window.drawStudy=shot;window.setStudioSize=(w,h)=>renderer.setSize(w,h);window.stageData={cast,node,props,camera};return true;
+ window.drawStudy=shot;window.setStudioSize=(w,h)=>renderer.setSize(w,h);window.stageData={cast,node,props,camera,direction:dir};return true;
 })();
