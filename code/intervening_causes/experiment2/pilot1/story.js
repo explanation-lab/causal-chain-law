@@ -44,8 +44,8 @@ const OrchardStory = (() => {
           [9, "June is walking past the table."]
         ],
         A: [
-          [12, "The end of Eli’s mat bumps the table."],
-          [17, "A block falls off the tower and hits June’s knee."]
+          [13.85, "The end of Eli’s mat bumps the table."],
+          [16.45, "The green block falls and hits June’s knee."]
         ],
         B: [
           [11.3, "The tower is tipping toward Eli."],
@@ -127,8 +127,9 @@ const OrchardStory = (() => {
       name: "Maplewood School Hallway", cast: ["Omar","Ivy","Max"],
       lines: {
         opening: [
-          [0, "Omar spills water on the tiles."],
-          [3.5, "He sees the puddle and walks away."],
+          [0, "Omar drops his open water bottle."],
+          [1.84, "Water pours out and makes a puddle."],
+          [4.55, "He sees the puddle and walks away."],
           [6.7, "Ivy is tidying the hallway. Max is by the lockers."]
         ],
         A: [
@@ -197,7 +198,7 @@ const OrchardStory = (() => {
   // Replay the original hazard, the intervention and the contact from the assigned film.
   const replayWindows={
     wagon:{"A":[[12.8,15.4],[16.8,21.4]],"B":[[10.8,12.8],[13.55,17.65],[18.6,22.1]],"C":[[10.35,13.1],[15.3,18.1],[19.35,22]]},
-    blocks:{"A":[[12.5,14.15],[16.5,19.7]],"B":[[11.9,15.05],[17.2,20.95]],"C":[[10.6,13.36],[16,20.95]]},
+    blocks:{"A":[[14.45,16.47],[16.72,18.74]],"B":[[11.9,15.05],[17.2,20.95]],"C":[[10.6,13.36],[16,20.95]]},
     shelf:{"A":[[15.3,19.6]],"B":[[13.12,16.95],[17.18,18.65]],"C":[[10.63,12.68],[14.4,16.2],[17.4,20.35]]},
     picnic:{"A":[[14.45,17.84]],"B":[[14.35,17.77],[18.0,22.12]],"C":[[10.6,12.45],[15.42,17.78],[18.0,22.12]]},
     puddle:{"A":[[10.6,15.15],[18.8,21.53]],"B":[[11.05,12.84],[14.75,17.5],[18.82,21.54]],"C":[[10.35,13.64],[16.46,18.49],[19.1,21.54]]},

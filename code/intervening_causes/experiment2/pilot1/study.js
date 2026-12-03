@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const review=params.get('review')==='1';
   const engine=initJsPsych({display_element:$('#study')});
-  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp2-pilot1-v4', key=version+'.active';
+  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-exp2-pilot1-v5', key=version+'.active';
   const ids=Object.keys(contexts);
   function read(){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}}
   function save(){if(!review)try{sessionStorage.setItem(key,JSON.stringify(run));}catch{/* Export remains available in this tab. */}}

@@ -38,7 +38,7 @@ The quoted lines are the read-aloud text. Use the common opening, one ending, an
 
 | Take | What the child hears |
 | --- | --- |
-| A | “The end of Eli’s mat bumps the table. A block falls off the tower and hits June’s knee.” |
+| A | “The end of Eli’s mat bumps the table. The green block falls and hits June’s knee.” |
 | B | “The tower is tipping toward Eli. He reaches to hold it up. His rolled-up mat drops. He holds the blocks still with both hands. The mat rolls across the floor. It rolls under June’s shoe. She falls on one knee.” |
 | C | “The blocks fall onto the table. Two tumble into the bin. Eli walks toward the reading corner. As he moves the rolled-up mat in his arms, it slips out. The mat rolls across the floor. It rolls under June’s shoe. She falls on one knee.” |
 
@@ -70,7 +70,7 @@ The quoted lines are the read-aloud text. Use the common opening, one ending, an
 
 ### 5. Maplewood School Hallway · Omar, Ivy, Max
 
-**Opening.** “Omar spills water on the tiles. He sees the puddle and walks away. Ivy is tidying the hallway. Max is by the lockers.”
+**Opening.** “Omar drops his open water bottle. Water pours out and makes a puddle. He sees the puddle and walks away. Ivy is tidying the hallway. Max is by the lockers.”
 
 | Take | What the child hears |
 | --- | --- |

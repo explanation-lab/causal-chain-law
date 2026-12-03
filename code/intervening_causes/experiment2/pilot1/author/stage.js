@@ -96,6 +96,7 @@ window.sceneReady=(async()=>{
    if(c==='B'&&(mode==='story'||mode==='memory'))dir.lerp(V(.13,.48,1).normalize(),ease(t,16.48,18.42)).normalize();
   }
   if(id==='shelf')dir.set(.05,.48,1).lerp(V(-.71,.67,1.12),mode==='story'&&c==='A'?ease(t,10.2,13.48):0).normalize();
+  if(id==='blocks')dir.set(.65,.39,1).lerp(V(-.13,.43,1),c==='A'&&mode==='story'?ease(t,10,13.6):0).normalize();
   if(id==='picnic'){
    dir.set(1.63,.88,.76).normalize();
    if(c!=='A'&&mode==='story'&&t>=17.95)dir.set(.22,.52,1).normalize();
@@ -111,6 +112,16 @@ window.sceneReady=(async()=>{
   if(mode==='story'){
    const close=frame([...cast.slice(1).flatMap(body),...result],3.7);
    const k=ease(t,7.6,10.6);box={center:wide.center.clone().lerp(close.center,k),width:mix(wide.width,close.width,k)};
+   if(id==='puddle'&&t<7.3){
+    const opening=frame([...body(cast[0]),V(-.71,.015,.55),V(.33,.015,.56)],3.48);
+    const widen=ease(t,4.65,7.30);
+    box={center:opening.center.lerp(wide.center,widen),width:mix(opening.width,wide.width,widen)};
+   }
+   if(id==='blocks'&&c==='A'){
+    const fall=frame([V(-.58,.008,.75),V(.18,1.98,-.11),V(1.48,.01,.81),V(1.28,1.62,.62)],3.46);
+    const follow=ease(t,13.02,15.37);
+    box={center:box.center.lerp(fall.center,follow),width:mix(box.width,fall.width,follow)};
+   }
    if(id==='shelf'&&c==='A'){
     const contact=frame([...cast.slice(1).flatMap(body),V(.96,2.16,-.08),V(.88,.02,.02)],3.85);
     box={center:wide.center.clone().lerp(contact.center,k),width:mix(wide.width,contact.width,k)};

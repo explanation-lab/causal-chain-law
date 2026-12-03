@@ -101,16 +101,52 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   settle(guest,t,victim,at,'knee');
   return [cart.position.clone(),spill];
  }
+ let juneContact;
  function blocks(t,c){
   const A=c==='A',B=c==='B',table=node('Activity table assembly');
-  const tray=track([0,-2.65,.71,84],[7.5,-2.65,.71,84],[11.5,-1.10,.61,82],[13.2,-.27,.49,85],[15,-.10,.47,107],[25,-.10,.47,107]);
+  const tray=track([0,-2.65,.71,84],[9.4,-2.65,.71,84],[13.1,-1.10,.61,82],[15.45,-.27,.49,85],[16.35,-.10,.47,107],[17.86,-.40,.56,100],[25,-.40,.56,100]);
   const steady=track([0,-2.65,.71,84],[7.5,-2.65,.71,84],[11.3,-1.14,.42,95],[13.2,-.43,.22,83],[14.6,-.29,.195,85],[25,-.29,.195,85]);
   const carry=track([0,-2.65,.71,84],[8.3,-2.65,.71,84],[12,-1.54,.64,89],[16.6,.03,.53,92],[17.25,.14,.52,89],[18.56,.23,.40,106],[25,.23,.40,106]);
   walk(actor,t,A?tray:B?steady:carry,{look:B?-.23*span(t,11.8,12.7,19,22):.12,lean:B?.07*E(t,12.7,14.4):0});
-  const v=track([0,3.39,1.12,-87],[13.8,3.39,1.12,-87],[17.4,A?1.28:2.34,.62,-84],[19.78,A?.82:1.63,.56,-83],[20.45,A?.85:1.50,.70,-50],[25,A?.85:1.50,.70,-50]);
-  settle(guest,t,v,A?18.45:19.78,A?'stand':'knee');
-  const shake=A?span(t,13.18,13.42,13.42,14.14):0;
-  table.position.x+=.065*shake;
+  const impact=17.58;
+  if(A){
+   const pass=track([0,3.39,1.12,-87],[12.94,3.39,1.12,-87],[16.46,1.54,.81,-76],[impact,.99,.66,-73],[25,.99,.66,-73]);
+   function approach(time){
+    const hurt=E(time,impact,impact+.32);
+    const bend=E(time,impact+.13,impact+.82)*(1-.18*E(time,impact+2.65,impact+3.70));
+    walk(guest,time,pass,{look:.42*hurt,lean:.23*hurt+.49*bend});
+    if(bend){
+     const feet=guest.legs.map(l=>point(l[2])),yaw=guest.root.rotation.y;
+     guest.root.position.y-=.19*bend;guest.root.position.x+=.044*bend;guest.root.updateMatrixWorld(true);
+     feet.forEach((ankle,j)=>VisitRig.placeShoe(guest,j,ankle,yaw,1));
+     guest.root.updateMatrixWorld(true);
+    }
+   }
+   if(!juneContact){
+    approach(impact);
+    // Find the front of the actual near kneecap, excluding the ankle and
+    // shoe. The broad face of the green block first meets this surface.
+    const shin=guest.legs[1][1],center=point(shin),v=V();
+    juneContact=center.clone();
+    for(const piece of shin.children.filter(o=>o!==guest.legs[1][2]))piece.traverse(o=>{
+     if(!o.isMesh)return;
+     const positions=o.geometry.attributes.position;
+     for(let i=0;i<positions.count;i++){
+      v.fromBufferAttribute(positions,i).applyMatrix4(o.matrixWorld);
+      if(Math.abs(v.y-center.y)<.050&&v.x<juneContact.x)juneContact.copy(v);
+     }
+    });
+   }
+   approach(t);
+   const sore=point(guest.legs[1][1],.085,-.016,.053);
+   sore.z+=.012*Math.sin((t-impact)*6);
+   hand(guest,1,sore,E(t,impact+.13,impact+.79));
+  }else{
+   const v=track([0,3.39,1.12,-87],[13.8,3.39,1.12,-87],[17.4,2.34,.62,-84],[19.78,1.63,.56,-83],[20.45,1.50,.70,-50],[25,1.50,.70,-50]);
+   settle(guest,t,v,19.78,'knee');
+  }
+  const shake=A?span(t,15.89,16.11,16.13,16.58):0;
+  table.position.z-=.032*shake;
   const start=B?14.01:16.89,land=start+.43;
   const mat=p.mat;
   // The axis points out of the screen. A contrasting end spiral and fabric
@@ -124,6 +160,13 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   const shift=!A&&!B?.10*span(t,16.0,16.45,16.6,16.95):0;
   if(A||t<start){
    mat.position.copy(handPose);mat.position.y+=shift;mat.rotation.set(0,A?actor.root.rotation.y:axisYaw,0,'YXZ');
+   if(A){
+    mat.position.y-=.169*span(t,14.83,15.86,16.90,17.73);
+    if(t>15.45&&t<17.68){
+     const lip=.135-.032*shake;
+     mat.position.z+=Math.max(0,lip-new THREE.Box3().setFromObject(mat,true).min.z);
+    }
+   }
   }else{
    const air=Math.min(1,(t-start)/.43),q=Math.max(0,Math.min(1,(t-land)/(19.62-land)));
    const run=.11*air+.89*q*(1.64-.64*q);
@@ -132,31 +175,50 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   }
   const grip=A?1:1-E(t,start-.1,start+.05);
   grasp(actor,mat,[[-.18,0,.03],[.18,0,.03]],grip);
-  const fallStart=A?15.25:B?11.78:10.8;
   for(let j=0;j<8;j++){
    const o=node('Tower block '+(j+1));if(t<9)continue;
-   const orig=o.position.clone(),tilt=E(t,fallStart,fallStart+1.5),height=j/7;
+   const orig=o.position.clone();
    if(B){
+    const tilt=E(t,11.78,13.28),height=j/7;
     const pivot=V(.10,1.00,-.10),angle=.36*tilt*E(j,1,4);
     const x=orig.x-pivot.x,y=orig.y-pivot.y;
     o.position.set(pivot.x+x*Math.cos(angle)-y*Math.sin(angle),pivot.y+x*Math.sin(angle)+y*Math.cos(angle),orig.z+.09*tilt*height);
     o.rotation.z+=angle;continue;
    }
    if(j<3)continue;
-   if(!A){
-    if(t<10.6)continue;
-    const track=blockMotion[j-3],frame=Math.min((t-10.6)*12,track.length-1);
-    const idx=Math.floor(frame),a=track[idx],b=track[Math.min(idx+1,track.length-1)],u=frame-idx;
-    o.position.set(mix(a[0],b[0],u),mix(a[1],b[1],u),mix(a[2],b[2],u));
-    o.quaternion.fromArray(a,3).slerp(new THREE.Quaternion().fromArray(b,3),u);continue;
+   const topple=A?15.97:10.6;
+   if(t<topple)continue;
+   const samples=blockMotion[j-3],rate=A?11.4:12,frame=Math.min((t-topple)*rate,samples.length-1);
+   const idx=Math.floor(frame),a=samples[idx],b=samples[Math.min(idx+1,samples.length-1)],u=frame-idx;
+   o.position.set(mix(a[0],b[0],u),mix(a[1],b[1],u),mix(a[2],b[2],u));
+   o.quaternion.fromArray(a,3).slerp(new THREE.Quaternion().fromArray(b,3),u);
+   if(!A||j<7)continue;
+   // The top block tips toward the near edge, then hits the bent knee.
+   // It deflects into the open floor in front of both children.
+   const hit=juneContact.clone();hit.x-=.145;
+   const forward=hit.clone().sub(orig);forward.y=0;forward.normalize();
+   const release=samples[10],releaseTime=topple+10/rate,advance=release[0]-orig.x;
+   const rotationAtRelease=new THREE.Quaternion().fromArray(release,3);
+   if(frame<=10){
+    const advance=o.position.x-orig.x;
+    o.position.x=orig.x+advance*forward.x;o.position.z=orig.z+advance*forward.z;
+   }else{
+    const from=orig.clone().addScaledVector(forward,advance);from.y=release[1];
+    const flight=Math.min(1,(t-releaseTime)/(impact-releaseTime));
+    const dropSpeed=(release[1]-samples[9][1])*rate*(impact-releaseTime);
+    o.position.copy(from).lerp(hit,flight);
+    o.position.y=from.y+dropSpeed*flight+(hit.y-from.y-dropSpeed)*flight*flight;
+    const contactRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(pi/2,0,0));
+    o.quaternion.copy(rotationAtRelease).slerp(contactRotation,flight);
    }
-   const onset=16.78+(7-j)*.065,tip=E(t,onset,onset+.53),flight=E(t,onset+.42,18.46);
-   const hit=point(guest.legs[0][1],-.055,0,.06);
-   const dest=j===7?hit:V(.38+.12*j,.10,.60-.13*(j%3));
-   const position=orig.clone().lerp(dest,flight);position.y=mix(orig.y,dest.y,flight*flight);
-   o.position.copy(position);o.position.x+=tilt*height*.09+Math.sin(pi*flight)*.08;
-   o.rotation.z-=height*(tip*.50+flight*(1.22+.19*(j%3)));
-   if(A&&j===7){const land=E(t,18.47,19.05);o.position.lerp(V(1.10,.087,.73),land);}
+   if(t>=impact){
+    const travel=Math.min(1,(t-impact)/.50),settle=E(t,impact+.50,impact+.82);
+    o.position.set(hit.x-.21*travel-.055*settle,hit.y,hit.z+.26*travel+.07*settle);
+    o.rotation.set(pi/2+.94*travel+(pi/2-.94)*settle,.25*travel,-.42*Math.sin(pi*travel),'YXZ');
+    const bottom=new THREE.Box3().setFromObject(o,true).min.y;
+    const rest=hit.y+.006-bottom;
+    o.position.y=mix(hit.y,rest,travel*travel)+.046*Math.sin(pi*travel)+.038*Math.sin(pi*settle);
+   }
   }
   if(B){for(const [j,idx] of [[0,4],[1,3]]){
    const o=node('Tower block '+idx);hand(actor,j,point(o,-.075,j?.025:-.02,.09),E(t,j?13.92:13.28,j?14.5:14.0));
@@ -358,14 +420,42 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   return [basket.position.clone(),dst];
  }
  function hallway(t,c){
-  const A=c==='A',B=c==='B',wet=node('Wet floor');
-  // Omar turns toward the lockers before passing behind the towel shelf.
-  // His path also stays in front of the bottle resting along the far wall.
-  if(t>5.05)walk(maker,t,track([0,-.28,-.40,-12],[5.05,-.28,-.40,-12],[5.57,-.24,-.78,163],[6.28,.16,-1.25,112],[7.97,1.65,-1.37,91],[8.80,2.25,-1.35,85],[9.54,2.25,-1.35,-34],[25,2.25,-1.35,-34]));
+  const A=c==='A',B=c==='B',wet=node('Wet floor'),bottle=node('Uncapped blue bottle');
+  // Turn the held performance toward the clear tile in front of Omar. The
+  // opening pose, including his flat supporting palm, shares this transform.
+  const originalFoot=V(-.28,0,-.40),foot=V(-.263,0,-.781),up=V(0,1,0),yaw=rad(-67);
+  const mouthward=V(Math.cos(yaw),0,-Math.sin(yaw));
+  if(t<=5.05){
+   maker.root.position.x=foot.x;maker.root.position.z=foot.z;
+   maker.root.rotateOnWorldAxis(up,yaw*(1-E(t,4.52,5.05)));maker.root.updateMatrixWorld(true);
+  }else walk(maker,t,track([0,foot.x,foot.z,11],[5.05,foot.x,foot.z,11],[5.57,-.17,-.86,163],[6.28,.16,-1.25,112],[7.97,1.65,-1.37,91],[8.80,2.25,-1.35,85],[9.54,2.25,-1.35,-34],[25,2.25,-1.35,-34]));
+  node('Spilled water').visible=false;
+  // The Blender hand release is at 1.18s on the original .90x clock.
+  const releaseAt=1.18/.90,landAt=releaseAt+.46;
+  if(t<=releaseAt){
+   bottle.position.sub(originalFoot).applyAxisAngle(up,yaw).add(foot);bottle.rotateOnWorldAxis(up,yaw);
+  }else{
+   const air=Math.min(1,(t-releaseAt)/.46),settle=E(t,landAt,landAt+.28);
+   const release=V(.258,1.053,-.175).sub(originalFoot).applyAxisAngle(up,yaw).add(foot);
+   bottle.position.copy(release).addScaledVector(mouthward,.105*air+.023*settle);
+   const tip=mix(.297,1.69,E(t,releaseAt,landAt))+.11*settle;
+   bottle.rotation.set(0,yaw,-tip,'YXZ');
+   bottle.position.y=0;
+   const restingY=.006-new THREE.Box3().setFromObject(bottle,true).min.y;
+   bottle.position.y=mix(release.y,restingY,air*air)+.022*Math.sin(pi*settle);
+  }
+  const lip=point(bottle,0,.158,.012);
+  const drain=E(t,landAt+.05,4.45),flow=span(t,landAt,landAt+.21,3.88,4.44);
+  const outlet=lip.clone().addScaledVector(mouthward,.032+.063*flow);outlet.y=.019;
+  let previous=lip;
+  p.bottleFlow.forEach((section,i)=>{
+   const u=(i+1)/p.bottleFlow.length,end=lip.clone().lerp(outlet,u);
+   end.y=mix(lip.y,outlet.y,u*u);stream(section,previous,end,flow*(1-.43*drain));previous=end;
+  });
   const initial=[-1.53,.54,84];
   const mopWalk=track([0,...initial],[8.5,...initial],[10.65,-.95,.72,125],[12.18,-.48,.81,120],[12.97,-.27,.80,119],[14.44,.04,.87,113],[15.19,.29,.85,117],[16.68,.58,.86,119],[17.90,.46,1.07,120],[19.35,.19,1.04,104],[25,.19,1.04,104]);
-  const goForTowel=track([0,...initial],[8.7,...initial],[9.65,-1.42,-.085,112],[10.77,-.85,-.13,104],[11.59,-.62,-.44,124],[13.3,.11,-.69,70],[15.1,.34,-.02,102],[16.42,.34,-.02,108],[17.63,.14,-.18,-71],[18.35,-.46,-.20,2],[25,-.46,-.20,2]);
-  const gym=track([0,...initial],[7.7,...initial],[9.4,-.98,.82,114],[11.4,-.85,.87,118],[13,-1.48,.49,-78],[14.1,-1.40,-.085,111],[14.77,-.84,-.13,102],[15.23,-.61,-.42,124],[16.4,.33,-.01,102],[17.83,.34,-.02,106],[19.54,-.40,-.25,-96],[20.95,-1.055,-.12,-149],[25,-1.055,-.12,-149]);
+  const goForTowel=track([0,...initial],[8.7,...initial],[9.65,-1.42,-.085,112],[10.77,-.85,-.13,104],[11.59,-.62,-.54,124],[13.3,.11,-.69,70],[15.1,.34,-.02,102],[16.42,.34,-.02,108],[17.03,.15,-.52,-135],[17.74,-.22,-.64,-83],[18.26,-.56,-.48,-51],[18.83,-.51,-.20,2],[25,-.51,-.20,2]);
+  const gym=track([0,...initial],[7.7,...initial],[9.4,-.98,.82,114],[11.4,-.85,.87,118],[13,-1.48,.49,-78],[14.1,-1.40,-.085,111],[14.77,-.84,-.13,102],[15.23,-.61,-.52,124],[15.77,.08,-.65,88],[16.52,.33,-.01,102],[17.83,.34,-.02,106],[18.56,.13,-.55,-131],[19.09,-.26,-.65,-89],[19.77,-.67,-.45,-65],[20.95,-1.055,-.12,-149],[25,-1.055,-.12,-149]);
   const reach=B?15.1:16.55,release=reach+.65,land=release+.55;
   const kneel=B?E(t,18.03,18.82):0;
   walk(actor,t,A?mopWalk:B?goForTowel:gym,{look:A?.30:.26+.25*kneel,lean:.13*(A?1:span(t,reach-.50,reach+.2,reach+1.5,reach+2.4))+.52*kneel,fall:.91*kneel});
@@ -384,10 +474,10 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   grasp(actor,m,[[0,1.0,0],[0,.83,0]],1-parked);
   const absorbed=A?(.30*E(t,10.5,12.18)+.38*E(t,13.0,14.44)+.32*E(t,15.19,16.68)):0;
   const clean=c==='C'?E(t,9.36,11.98):0,blot=B?E(t,19.1,20.08):0;
-  const k=(.008+.992*E(t,1.2,3.35))*(1-clean);
-  wet.visible=k>.008;
+  const k=Math.sqrt(drain)*(1-clean);
+  wet.visible=k>.001;
   wet.scale.set(k*.54*(1-.70*absorbed-.22*blot),k*(1-.65*absorbed-.55*blot),k*.55*(1-.63*absorbed-.23*blot));
-  wet.position.set(-.26,.012-.008*blot,.25);
+  wet.position.copy(outlet).lerp(V(-.26,.012,.25),k);wet.position.y=.012-.008*blot;
   const lastPass=t>=16.68?1.15:t>=14.44?.62:t>=12.18?.04:-.61;
   p.mopFilm(A&&t>=10.48,Math.max(lastPass,head.x));
   const fresh=V(.74,.838,-.185),extra=V(.89,.872,-.112),dryTile=V(1.04,.020,.33);
@@ -429,19 +519,25 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
     const carry=span(t,release,release+.30,18.86,18.99);
     p.linen.position.addScaledVector(VisitRig.palm(actor,1).sub(hem),carry);
    }else{
-    // Lift the pinched hem, draw it level across the left end, and only
-    // let the towel hang once its rear corner has cleared the wooden top.
+    // Draw the near hem forward into the aisle with the near hand. Keep
+    // the cloth ahead of her shirt as it folds down and she turns away.
     const lift=E(t,reach,reach+.30),pull=E(t,reach+.20,release+.29);
-    p.linen.position.copy(fresh).add(V(-.43*pull,.085*lift,.30*pull));
+    p.linen.position.copy(fresh).add(V(-.086*pull,.078*lift,.43*pull));
+    p.linen.quaternion.identity();
     const hang=E(t,release+.25,release+.97);
-    p.linen.position.lerp(held,hang);p.linen.rotation.x=.90*hang;p.linen.rotation.z=-.14*hang;
+    const hem=V(-.14,.040,.075),pin=point(p.linen,hem.x,hem.y,hem.z);
+    const carried=local(actor,-.23,.88,.325);
+    const yaw=actor.root.rotation.y;
+    p.linen.rotation.set(-1.19*hang,(yaw-pi/2)*hang,.11*hang,'YXZ');
+    const offset=hem.clone().applyQuaternion(p.linen.quaternion);
+    p.linen.position.copy(pin.lerp(carried,hang).sub(offset));
     const pack=E(t,20.9,22.16);
     p.linen.position.lerp(V(-1.22,.58,-.52),pack);p.linen.rotation.x*=1-.60*pack;p.linen.scale.x*=1-.37*pack;
     const clearance=new THREE.Box3().setFromObject(p.linen,true);
     if(clearance.max.x>.434&&clearance.min.x<1.136&&clearance.max.z>-.596&&clearance.min.z<-.043){
      p.linen.position.y+=Math.max(0,.779-clearance.min.y);
     }
-    hand(actor,1,point(p.linen,-.10,.03,.02),span(t,reach-.49,reach+.06,21.90,22.36));
+    hand(actor,0,point(p.linen,hem.x,hem.y,hem.z),span(t,reach-.49,reach+.06,21.90,22.36));
    }
   }
   p.striker.rotation.z=c==='C'?Math.sin(t*25)*span(t,13.1,13.23,13.87,14.18)*.69:0;

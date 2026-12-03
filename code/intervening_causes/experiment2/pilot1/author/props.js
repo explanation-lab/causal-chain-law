@@ -101,6 +101,10 @@ function visitProps(scene,id){
  }
  if(id==='shelf'){p.lastBook=box(scene,0,0,0,.062,.25,.22,0xce6844);p.lastBook.visible=false;p.bin=bin(1.22,.115,.49,.63,.36);for(const z of [.74,1.36])box(scene,2.28,.008,z,.78,.012,.029,0xd1a94d);}
  if(id==='puddle'){
+  p.bottleFlow=Array.from({length:7},(_,i)=>{
+   const section=cylinder(scene,0,0,0,.014+i*.0005,.0145+i*.0005,1,0x4da4ba);
+   section.castShadow=false;return section;
+  });
   // The shelf is open on the aisle. The lower, displaced towel can be seen
   // falling behind Ivy without a cupboard or a swinging door in the shot.
   for(const x of [.51,1.06])for(const z of [-.52,-.12])box(scene,x,.36,z,.055,.72,.055,0x477c80);
