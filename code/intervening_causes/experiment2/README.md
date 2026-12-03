@@ -62,7 +62,7 @@ The quoted lines are the read-aloud text. Use the common opening, one ending, an
 
 | Take | What the child hears |
 | --- | --- |
-| A | “Finn walks up with his pitcher. His free hand bumps the basket. It falls off and bumps Zoe’s knee. Zoe puts her hand on her knee.” |
+| A | “Finn walks up with his pitcher. His free hand bumps the basket. It falls off and bumps Zoe’s knee. Zoe looks down and holds her sore knee.” |
 | B | “Finn comes over with his pitcher. The basket tips toward Zoe. Finn catches it. Juice spills from his other hand. Zoe stands up with her book. She steps on the juice and slips onto one knee.” |
 | C | “The basket falls beside Zoe. She keeps reading. Finn pours a drink. Some juice spills on the tiles. Zoe stands up with her book. She steps on the juice and slips onto one knee.” |
 

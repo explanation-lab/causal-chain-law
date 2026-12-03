@@ -96,9 +96,13 @@ window.sceneReady=(async()=>{
    if(c==='B'&&(mode==='story'||mode==='memory'))dir.lerp(V(.13,.48,1).normalize(),ease(t,16.48,18.42)).normalize();
   }
   if(id==='shelf')dir.set(.05,.48,1).lerp(V(-.71,.67,1.12),mode==='story'&&c==='A'?ease(t,10.2,13.48):0).normalize();
+  const onSteps=id==='shelf'&&mode==='story'&&t>=4.57&&t<9.18;
+  if(onSteps)dir.set(1.18,1.12,.34).normalize();
   if(id==='blocks')dir.set(.65,.39,1).lerp(V(-.13,.43,1),c==='A'&&mode==='story'?ease(t,10,13.6):0).normalize();
   if(id==='picnic'){
    dir.set(1.63,.88,.76).normalize();
+   if(c==='A'&&mode==='story')dir.lerp(V(1.64,.49,-.20).normalize(),ease(t,16.94,17.92)).normalize();
+   if(c==='B'&&mode==='story')dir.lerp(V(.08,.67,1).normalize(),ease(t,10.6,13.6)).normalize();
    if(c!=='A'&&mode==='story'&&t>=17.95)dir.set(.22,.52,1).normalize();
   }
   // Reuse the original maker's meticulously keyed grips and releases. Stop
@@ -126,6 +130,7 @@ window.sceneReady=(async()=>{
     const contact=frame([...cast.slice(1).flatMap(body),V(.96,2.16,-.08),V(.88,.02,.02)],3.85);
     box={center:wide.center.clone().lerp(contact.center,k),width:mix(wide.width,contact.width,k)};
    }
+   if(onSteps)box=frame([V(1.44,.64,-.23),V(1.68,2.43,-.13),V(3.58,.01,.03),V(3.52,1.55,-.11)],3.65);
    if(id==='wagon'){
     // Establish the entire hill. In B, stay with the wagon as it reaches the
     // paving so the water coming over the rim can be read during Maya's run.

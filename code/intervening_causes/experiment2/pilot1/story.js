@@ -104,7 +104,7 @@ const OrchardStory = (() => {
           [12.55, "Finn walks up with his pitcher."],
           [14.67, "His free hand bumps the basket."],
           [16.15, "It falls off and bumps Zoe’s knee."],
-          [18.8, "Zoe puts her hand on her knee."]
+          [18.15, "Zoe looks down and holds her sore knee."]
         ],
         B: [
           [12.7, "Finn comes over with his pitcher."],

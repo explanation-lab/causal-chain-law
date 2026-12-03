@@ -99,7 +99,14 @@ function visitProps(scene,id){
   for(const side of [-1,1])tube(p.mat,[[side*.292,.019,.017],[side*.292,.094,.069]],.012,0xf4d68a);
   p.bin=bin(1.39,-.20,.66,.64,.48);box(scene,2.67,.008,.75,1.07,.016,.76,0x77b9aa);
  }
- if(id==='shelf'){p.lastBook=box(scene,0,0,0,.062,.25,.22,0xce6844);p.lastBook.visible=false;p.bin=bin(1.22,.115,.49,.63,.36);for(const z of [.74,1.36])box(scene,2.28,.008,z,.78,.012,.029,0xd1a94d);}
+ if(id==='shelf'){
+  p.lastBook=box(scene,0,0,0,.062,.25,.22,0xce6844);p.lastBook.visible=false;p.bin=bin(1.22,.115,.49,.63,.36);
+  for(const z of [.74,1.36])box(scene,2.28,.008,z,.78,.012,.029,0xd1a94d);
+  // Two progressively lower treads at the free end of Ravi's stool.
+  for(const [left,right,top] of [[2.264,2.75,.39],[2.75,3.22,.19]]){
+   box(scene,(left+right)/2,(top+.006)/2,-.11,right-left,top-.006,.56,0x699b9c);
+  }
+ }
  if(id==='puddle'){
   p.bottleFlow=Array.from({length:7},(_,i)=>{
    const section=cylinder(scene,0,0,0,.014+i*.0005,.0145+i*.0005,1,0x4da4ba);
@@ -117,7 +124,7 @@ function visitProps(scene,id){
   // visible destination after the bell. Its opening is at the child's reach.
   box(scene,-1.33,.45,-.61,.74,.08,.42,0xc49d70);
   for(const x of [-1.58,-1.08])box(scene,x,.21,-.61,.055,.42,.27,0x508d83);
-  const bag=group();bag.position.set(-1.22,.49,-.52);
+  const bag=group();p.gymBag=bag;bag.position.set(-1.22,.49,-.52);
   box(bag,0,.04,0,.45,.08,.26,0x597d9d);
   for(const z of [-.105,.105]){box(bag,0,.14,z,.45,.16,.046,0x497690);tube(bag,[[-.14,.19,z],[-.09,.32,z],[.09,.32,z],[.14,.19,z]],.012,0xd8d5a9);}
   for(const x of [-.208,.208])box(bag,x,.14,0,.044,.16,.23,0x527f96);
@@ -133,6 +140,20 @@ function visitProps(scene,id){
    return g;
   }
   p.linen=towel(0xe3ac3d,0xfff4bf);p.loose=towel(0x5755a1,0xd6cef4);
+  // Two shapes of the same fabric, including its stitched hem. The loose
+  // half folds over before the towel enters the narrow opening of the bag.
+  for(const cloth of p.linen.children){
+   const pos=cloth.geometry.attributes.position;
+   cloth.geometry.morphAttributes.position=[Math.PI/2,Math.PI].map(angle=>{
+    const folded=pos.clone();
+    for(let i=0;i<pos.count;i++){
+     const x=pos.getX(i);
+     if(x>0)folded.setXYZ(i,x*Math.cos(angle),pos.getY(i)+x*Math.sin(angle)+.007*(1-Math.cos(angle)),pos.getZ(i));
+    }
+    return folded;
+   });
+   cloth.updateMorphTargets();
+  }
   // A low upright and open clip support the mop beside the gym table.
   cylinder(scene,-1.67,.023,-.39,.145,.150,.046,0x61787d);
   cylinder(scene,-1.67,.37,-.48,.016,.019,.70,0x6c888b);

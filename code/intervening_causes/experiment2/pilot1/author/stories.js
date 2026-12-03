@@ -34,12 +34,15 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
  function wagon(t,c){
   const A=c==='A',B=c==='B',cart=node('Red wagon'),home=cart.position.clone();
   const depart=A?14.1:B?10.3:9.6,arrive=A?19.72:B?17.35:12.85;
-  const roll=E(t,depart,arrive),grass=A?0:E(t,B?15.6:10.05,arrive);
+  const roll=E(t,depart,arrive),grass=c==='C'?E(t,10.05,arrive):0;
   if(t>8.2){
-   const x=mix(home.x,A?3.34:B?4.06:-1.06,roll),z=mix(0,B?-1.58:-1.92,grass);
+   const x=mix(home.x,A?3.34:B?4.06:-1.06,roll);
+   const bend=THREE.MathUtils.clamp((x-.88)/3.18,0,1);
+   const z=B?-2.58*bend*bend*(3-2*bend):-1.92*grass;
+   const heading=B?Math.atan(2.58*6*bend*(1-bend)/3.18):grass*.23;
    keypos(cart,x,(floor(x-.56,z)+floor(x+.56,z))/2,z);
-   cart.rotation.set(0,grass*.23,Math.atan2(floor(x+.56,z)-floor(x-.56,z),1.12));
-   cart.children.filter(o=>o.name.startsWith('Wheel')).forEach(o=>o.rotation.z-=(x-home.x)/.272);
+   cart.rotation.set(0,heading,Math.atan2(floor(x+.56,z)-floor(x-.56,z),1.12));
+   cart.children.filter(o=>o.name.startsWith('Wheel')).forEach(o=>o.rotation.z-=(B?Math.hypot(x-home.x,z):x-home.x)/.272);
   }
   // All three takes begin with Maya on the lower path. She stays put in B
   // until the oncoming wagon reaches the last part of the hill.
@@ -247,7 +250,45 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
  function shelf(t,c){
   const A=c==='A',B=c==='B',cart=node('Rolling book cart'),box=node('Overhanging box'),shelf=node('Freestanding shelf');
   const impact=A?18.64:B?15.67:18.53,stool=node('Library step');
-  stool.position.x=1.88;stool.scale.x=.93;stool.scale.z=.78;
+  stool.position.x=1.88;stool.position.y-=.004;stool.scale.x=.93;stool.scale.z=.78;
+  if(t>=4.60){
+   // Back down facing the shelf. Each shoe clears the nosing before it
+   // drops to the next tread, while the other leg supports his weight.
+   const yaw=-pi/2,first=4.60,finish=8.94;
+   const path=[1.694,2.04,2.535,3.015,3.50],levels=[.647,.647,.39,.19,.006];
+   const feet=maker.legs.map((leg,j)=>{
+    let x=path[0],height=levels[0],lift=0;
+    for(let i=1;i<path.length;i++){
+     const begin=first+(i-1)*1.08+j*.51;
+     const u=THREE.MathUtils.clamp((t-begin)/.57,0,1);
+     x+=(path[i]-path[i-1])*E(u,.06,.69);
+     height+=(levels[i]-levels[i-1])*E(u,.68,1);
+     lift+=.090*E(u,0,.26)*(1-E(u,.67,1));
+    }
+    return {x,z:j?.022:-.192,y:height+maker.soles[j].offset+lift,lift,yaw};
+   });
+   const center=(feet[0].x+feet[1].x)/2,shift=E(t,first,first+.34);
+   maker.root.position.set(center,.623,-.085);maker.root.rotation.set(0,yaw,0);
+   const balance=shift*(1-E(t,8.55,finish)),pose=(joint,x,y,z)=>{
+    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
+    joint.quaternion.slerp(q,shift);
+   };
+   pose(maker.body,.10*balance,0,.045*Math.sin((t-first)*2*pi/1.08)*balance);
+   pose(maker.head,.12+.11*balance,-.60*balance,0);
+   for(const [j,[arm,elbow]] of maker.arms.entries()){
+    pose(arm,-.20*balance,0,(j?1:-1)*(.10+.28*balance));pose(elbow,-.19-.10*balance,0,0);
+   }
+   maker.root.updateMatrixWorld(true);
+   VisitRig.supportFeet(maker,feet,yaw,1);
+   if(t<first+.22){
+    maker.root.position.y=mix(.623,maker.root.position.y,E(t,first,first+.22));maker.root.updateMatrixWorld(true);
+    feet.forEach((f,j)=>VisitRig.placeShoe(maker,j,V(f.x,f.y,f.z),yaw,1));maker.root.updateMatrixWorld(true);
+   }
+   if(t>=finish){
+    const leave=track([0,3.50,-.085,-90],[finish,3.50,-.085,-90],[9.48,3.54,-.37,-162],[10.26,3.43,-1.00,-154],[11.31,2.93,-1.59,-143],[12.35,2.93,-1.59,64],[25,2.93,-1.59,64]);
+    walk(maker,t,leave,{look:.12});
+   }
+  }
   guest.root.position.set(A?2.13:2.04,-.525,A?1.18:1.04);guest.root.rotation.y=A?-.87:-.80;
   guest.root.updateMatrixWorld(true);
   const shoe=point(guest.legs[0][2],0,-.035,A?.132:.187);
@@ -326,7 +367,8 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   const walkIn=track([0,2.94,-.97,-62],[7,2.94,-.97,-62],[12.75,1.35,-.84,-68],[14.4,.83,-.77,-36],[15.4,.79,-.72,-21],[18.93,.79,-.72,-21],[19.75,.72,-1.08,12],[20.40,.68,-1.26,28],[25,.68,-1.26,28]);
   const bringCup=track(...walkIn.slice(0,3),[14.42,.79,-.74,-22],[15.12,1.24,-.92,97],[15.90,1.84,-.57,55],[16.26,1.89,-.28,-32],[17.85,1.89,-.28,-32],[18.92,1.99,-.78,-35],[20.33,2.13,-1.14,-49],[25,2.13,-1.14,-49]);
   const catchIt=B?span(t,14.40,15.58,17.64,18.85):0,serve=!A&&!B?span(t,15.65,16.28,17.59,18.32):0;
-  walk(actor,t,A||B?walkIn:bringCup,{yaw:mode==='hello1'?rad(42):undefined,lean:.07+.29*catchIt+.10*serve,look:.12+.36*(catchIt+serve),headTurn:-.23*catchIt});
+  const catchRoute=B?track(...walkIn.slice(0,3),[14.45,1.09,-.67,-27],[15.41,1.04,-.55,-15],[18.93,1.04,-.55,-15],...walkIn.slice(-3)):walkIn;
+  walk(actor,t,A||B?catchRoute:bringCup,{yaw:mode==='hello1'?rad(42):undefined,lean:.07+.29*catchIt+.10*serve,look:.12+.36*(catchIt+serve),headTurn:-.23*catchIt});
   const origin=basket.position.clone(),tabletop=.764,edge=.52;
   const start=A?15.12:B?14.57:10.58;
   const rotate=A?.97*E(t,start,16.05):B?.48*E(t,start,15.55)*(1-E(t,16.92,17.38)):.91*E(t,start,11.29);
@@ -379,7 +421,7 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
    const brush=span(t,14.51,15.12,15.24,15.76);
    hand(actor,0,point(basket,.12,.12,-.12),brush);
   }else if(B){
-   hand(actor,0,point(basket,.16,.085,-.106),span(t,14.63,15.5,17.73,18.42));
+   hand(actor,0,point(basket,.255,.124,.147),span(t,14.63,15.5,17.73,18.42));
   }else{
    // Finn lifts the little cup from the back corner and tips the pitcher.
    // A slight overshoot sends juice past the cup and onto the paving.
@@ -403,7 +445,15 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   p.liquid.position.y=.13-.06*spilled;p.liquid.scale.y=1-.60*spilled;
   if(A){
    const hit=E(t,16.68,16.96),rub=E(t,16.93,17.62);
-   guest.head.rotateX(-.25*hit+.19*rub);guest.body.rotateZ(-.11*hit+.07*rub);
+   guest.body.rotateZ(-.11*hit+.07*rub);
+   guest.head.rotateX(-.24*hit);
+   // Lower the pages with her left hand; her face and right hand turn
+   // together toward the knee beside the basket.
+   const glance=E(t,16.79,17.55);
+   book.position.x-=.19*glance;book.position.y-=.12*glance;
+   book.rotation.x+=.55*glance;book.rotation.z+=.15*glance;
+   guest.head.rotateY(.77*glance);guest.head.rotateX(.70*glance);
+   hand(guest,0,point(book,-.17,.034,-.023),glance);
    hand(guest,1,knee.clone().add(V(.02,.07,.015)),rub);
   }else if(t>17.96){
    const route=track([0,.99,.40,66],[20.13,.99,.40,66],[21.12,1.41,.26,100],[21.79,1.68,.23,93],[25,1.68,.23,93]);
@@ -455,10 +505,11 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   const initial=[-1.53,.54,84];
   const mopWalk=track([0,...initial],[8.5,...initial],[10.65,-.95,.72,125],[12.18,-.48,.81,120],[12.97,-.27,.80,119],[14.44,.04,.87,113],[15.19,.29,.85,117],[16.68,.58,.86,119],[17.90,.46,1.07,120],[19.35,.19,1.04,104],[25,.19,1.04,104]);
   const goForTowel=track([0,...initial],[8.7,...initial],[9.65,-1.42,-.085,112],[10.77,-.85,-.13,104],[11.59,-.62,-.54,124],[13.3,.11,-.69,70],[15.1,.34,-.02,102],[16.42,.34,-.02,108],[17.03,.15,-.52,-135],[17.74,-.22,-.64,-83],[18.26,-.56,-.48,-51],[18.83,-.51,-.20,2],[25,-.51,-.20,2]);
-  const gym=track([0,...initial],[7.7,...initial],[9.4,-.98,.82,114],[11.4,-.85,.87,118],[13,-1.48,.49,-78],[14.1,-1.40,-.085,111],[14.77,-.84,-.13,102],[15.23,-.61,-.52,124],[15.77,.08,-.65,88],[16.52,.33,-.01,102],[17.83,.34,-.02,106],[18.56,.13,-.55,-131],[19.09,-.26,-.65,-89],[19.77,-.67,-.45,-65],[20.95,-1.055,-.12,-149],[25,-1.055,-.12,-149]);
+  const gym=track([0,...initial],[7.7,...initial],[9.4,-.98,.82,114],[11.4,-.85,.87,118],[13,-1.48,.49,-78],[14.1,-1.40,-.085,111],[14.77,-.84,-.13,102],[15.23,-.61,-.52,124],[15.77,.08,-.65,88],[16.52,.33,-.01,102],[17.83,.34,-.02,106],[18.56,.13,-.55,-131],[19.09,-.26,-.65,-89],[19.77,-.67,-.45,-65],[20.77,-.91,-.26,-110],[25,-.91,-.26,-110]);
   const reach=B?15.1:16.55,release=reach+.65,land=release+.55;
   const kneel=B?E(t,18.03,18.82):0;
-  walk(actor,t,A?mopWalk:B?goForTowel:gym,{look:A?.30:.26+.25*kneel,lean:.13*(A?1:span(t,reach-.50,reach+.2,reach+1.5,reach+2.4))+.52*kneel,fall:.91*kneel});
+  const packLean=c==='C'?.17*span(t,20.32,21.28,22.12,22.62):0;
+  walk(actor,t,A?mopWalk:B?goForTowel:gym,{look:A?.30:.26+.25*kneel,lean:.13*(A?1:span(t,reach-.50,reach+.2,reach+1.5,reach+2.4))+.52*kneel+packLean,fall:.91*kneel});
   const m=p.mop,sweeping=A?span(t,9.6,11.2,16.2,17.0):B?0:span(t,8.8,9.7,11.4,12.0);
   const head=local(actor,.07,0,.39+.11*Math.sin(4.7*t)*sweeping);
   if(A){
@@ -480,18 +531,25 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   wet.position.copy(outlet).lerp(V(-.26,.012,.25),k);wet.position.y=.012-.008*blot;
   const lastPass=t>=16.68?1.15:t>=14.44?.62:t>=12.18?.04:-.61;
   p.mopFilm(A&&t>=10.48,Math.max(lastPass,head.x));
-  const fresh=V(.74,.838,-.185),extra=V(.89,.872,-.112),dryTile=V(1.04,.020,.33);
+  const fresh=V(.72,.846,-.195),extra=V(.89,.867,-.112),dryTile=V(1.04,.020,.33);
   p.linen.position.copy(fresh);p.loose.position.copy(extra);p.linen.rotation.set(0,0,0);p.loose.rotation.set(0,0,0);
-  p.loose.scale.set(1,1,1);p.linen.scale.set(1,1,1);
+  const unfold=A?0:E(t,release+.12,release+.53);
+  const thickness=mix(.23,1,unfold);
+  p.loose.scale.set(1,thickness,1);p.linen.scale.set(1,thickness,1);
+  const fold=c==='C'?E(t,18.62,19.42)*2:0;
+  for(const cloth of p.linen.children){
+   cloth.morphTargetInfluences[0]=1-Math.abs(fold-1);
+   cloth.morphTargetInfluences[1]=Math.max(0,fold-1);
+  }
   if(!A){
    const draw=E(t,reach,release),take=E(t,release,release+.66);
    // Pull the gold towel out from under the violet one. The displaced
    // outer fold comes past the shelf lip before it drops under gravity.
    const slip=B?E(t,release-.10,release+.14):E(t,release-.25,release+.035),f=Math.max(0,Math.min(1,(t-release-.08)/.47));
    const crumple=E(t,land-.13,land+.21);
-   const edge=extra.clone().add(V(.058*slip,0,(B?.21:.33)*slip));
+   const edge=extra.clone().add(V(.22*slip,0,(B?.23:.33)*slip));
    p.loose.position.copy(edge).lerp(dryTile,f);p.loose.position.y=mix(edge.y,dryTile.y,f*f);
-   p.loose.scale.set(1+.24*crumple,1+1.32*crumple,1+.32*crumple);
+   p.loose.scale.set(1+.24*crumple,thickness+1.32*crumple,1+.32*crumple);
    p.loose.rotation.set(.49*Math.sin(pi*f),-.34*f,-.18*Math.sin(pi*f));
    const held=local(actor,.17,.83,.29);
    p.linen.position.lerp(V(.59,.872,.069),draw).lerp(held,take);
@@ -503,7 +561,7 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
     const flatten=E(t,19.08,19.49);
     p.linen.rotation.x=mix(p.linen.rotation.x,1.10,lower)*(1-flatten);
     p.linen.rotation.z*=1-flatten;
-    p.linen.scale.set(1+.20*flatten,1-.56*flatten,1+.25*flatten);
+    p.linen.scale.set(1+.20*flatten,thickness-.56*flatten,1+.25*flatten);
     const pinch=V(-.12,.030,.091);
     const grip=p.linen.localToWorld(pinch.clone());
     grip.lerp(V(-.31,.35,.105),lower);
@@ -521,7 +579,7 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
    }else{
     // Draw the near hem forward into the aisle with the near hand. Keep
     // the cloth ahead of her shirt as it folds down and she turns away.
-    const lift=E(t,reach,reach+.30),pull=E(t,reach+.20,release+.29);
+    const lift=E(t,release-.07,release+.34),pull=E(t,reach+.12,release+.29);
     p.linen.position.copy(fresh).add(V(-.086*pull,.078*lift,.43*pull));
     p.linen.quaternion.identity();
     const hang=E(t,release+.25,release+.97);
@@ -529,15 +587,36 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
     const carried=local(actor,-.23,.88,.325);
     const yaw=actor.root.rotation.y;
     p.linen.rotation.set(-1.19*hang,(yaw-pi/2)*hang,.11*hang,'YXZ');
-    const offset=hem.clone().applyQuaternion(p.linen.quaternion);
+    const offset=hem.clone().multiply(p.linen.scale).applyQuaternion(p.linen.quaternion);
     p.linen.position.copy(pin.lerp(carried,hang).sub(offset));
-    const pack=E(t,20.9,22.16);
-    p.linen.position.lerp(V(-1.22,.58,-.52),pack);p.linen.rotation.x*=1-.60*pack;p.linen.scale.x*=1-.37*pack;
+    // Lift above both handles, center the folded bundle over the opening,
+    // then lower it straight down between the two walls of the gym bag.
+    const orient=E(t,18.76,19.40),over=E(t,20.26,21.28),lower=E(t,21.37,22.15);
+    p.linen.position.y+=.21*orient;
+    const vertical=new THREE.Quaternion().setFromEuler(new THREE.Euler(-pi/2,pi,0,'YXZ'));
+    p.linen.quaternion.slerp(vertical,orient);
+    p.linen.scale.y*=1-.46*orient;
+    const parcel=new THREE.Box3().setFromObject(p.linen,true),center=parcel.getCenter(V());
+    const above=p.gymBag.position.clone().add(V(0,.505,0));
+    above.y=mix(above.y,p.gymBag.position.y+.082+center.y-parcel.min.y,lower);
+    p.linen.position.addScaledVector(above.sub(center),over);
+    if(t>=18.5&&t<21.37){
+     const edge=new THREE.Box3().setFromObject(p.linen,true),bag=p.gymBag.position;
+     const dx=Math.max(0,bag.x-.225-edge.max.x,edge.min.x-bag.x-.225);
+     const dz=Math.max(0,bag.z-.13-edge.max.z,edge.min.z-bag.z-.13);
+     p.linen.position.y+=Math.max(0,bag.y+.343-edge.min.y)*(1-E(Math.hypot(dx,dz),0,.20));
+    }
     const clearance=new THREE.Box3().setFromObject(p.linen,true);
     if(clearance.max.x>.434&&clearance.min.x<1.136&&clearance.max.z>-.596&&clearance.min.z<-.043){
      p.linen.position.y+=Math.max(0,.779-clearance.min.y);
     }
-    hand(actor,0,point(p.linen,hem.x,hem.y,hem.z),span(t,reach-.49,reach+.06,21.90,22.36));
+    hand(actor,0,point(p.linen,hem.x,hem.y,hem.z),span(t,reach-.49,reach+.06,22.12,22.49));
+   }
+   if(t>=reach&&t<release+.21){
+    const gold=new THREE.Box3().setFromObject(p.linen,true),violet=new THREE.Box3().setFromObject(p.loose,true);
+    if(gold.max.x>violet.min.x&&gold.min.x<violet.max.x&&gold.max.z>violet.min.z&&gold.min.z<violet.max.z){
+     p.loose.position.y+=Math.max(0,gold.max.y+.001-violet.min.y);
+    }
    }
   }
   p.striker.rotation.z=c==='C'?Math.sin(t*25)*span(t,13.1,13.23,13.87,14.18)*.69:0;
