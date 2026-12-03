@@ -27,7 +27,7 @@ const OrchardStory = (() => {
         C: [
           [9.5, "The wagon rolls into the grass and stops."],
           [13.2, "Maya walks over to water the flowers."],
-          [15.35, "She tips her bucket. Some water spills onto the tiles."],
+          [15.35, "She waters the flowers. Water spills over the pot onto the tiles."],
           [18.9, "Sam walks onto the wet tiles and slips onto one knee."]
         ]
       },
@@ -54,7 +54,7 @@ const OrchardStory = (() => {
           [19.1, "It rolls under June’s shoe. She falls on one knee."]
         ],
         C: [
-          [10.5, "The loose blocks fall into the bin. They stay there."],
+          [10.5, "The blocks fall onto the table. Two tumble into the bin."],
           [13.1, "Eli walks toward the reading corner."],
           [16, "As he moves the rolled-up mat in his arms, it slips out."],
           [17.65, "The mat rolls across the floor."],
@@ -73,15 +73,15 @@ const OrchardStory = (() => {
         ],
         A: [
           [11, "Tess pushes the book cart alongside the shelf."],
-          [16.5, "The cart bumps the shelf."],
+          [17.08, "The cart bumps the shelf."],
           [18.18, "The box tips off and lands on Ben’s foot."]
         ],
         B: [
           [10.9, "Tess pushes the cart toward the end of the shelf."],
           [13.41, "The box tips toward Tess’s head."],
           [14.48, "She ducks and pulls her cart back."],
-          [15.65, "The box falls into the bin."],
-          [17.85, "A wheel rolls over the end of Ben’s shoe."]
+          [15.46, "A wheel rolls over Ben’s shoe."],
+          [17.32, "The box is in the bin. Ben holds his foot."]
         ],
         C: [
           [10.5, "The box falls into the bin. It stays there."],
@@ -111,14 +111,14 @@ const OrchardStory = (() => {
           [14.25, "The basket tips toward Zoe."],
           [15.48, "Finn catches it. Juice spills from his other hand."],
           [18.23, "Zoe stands up with her book."],
-          [20.27, "She steps on the juice and slips onto one knee."]
+          [20.68, "She steps on the juice and slips onto one knee."]
         ],
         C: [
           [10.25, "The basket falls beside Zoe."],
           [12.29, "She keeps reading."],
           [14.30, "Finn pours a drink. Some juice spills on the tiles."],
           [18.23, "Zoe stands up with her book."],
-          [20.27, "She steps on the juice and slips onto one knee."]
+          [20.68, "She steps on the juice and slips onto one knee."]
         ]
       },
       last: "Zoe’s knee hurts."
@@ -197,9 +197,9 @@ const OrchardStory = (() => {
   // Replay the original hazard, the intervention and the contact from the assigned film.
   const replayWindows={
     wagon:{"A":[[12.8,15.4],[16.8,21.4]],"B":[[10.8,12.8],[13.55,17.65],[18.6,22.1]],"C":[[10.35,13.1],[15.3,18.1],[19.35,22]]},
-    blocks:{"A":[[12.5,14.15],[16.5,19.7]],"B":[[11.9,15.05],[17.2,20.95]],"C":[[10.7,12.9],[16,20.95]]},
-    shelf:{"A":[[15.3,19.6]],"B":[[13.12,16.25],[17.8,20.49]],"C":[[10.63,12.68],[14.4,16.2],[17.4,20.35]]},
-    picnic:{"A":[[14.45,17.84]],"B":[[14.35,17.77],[18.70,21.77]],"C":[[10.6,12.45],[15.42,17.78],[18.70,21.77]]},
+    blocks:{"A":[[12.5,14.15],[16.5,19.7]],"B":[[11.9,15.05],[17.2,20.95]],"C":[[10.6,13.36],[16,20.95]]},
+    shelf:{"A":[[15.3,19.6]],"B":[[13.12,16.95],[17.18,18.65]],"C":[[10.63,12.68],[14.4,16.2],[17.4,20.35]]},
+    picnic:{"A":[[14.45,17.84]],"B":[[14.35,17.77],[18.0,22.12]],"C":[[10.6,12.45],[15.42,17.78],[18.0,22.12]]},
     puddle:{"A":[[10.6,15.15],[18.8,21.53]],"B":[[11.05,12.84],[14.75,17.5],[18.82,21.54]],"C":[[10.35,13.64],[16.46,18.49],[19.1,21.54]]},
     steps:{"A":[[14.65,17.1],[18.24,21.3]],"B":[[10.4,12.25],[14.35,16.78],[17.6,18.93],[19.35,21.31]],"C":[[10.85,12.9],[14.35,16.78],[17.6,18.93],[19.35,21.31]]}
   };

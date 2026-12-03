@@ -93,18 +93,19 @@ const VisitRig=(()=>{
    w.root.position.y+=(opt.surface||0)+.014-low+(opt.lift||0);w.root.updateMatrixWorld(true);
   }
  }
- function placeShoe(who,j,world,yaw,blend,pitch=0){
+ function placeShoe(who,j,world,yaw,blend,pitch=0,kneeWorld,shoeRotation){
    if(blend<=0)return;
    const [hip,knee,ankle]=who.legs[j],goal=hip.parent.worldToLocal(world).sub(hip.position);
    const upper=knee.position.clone(),lower=ankle.position.clone(),l1=upper.length(),l2=lower.length();
    const axis=goal.clone().normalize(),d=Math.max(.035,Math.min(l1+l2-.001,goal.length()));
-   const forward=V(0,0,1);forward.addScaledVector(axis,-forward.dot(axis)).normalize();
+   const forward=kneeWorld?hip.parent.worldToLocal(kneeWorld.clone()).sub(hip.position):V(0,0,1);
+   forward.addScaledVector(axis,-forward.dot(axis)).normalize();
    const along=(l1*l1-l2*l2+d*d)/(2*d);
    const bend=axis.clone().multiplyScalar(along).addScaledVector(forward,Math.sqrt(Math.max(0,l1*l1-along*along)));
    const q=new T.Quaternion().setFromUnitVectors(upper.normalize(),bend.clone().normalize());
    const shin=axis.multiplyScalar(d).sub(bend).applyQuaternion(q.clone().invert());
    hip.quaternion.slerp(q,blend);knee.quaternion.slerp(new T.Quaternion().setFromUnitVectors(lower.normalize(),shin.normalize()),blend);
-   const ground=new T.Quaternion().setFromEuler(new T.Euler(pitch,yaw,0,'YXZ'));
+   const ground=shoeRotation||new T.Quaternion().setFromEuler(new T.Euler(pitch,yaw,0,'YXZ'));
    ankle.quaternion.slerp(knee.getWorldQuaternion(new T.Quaternion()).invert().multiply(ground),blend);
  }
  function supportFeet(w,feet,yaw,weight=1,crouch=false){
@@ -125,5 +126,5 @@ const VisitRig=(()=>{
   w.root.updateMatrixWorld(true);
  }
 
- return {character,pose,palm,support,path,supportFeet};
+ return {character,pose,palm,support,path,supportFeet,placeShoe};
 })();

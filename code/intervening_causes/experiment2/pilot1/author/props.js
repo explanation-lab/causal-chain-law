@@ -82,6 +82,9 @@ function visitProps(scene,id){
     const stone=box(scene,x,hill(x)+.007,z,.618,.046,.615,(i+j)%2?0xdbc6a6:0xeedcc2);
     stone.rotation.z=Math.atan2(hill(x+.29)-hill(x-.29),.58);
    }const pot=group();pot.position.set(4.40,.223,-.45);cylinder(pot,0,.19,0,.33,.23,.38,0xbf6c46);
+   p.potWater=cylinder(pot,0,.383,0,.291,.291,.004,fluid);
+   p.waterfall=Array.from({length:16},(_,i)=>cylinder(scene,0,0,0,i<8?.021:.014,i<8?.023:.016,1,fluid));
+   for(const obj of [p.potWater,...p.waterfall])obj.visible=false;
    for(let i=0;i<5;i++){const x=.19*Math.cos(i*1.25),z=.13*Math.sin(i*1.25),h=.48+.07*(i%3);cylinder(pot,x,h, z,.012,.012,.30,0x498348);for(let k=0;k<5;k++)oval(pot,x+.056*Math.cos(k*1.26),h+.14+.045*Math.sin(k*1.26),z,.05,.05,.024,0xf3a646);oval(pot,x,h+.14,z+.015,.037,.037,.025,0x8f6637);}
   }
  }

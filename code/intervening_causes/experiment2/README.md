@@ -28,7 +28,7 @@ The quoted lines are the read-aloud text. Use the common opening, one ending, an
 | --- | --- |
 | A | “Maya walks up the hill with her bucket. Her bucket bumps the wagon handle. The wagon rolls down toward Sam. It bumps him. He falls on one knee.” |
 | B | “The wagon starts rolling toward Maya. Maya sees it. She runs out of the way. Water splashes out of her bucket as she runs. The wagon stops in the grass. Sam walks onto the wet tiles and slips onto one knee.” |
-| C | “The wagon rolls into the grass and stops. Maya walks over to water the flowers. She tips her bucket. Some water spills onto the tiles. Sam walks onto the wet tiles and slips onto one knee.” |
+| C | “The wagon rolls into the grass and stops. Maya walks over to water the flowers. She waters the flowers. Water spills over the pot onto the tiles. Sam walks onto the wet tiles and slips onto one knee.” |
 
 **Last line.** “Sam’s knee hurts.” Keep the entire hill in view while Leo pulls the wagon. In B, Maya waits at the bottom until the wagon comes toward her. The pail hangs by its handle as she runs. Short splashes leave the full pail on her footfalls. Sam waits for the wheels to stop before crossing the wet tiles. In C, Maya deliberately waters the flowers after the wagon stops.
 
@@ -40,9 +40,9 @@ The quoted lines are the read-aloud text. Use the common opening, one ending, an
 | --- | --- |
 | A | “The end of Eli’s mat bumps the table. A block falls off the tower and hits June’s knee.” |
 | B | “The tower is tipping toward Eli. He reaches to hold it up. His rolled-up mat drops. He holds the blocks still with both hands. The mat rolls across the floor. It rolls under June’s shoe. She falls on one knee.” |
-| C | “The loose blocks fall into the bin. They stay there. Eli walks toward the reading corner. As he moves the rolled-up mat in his arms, it slips out. The mat rolls across the floor. It rolls under June’s shoe. She falls on one knee.” |
+| C | “The blocks fall onto the table. Two tumble into the bin. Eli walks toward the reading corner. As he moves the rolled-up mat in his arms, it slips out. The mat rolls across the floor. It rolls under June’s shoe. She falls on one knee.” |
 
-**Last line.** “June rubs her sore knee.” In B, Eli stands beside the tower in profile. The mat leaves his arms as his hands go to the leaning courses. Keep his hands and the rolling mat visible together. In C, the loose blocks are safely in the bin before Eli shifts the mat. Show the end spiral and fabric edge turning on the floor.
+**Last line.** “June rubs her sore knee.” In B, Eli stands beside the tower in profile. The mat leaves his arms as his hands go to the leaning courses. Keep his hands and the rolling mat visible together. In C, the fallen blocks settle on the table and in the bin before Eli shifts the mat. Show the end spiral and fabric edge turning on the floor.
 
 ### 3. Maplewood Library · Ravi, Tess, Ben
 
@@ -51,7 +51,7 @@ The quoted lines are the read-aloud text. Use the common opening, one ending, an
 | Take | What the child hears |
 | --- | --- |
 | A | “Tess pushes the book cart alongside the shelf. The cart bumps the shelf. The box tips off and lands on Ben’s foot.” |
-| B | “Tess pushes the cart toward the end of the shelf. The box tips toward Tess’s head. She ducks and pulls her cart back. The box falls into the bin. A wheel rolls over the end of Ben’s shoe.” |
+| B | “Tess pushes the cart toward the end of the shelf. The box tips toward Tess’s head. She ducks and pulls her cart back. A wheel rolls over Ben’s shoe. The box is in the bin. Ben holds his foot.” |
 | C | “The box falls into the bin. It stays there. Tess puts the last book away. She pulls the empty cart toward its parking spot. A wheel rolls over the end of Ben’s shoe.” |
 
 **Last line.** “Ben pulls his foot back. His foot hurts.” Ben sits reading, with his toe at the edge of the rug. In A the cart bumps the upright, the shelf jolts once, and the box falls. In B the box tips as Tess passes the projecting end. She ducks and pulls the cart away. In C she backs the empty cart toward its parking spot after shelving her last book. The same caster passes over Ben’s toe in B and C. He draws his leg up and reaches for it.

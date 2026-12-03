@@ -46,10 +46,11 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   const bottom=[3.75,.04,-72];
   const approach=track([0,...bottom],[1.7,...bottom],[9,-2.2,.65,-82],[12.2,-3.78,.69,-79],[13.03,-4.30,.23,-98],[13.57,-4.28,-.03,63],[14.1,-3.94,-.055,96],[15.15,-3.67,.37,73],[18,-2.65,.74,76],[25,-2.65,.74,76]);
   const dodge=track([0,3.75,.04,-18],[13.9,3.75,.04,-18],[14.32,3.84,.08,46],[14.98,4.13,.18,68],[15.72,4.72,.22,81],[16.40,5.38,.35,75],[16.76,5.58,.65,27],[17.32,5.68,1.47,7],[17.77,5.67,1.94,1],[18.63,5.67,1.94,-68],[25,5.67,1.94,-68]);
-  const waterFlowers=track([0,...bottom],[12.95,...bottom],[14.82,4.06,-.04,126],[16.23,4.04,-.03,124],[19.08,4.04,-.03,124],[20.26,3.60,-.43,62],[25,3.60,-.43,62]);
+  const waterFlowers=track([0,...bottom],[12.95,...bottom],[14.82,3.90,-.42,80],[19.08,3.90,-.42,80],[20.26,3.60,-.51,62],[25,3.60,-.51,62]);
   const route=A?approach:B?dodge:waterFlowers;
   walk(actor,t,route,{lean:B?.16*span(t,14.1,14.7,16.45,17.15):0,look:B?-.06:.10,headTurn:B?-.54*span(t,10.5,12.5,14.0,14.7):0});
   const spill=V(4.58,floor(4.58,.75)+.024,.75);
+  for(const o of [p.potWater,...p.waterfall])o.visible=false;
   if(B){
    splashRun??=runningBucket(p,dodge,trajectory,floor);
    splashRun(t);p.wet.visible=false;p.stream.visible=false;
@@ -57,12 +58,43 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   }else{
    p.waterTop.visible=false;
    for(const o of [...p.spray,...p.splashMarks])o.visible=false;
-   drink(actor,A?0:.98*span(t,15.3,16.38,17.7,18.6));
    if(A){
     p.jug.position.copy(local(actor,.20,.45,.20));p.jug.rotation.set(0,0,0);
     hand(actor,1,point(p.jug,0,.49,0));hand(actor,0,local(actor,-.24,.73,.02));
+    liquid(t,29,31,spill,1.42);
+   }else{
+    const lift=span(t,14.57,15.56,18.32,19.20),tilt=span(t,15.32,16.11,17.98,18.51);
+    p.jug.position.copy(local(actor,.04,.59+.30*lift,.25+.10*lift));
+    p.jug.rotation.set(0,-.06,-1.03*tilt,'YXZ');
+    grasp(actor,p.jug,[[-.13,.26,0],[.15,.11,.02]]);
+    const lip=point(p.jug,.169,.306,0),petals=V(4.46,.928,-.325),soil=V(4.48,.608,-.25);
+    const rim=V(4.49,.607,-.137),paving=V(4.57,.249,.05);
+    function pourPart(offset,count,from,to,flow,curve){
+     let previous=from;
+     for(let j=1;j<=count;j++){
+      const u=j/count,end=from.clone().lerp(to,u);end.y=mix(from.y,to.y,curve?u*u:u);
+      stream(p.waterfall[offset+j-1],previous,end,flow);previous=end;
+     }
+    }
+    const pour=span(t,15.79,16.02,17.99,18.27),overflow=span(t,16.41,16.77,18.16,18.59);
+    pourPart(0,6,lip,petals,pour,true);pourPart(6,4,petals,soil,pour*.75,true);
+    pourPart(10,6,rim,paving,overflow,true);
+    for(let i=0;i<9;i++){
+     const age=(t-15.96-i*.079)%.44,drop=p.spray[i];
+     drop.visible=pour>.6&&age>0&&age<.32;
+     if(drop.visible){
+      const angle=i*2.40;
+      drop.scale.set(.011,.018,.011);
+      drop.position.copy(petals).add(V(Math.cos(angle)*age*.43,.43*age-3.7*age*age,Math.sin(angle)*age*.45));
+     }
+    }
+    p.potWater.visible=t>16.12;p.potWater.scale.setScalar(.01+.99*E(t,16.12,16.72));
+    p.stream.visible=false;
+    const wet=E(t,16.58,18.54);p.wet.visible=wet>.001;
+    p.wet.position.copy(paving).lerp(spill,wet*.78);
+    p.wet.scale.set(1.02*wet,1,1.76*wet);
+    p.liquid.scale.y=1-.67*E(t,15.8,18.24);p.liquid.position.y=.15-.064*E(t,15.8,18.24);
    }
-   liquid(t,A?29:16.12,A?31:18.05,spill,1.42);
   }
   const at=A?19.72:21.05;
   const victim=track([0,6.30,.72,-85],[A?14.4:17.63,6.30,.72,-85],[at-.55,A?4.50:4.95,B?.98:.73,-84],[at,A?4.26:4.63,B?1.07:.74,-78],[at+.76,A?4.49:4.77,B?1.18:.96,-49],[25,A?4.49:4.77,B?1.18:.96,-49]);
@@ -111,13 +143,18 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
     o.rotation.z+=angle;continue;
    }
    if(j<3)continue;
-   const onset=(A?16.78:10.9)+(7-j)*.065,tip=E(t,onset,onset+.53),flight=E(t,onset+.42,A?18.46:12.35);
+   if(!A){
+    if(t<10.6)continue;
+    const track=blockMotion[j-3],frame=Math.min((t-10.6)*12,track.length-1);
+    const idx=Math.floor(frame),a=track[idx],b=track[Math.min(idx+1,track.length-1)],u=frame-idx;
+    o.position.set(mix(a[0],b[0],u),mix(a[1],b[1],u),mix(a[2],b[2],u));
+    o.quaternion.fromArray(a,3).slerp(new THREE.Quaternion().fromArray(b,3),u);continue;
+   }
+   const onset=16.78+(7-j)*.065,tip=E(t,onset,onset+.53),flight=E(t,onset+.42,18.46);
    const hit=point(guest.legs[0][1],-.055,0,.06);
-   const pile=j-3;
-   const dest=A?(j===7?hit:V(.38+.12*j,.10,.60-.13*(j%3))):
-    p.bin.position.clone().add(V(j===7?0:(pile%2-.5)*.24,j===7?.39:.193,j===7?0:(Math.floor(pile/2)-.5)*.24));
-   const position=orig.clone().lerp(dest,A?flight:1-Math.pow(1-flight,1.7));position.y=mix(orig.y,dest.y,flight*flight);
-   o.position.copy(position);o.position.x+=(A?1:1-flight)*tilt*height*.09+Math.sin(pi*flight)*.08;
+   const dest=j===7?hit:V(.38+.12*j,.10,.60-.13*(j%3));
+   const position=orig.clone().lerp(dest,flight);position.y=mix(orig.y,dest.y,flight*flight);
+   o.position.copy(position);o.position.x+=tilt*height*.09+Math.sin(pi*flight)*.08;
    o.rotation.z-=height*(tip*.50+flight*(1.22+.19*(j%3)));
    if(A&&j===7){const land=E(t,18.47,19.05);o.position.lerp(V(1.10,.087,.73),land);}
   }
@@ -126,29 +163,51 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   }}
   return [node('Tower block 7').position.clone(),mat.position.clone()];
  }
+ // Raise the handle-end casters over the visible shoe. Sample its actual
+ // surface under the rounded tire and hinge the cart about its opposite axle.
+ function liftCaster(cart,ankle){
+  const axle=cart.getObjectByName('Swivel_caster001'),pivot=cart.getObjectByName('Swivel_caster003');
+  const wheel=point(axle),bounds=new THREE.Box3().setFromObject(ankle,true);
+  if(wheel.x<bounds.min.x-.09||wheel.x>bounds.max.x+.09||wheel.z<bounds.min.z-.08||wheel.z>bounds.max.z+.08)return;
+  const fixed=point(pivot),down=V(0,-1,0),ray=new THREE.Raycaster(),sample=V();
+  let lift=0;
+  for(let ix=-6;ix<=6;ix++)for(let iz=-4;iz<=4;iz++){
+   const x=ix/6,z=iz/4,r2=x*x+z*z;if(r2>1)continue;
+   sample.set(x*.080,0,z*.049).applyQuaternion(cart.quaternion).add(wheel);
+   sample.y=bounds.max.y+.05;ray.set(sample,down);
+   const hit=ray.intersectObject(ankle,true)[0];if(!hit)continue;
+   lift=Math.max(lift,hit.point.y+.080*Math.sqrt(1-r2)+.002-wheel.y);
+  }
+  if(lift<=0)return;
+  cart.rotateZ(-Math.asin(Math.min(.40,lift/(pivot.position.x-axle.position.x))));
+  cart.position.add(fixed.sub(point(pivot)));cart.updateWorldMatrix(true,true);
+ }
  function shelf(t,c){
   const A=c==='A',B=c==='B',cart=node('Rolling book cart'),box=node('Overhanging box'),shelf=node('Freestanding shelf');
-  const impact=A?18.64:18.86,stool=node('Library step');
+  const impact=A?18.64:B?15.67:18.53,stool=node('Library step');
   stool.position.x=1.88;stool.scale.x=.93;stool.scale.z=.78;
-  guest.root.position.set(2.13,-.525,1.18);guest.root.rotation.y=-.87;
+  guest.root.position.set(A?2.13:2.04,-.525,A?1.18:1.04);guest.root.rotation.y=A?-.87:-.80;
   guest.root.updateMatrixWorld(true);
-  const shoe=point(guest.legs[0][2],0,-.035,.132);
+  const shoe=point(guest.legs[0][2],0,-.035,A?.132:.187);
   // Tess approaches from the right side of the room in all three stories.
   // On the return stroke, the near caster at the handle end passes the toe.
   const endX=shoe.x-.31,endZ=shoe.z-.20;
   const enter=[[0,2.72,.665,-90],[8.4,2.72,.665,-90],[11.55,1.73,.665,-90]];
-  const route=A?track(...enter,[14.8,.58,.665,-90],[16.23,.57,.64,-151],[17.76,.64,.348,-172],[18.13,.64,.37,-172],[18.78,.64,.40,-172],[25,.64,.40,-172]):
-   B?track(...enter,[13.60,.61,.55,-90],[14.38,.60,.52,-90],[14.88,.63,.57,-93],[15.58,.79,.79,-105],[16.47,.91,endZ-.14,-99],[17.72,endX-.16,endZ-.043,-90],[impact,endX,endZ,-90],[impact+.55,endX+.125,endZ+.012,-90],[25,endX+.125,endZ+.012,-90]):
-   track(...enter,[12.87,.55,.55,-90],[15.64,.55,.55,-90],[16.53,.73,.72,-98],[17.72,endX-.16,endZ-.043,-90],[impact,endX,endZ,-90],[impact+.55,endX+.125,endZ+.012,-90],[25,endX+.125,endZ+.012,-90]);
+  const finishCart=[[impact,endX,endZ,-90],[impact+.30,endX+.09,endZ+.015,-90],[impact+.81,endX+.12,endZ-.09,-90],[impact+1.4,endX+.09,endZ-.20,-90],[25,endX+.09,endZ-.20,-90]];
+  const route=A?track(...enter,[14.6,.57,1.05,-108],[15.93,.67,1.05,-170],[16.62,.70,.96,-172],[17.45,.738,.593,-172],[17.76,.74,.4365,-172],[18.13,.74,.465,-172],[18.78,.74,.49,-172],[25,.74,.49,-172]):
+   B?track(...enter,[13.60,.61,.55,-90],[14.38,.60,.52,-90],[14.91,.68,.59,-98],[15.25,endX-.15,endZ-.096,-96],...finishCart):
+   track(...enter,[12.87,.55,.55,-90],[15.64,.55,.55,-90],[16.60,.73,.64,-98],[17.74,endX-.19,endZ-.07,-92],...finishCart);
   const routeAt=VisitRig.path(t,route);
   let i=1;while(i<route.length-1&&t>route[i][0])i++;
   const yaw=rad(mix(route[i-1][3],route[i][3],E(t,route[i-1][0],route[i][0])));
-  const walker=route.map(([time,x,z,h])=>[time,x-.64*Math.sin(rad(h)),z-.64*Math.cos(rad(h)),h]);
+  const walker=route.map(([time,x,z,h])=>{
+   const distance=A?.55:.51-.105*span(time,impact-.57,impact-.07,impact+.31,impact+.88);
+   return [time,x-distance*Math.sin(rad(h)),z-distance*Math.cos(rad(h)),h];
+  });
   const notice=B?span(t,13.53,14.16,15.49,16.25):0,dodge=B?span(t,14.38,14.91,15.64,16.39):0;
-  walk(actor,t,walker,{headTurn:-.88*notice,look:.055-.73*notice,lean:-.17*dodge,lift:-.085*dodge,crouch:.25*dodge});
+  walk(actor,t,walker,{headTurn:-.88*notice,look:.055-.73*notice,lean:-.09*dodge,lift:-.085*dodge,crouch:.25*dodge});
   cart.scale.setScalar(1);cart.rotation.set(0,yaw-pi/2,0);
-  const overToe=A?0:span(t,impact-.24,impact,impact+.18,impact+.46);
-  keypos(cart,routeAt.x,.012+.038*overToe,routeAt.z);cart.rotateZ(-.039*overToe);
+  keypos(cart,routeAt.x,.006,routeAt.z);
   grasp(actor,cart,[[-.39,.88,-.15],[-.39,.88,.15]]);
   const books=cart.children.filter(o=>o.name.startsWith('Library_book'));
   books.forEach((o,j)=>o.visible=A||B||j===0&&t<13.8);
@@ -188,11 +247,15 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   guest.legs[0][2].rotation.x-=.51*hold;
   book.position.x+=.13*hold;book.position.y-=.14*hold;book.rotation.z-=.18*hold;
   guest.root.updateMatrixWorld(true);
+  if(!A&&t>impact-1.1&&t<impact+1.5){
+   liftCaster(cart,guest.legs[0][2]);grasp(actor,cart,[[-.39,.88,-.15],[-.39,.88,.15]]);
+  }
   hand(guest,1,point(book,.179,.043,-.025),hold);
   hand(guest,0,point(guest.legs[0][1],-.025,-.077,.044),hold);
   for(let j=0;j<guest.eyes.length;j++)guest.eyes[j].scale.y*=1-.70*flinch;
   return [box.position.clone(),shoe,cart.position.clone()];
  }
+ let kneeTouch;
  function picnic(t,c,mode){
   const A=c==='A',B=c==='B',basket=node("Ava's wicker picnic basket"),book=node('Zoe’s picture book');
   // Use the authored lift over the far edge. Zoe begins in the original seated
@@ -218,11 +281,22 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
    }else{
     const release=A?16.05:11.29,contact=A?16.69:11.96,settled=A?17.35:12.27;
     const f=Math.max(0,Math.min(1,(t-release)/(contact-release))),g=E(t,contact,settled);
-    const dest=A?knee.clone().add(V(-.10,.076,-.075)):V(.83,.28,-.27);
-    const land=A?V(1.04,.273,-.17):V(.89,.273,-.24);
+    if(A&&!kneeTouch){
+     basket.updateWorldMatrix(true,true);
+     const rotation=new THREE.Matrix4().makeRotationZ(-1.5);
+     const basketSpace=rotation.multiply(basket.matrixWorld.clone().invert());
+     const low=supportPatch(basket,basketSpace,false);
+     kneeTouch=supportPatch(guest.legs[1][1],new THREE.Matrix4(),true).sub(low);
+    }
+    const dest=A?kneeTouch:V(.83,.28,-.27);
+    const land=A?V(.90,.273,-.39):V(.89,.273,-.24);
     basket.position.x=mix(basket.position.x,dest.x,f);basket.position.z=mix(basket.position.z,dest.z,f);
     basket.position.y=mix(basket.position.y,dest.y,f*f);basket.rotation.z-=.53*f;
     basket.position.lerp(land,g);basket.rotation.z=mix(basket.rotation.z,-1.57,g);
+    if(A&&t>=contact){
+     const u=Math.min(1,(t-contact)/(settled-contact));
+     basket.position.y=mix(dest.y,land.y,u)+.51*4*u*(1-u)*.20;
+    }
    }
   }
   const shore=V(.35,.766,-.535);
@@ -269,23 +343,17 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
    const hit=E(t,16.68,16.96),rub=E(t,16.93,17.62);
    guest.head.rotateX(-.25*hit+.19*rub);guest.body.rotateZ(-.11*hit+.07*rub);
    hand(guest,1,knee.clone().add(V(.02,.07,.015)),rub);
-  }else if(t>18.15){
-   // Blend out of the actual reading pose, bringing her feet underneath her
-   // before she stands. She keeps the same book in her left hand.
-   const rise=E(t,18.15,19.6),slip=E(t,20.69,21.39);
-   const joints=[guest.root,guest.body,guest.head,...guest.legs.flat(),...guest.arms.flat()];
-   const seated=joints.map(o=>o.quaternion.clone()),seatPos=guest.root.position.clone();
-   const route=track([0,.81,.40,66],[19.61,.81,.40,66],[20.67,1.41,.26,100],[21.37,1.68,.23,93],[25,1.68,.23,93]);
-   walk(guest,t,route,{look:.13,crouch:.62*(1-rise),fall:slip,slip:.79*span(t,20.58,20.84,21.2,21.93)});
-   guest.root.position.lerp(seatPos,1-rise);
-   joints.forEach((o,i)=>o.quaternion.slerp(seated[i],1-rise));guest.root.updateMatrixWorld(true);
+  }else if(t>17.96){
+   const route=track([0,.99,.40,66],[20.13,.99,.40,66],[21.12,1.41,.26,100],[21.79,1.68,.23,93],[25,1.68,.23,93]);
+   standReader(guest,t,route,walk);
    // The book is parented to her torso, so the standing movement already
    // lifts it. Pivot it down toward the left hip as the right hand lets go.
-   book.position.x-=.175*rise;book.position.y-=.083*rise;book.position.z-=.022*rise;
-   book.rotation.x+=.50*rise;book.rotation.z+=.10*rise;
-   hand(guest,0,point(book,-.17,.034,-.023),rise);
-   hand(guest,1,point(book,.17,.034,-.023),rise*(1-E(t,19.28,19.76)));
-   hand(guest,1,point(guest.legs[1][1],0,.065,.06),E(t,21.14,21.78));
+   const lower=E(t,17.96,18.62);
+   book.position.x-=.175*lower;book.position.y-=.083*lower;book.position.z-=.022*lower;
+   book.rotation.x+=.50*lower;book.rotation.z+=.10*lower;
+   hand(guest,0,point(book,-.17,.034,-.023),lower);
+   hand(guest,1,point(guest.legs[1][1],0,.056,.054),span(t,18.08,18.66,19.34,19.85));
+   hand(guest,1,point(guest.legs[1][1],0,.065,.06),E(t,21.53,22.08));
   }
   return [basket.position.clone(),dst];
  }
@@ -329,9 +397,9 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
    const draw=E(t,reach,release),take=E(t,release,release+.66);
    // Pull the gold towel out from under the violet one. The displaced
    // outer fold comes past the shelf lip before it drops under gravity.
-   const slip=E(t,release-.10,release+.14),f=Math.max(0,Math.min(1,(t-release-.08)/.47));
+   const slip=B?E(t,release-.10,release+.14):E(t,release-.25,release+.035),f=Math.max(0,Math.min(1,(t-release-.08)/.47));
    const crumple=E(t,land-.13,land+.21);
-   const edge=extra.clone().add(V(.058*slip,0,.21*slip));
+   const edge=extra.clone().add(V(.058*slip,0,(B?.21:.33)*slip));
    p.loose.position.copy(edge).lerp(dryTile,f);p.loose.position.y=mix(edge.y,dryTile.y,f*f);
    p.loose.scale.set(1+.24*crumple,1+1.32*crumple,1+.32*crumple);
    p.loose.rotation.set(.49*Math.sin(pi*f),-.34*f,-.18*Math.sin(pi*f));
@@ -361,8 +429,18 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
     const carry=span(t,release,release+.30,18.86,18.99);
     p.linen.position.addScaledVector(VisitRig.palm(actor,1).sub(hem),carry);
    }else{
+    // Lift the pinched hem, draw it level across the left end, and only
+    // let the towel hang once its rear corner has cleared the wooden top.
+    const lift=E(t,reach,reach+.30),pull=E(t,reach+.20,release+.29);
+    p.linen.position.copy(fresh).add(V(-.43*pull,.085*lift,.30*pull));
+    const hang=E(t,release+.25,release+.97);
+    p.linen.position.lerp(held,hang);p.linen.rotation.x=.90*hang;p.linen.rotation.z=-.14*hang;
     const pack=E(t,20.9,22.16);
     p.linen.position.lerp(V(-1.22,.58,-.52),pack);p.linen.rotation.x*=1-.60*pack;p.linen.scale.x*=1-.37*pack;
+    const clearance=new THREE.Box3().setFromObject(p.linen,true);
+    if(clearance.max.x>.434&&clearance.min.x<1.136&&clearance.max.z>-.596&&clearance.min.z<-.043){
+     p.linen.position.y+=Math.max(0,.779-clearance.min.y);
+    }
     hand(actor,1,point(p.linen,-.10,.03,.02),span(t,reach-.49,reach+.06,21.90,22.36));
    }
   }
@@ -385,8 +463,8 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   hand(maker,0,grip);hand(maker,1,point(p.sack,.07,.025,.040),span(t,1.03,1.90,3.47,4.10));
   p.bagContents.scale.setScalar(1-E(t,1.84,2.48));p.bagContents.visible=t<2.47;
   const pass=track([0,-2.18,.78,86],[10,-2.18,.78,86],[14.9,-1.44,.76,86],[15.71,-1.26,.75,82],[16.34,-1.12,.73,76],[17.20,-1.06,.67,132],[18.2,-1.10,.64,103],[25,-1.10,.64,103]);
-  const tidy=track([0,-2.18,.78,86],[9.2,-2.18,.78,86],[10.70,-1.37,1.61,49],[12.12,-.40,1.82,84],[13.4,.69,1.60,111],[14.6,1.03,.73,158],[16.58,1.03,.72,165],[17.51,.93,.88,-64],[19.20,.48,1.54,-36],[21.00,.13,1.78,-129],[22,.10,1.77,-148],[25,.10,1.77,-148]);
-  const play=track([0,-2.18,.78,86],[11.40,-2.18,.78,86],[13.35,-.27,.77,91],[14.55,.72,.72,143],[16.28,.73,.72,158],[17.28,.77,.70,176],[18.3,.80,.72,164],[19.64,.72,.81,-38],[21,.41,1.06,-61],[25,.41,1.06,-61]);
+  const tidy=track([0,-2.18,.78,86],[9.2,-2.18,.78,86],[10.70,-1.37,1.61,49],[12.12,-.40,1.82,84],[13.4,.69,1.60,111],[14.60,1.02,.78,158],[15.52,1.04,1.07,164],[16.43,1.04,1.28,170],[17.51,.90,1.36,-64],[19.20,.48,1.54,-36],[21.00,.13,1.78,-129],[22,.10,1.77,-148],[25,.10,1.77,-148]);
+  const play=track([0,-2.18,.78,86],[11.40,-2.18,.78,86],[13.35,-.28,.53,108],[14.55,.107,.35,80],[16.32,.107,.35,83],[17.30,.117,.28,100],[18.28,.117,.28,100],[19.63,-.08,.40,-27],[21,-.25,.90,-26],[25,-.25,.90,-26]);
   const crouch=B?.54*E(t,20.40,21.50):0;
   walk(actor,t,A?pass:B?tidy:play,{look:A?.10:.28,lean:(A?0:.11*span(t,13.9,14.6,17.8,18.3))+.13*crouch,crouch});
   const victim=track([0,3.01,1.04,-83],[16.25,3.01,1.04,-83],[19.07,2.10,1.04,-89],[impact,A?1.55:1.67,1.05,-84],[impact+.70,A?1.38:1.48,1.16,-52],[25,A?1.38:1.48,1.16,-52]);
@@ -434,7 +512,7 @@ function makeVisit({id,cast,props:p,node,V,ease:E,mix,rad,floor,trajectory,walk,
   }else{
    p.toyBox.rotation.set(0,0,0);
    if(!A){
-    hand(actor,0,point(p.broom,0,.60,0),span(t,14.15,14.88,15.43,15.83));
+    hand(actor,1,point(p.broom,0,.09,.046),span(t,14.15,14.88,15.43,15.83));
     const take=E(t,16.70,17.82);p.ball.position.lerp(local(actor,0,.94,.285),take);
     for(let side=0;side<2;side++){
      const offset=V(side?.111:-.111,-.016,-.047).applyAxisAngle(V(0,1,0),actor.root.rotation.y);

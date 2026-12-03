@@ -92,9 +92,14 @@ window.sceneReady=(async()=>{
   const posed=mode.startsWith('hello')?0:t;
   if(id==='steps'){
    const sweep=(c==='B'||c==='C')&&mode==='story'?ease(t,8.60,12.25):0;
-   dir.set(-.40,.55,1).lerp(V(-1.44,.85,.67),sweep).normalize();
+   dir.set(-.40,.55,1).lerp(c==='C'?V(.85,.79,1):V(-1.44,.85,.67),sweep).normalize();
+   if(c==='B'&&(mode==='story'||mode==='memory'))dir.lerp(V(.13,.48,1).normalize(),ease(t,16.48,18.42)).normalize();
   }
-  if(id==='picnic')dir.set(1.63,.88,.76).normalize();
+  if(id==='shelf')dir.set(.05,.48,1).lerp(V(-.71,.67,1.12),mode==='story'&&c==='A'?ease(t,10.2,13.48):0).normalize();
+  if(id==='picnic'){
+   dir.set(1.63,.88,.76).normalize();
+   if(c!=='A'&&mode==='story'&&t>=17.95)dir.set(.22,.52,1).normalize();
+  }
   // Reuse the original maker's meticulously keyed grips and releases. Stop
   // before the old intervention; the new second and third roles have separate tracks.
   const original=id==='blocks'||id==='shelf'?16:24;
@@ -106,13 +111,17 @@ window.sceneReady=(async()=>{
   if(mode==='story'){
    const close=frame([...cast.slice(1).flatMap(body),...result],3.7);
    const k=ease(t,7.6,10.6);box={center:wide.center.clone().lerp(close.center,k),width:mix(wide.width,close.width,k)};
+   if(id==='shelf'&&c==='A'){
+    const contact=frame([...cast.slice(1).flatMap(body),V(.96,2.16,-.08),V(.88,.02,.02)],3.85);
+    box={center:wide.center.clone().lerp(contact.center,k),width:mix(wide.width,contact.width,k)};
+   }
    if(id==='wagon'){
     // Establish the entire hill. In B, stay with the wagon as it reaches the
     // paving so the water coming over the rim can be read during Maya's run.
     box=frame([V(-5.95,3.62,-1.55),V(-5.55,5.36,-1.55),V(6.52,.21,1.33),V(6.30,1.91,.60),V(3.52,.28,2)],13.6);
-    if(c==='B'){
-     const bottom=frame([...cast.slice(1).flatMap(body),V(2.5,.24,-1.6),V(6.55,.22,1.42)],5.85);
-     const follow=ease(t,11.35,14.65);
+    if(c!=='A'){
+     const bottom=frame([...cast.slice(1).flatMap(body),V(c==='B'?2.5:3.62,.24,c==='B'?-1.6:-.55),V(6.55,.22,1.42)],c==='B'?5.85:4.3);
+     const follow=ease(t,c==='B'?11.35:12.55,c==='B'?14.65:14.9);
      box={center:box.center.clone().lerp(bottom.center,follow),width:mix(box.width,bottom.width,follow)};
     }
    }
