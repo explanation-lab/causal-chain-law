@@ -1,8 +1,8 @@
-// Run from a local HTTP server rooted at the repository. CHROMIUM_PATH and
+// STUDIO_URL can override the local authoring page. CHROMIUM_PATH and
 // FFMPEG_PATH may point to local installations. Pass --samples to inspect poses.
 const {chromium}=require('playwright'),fs=require('node:fs/promises'),path=require('node:path'),{once}=require('node:events'),{spawn}=require('node:child_process');
 const story=require('../story.js'),root=path.resolve(__dirname,'..'),samples=process.argv.includes('--samples');
-const url=process.env.STUDIO_URL||'http://127.0.0.1:8361/code/two_agents/experiment/pilot1/author/studio.html';
+const url=process.env.STUDIO_URL||require('node:url').pathToFileURL(path.join(__dirname,'studio.html')).href;
 const ff=process.env.FFMPEG_PATH||'ffmpeg',fps=24;
 async function encode(page,dir,name,mode,condition,length){
  const file=path.join(dir,name+'.mp4');
@@ -22,11 +22,13 @@ async function encode(page,dir,name,mode,condition,length){
  if(child){child.stdin.end();if((await done)[0])throw Error('Could not encode '+file);await fs.rename(file+'.partial.mp4',file);}
 }
 async function main(){
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--use-angle=metal']});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--allow-file-access-from-files','--enable-unsafe-swiftshader','--use-angle=metal']});
  try{
-  const ids=process.env.CONTEXTS?.split(',')||Object.keys(story.contexts);
+  const requested=process.argv.slice(2).filter(a=>Object.hasOwn(story.contexts,a));
+  const ids=requested.length?requested:process.env.CONTEXTS?.split(',')||Object.keys(story.contexts);
   for(const id of ids){
-   for(const [layout,size] of [['landscape',[960,720]],['portrait',[720,960]]]){
+   for(const [layout,size] of [['landscape',[960,720]],['portrait',[720,960]],['wide',[1280,720]]]){
+    if(process.argv.includes('--wide-only')&&layout!=='wide')continue;
     const dir=samples?'/private/tmp/scope-samples/'+layout:path.join(root,'media/visits',layout);await fs.mkdir(dir,{recursive:true});
     const page=await browser.newPage({viewport:{width:size[0],height:size[1]}});page.on('pageerror',e=>console.error(e));await page.goto(url+'?context='+id);await page.evaluate(()=>sceneReady);
     for(const c of story.conditions){await encode(page,dir,id+'-'+c,'story',c,22.5);

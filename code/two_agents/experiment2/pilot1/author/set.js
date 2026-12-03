@@ -107,7 +107,7 @@ const stage=(()=>{
  if(id==='cart')grassWithHole(1.55,1.17,.23,.19);
  if(id==='wagon'){
   // The shallow slope meets the timber path flush.
-  const s=new T.Shape();s.moveTo(-4,-.04);s.lineTo(1.4,-.04);s.lineTo(1.4,.12);s.lineTo(-4,.42);s.closePath();
+  const s=new T.Shape();s.moveTo(-5.55,-.04);s.lineTo(1.4,-.04);s.lineTo(1.4,.12);s.lineTo(-5.55,.12+6.95*.30/5.4);s.closePath();
   mesh(scene,new T.ExtrudeGeometry(s,{depth:2.30,bevelEnabled:false}),softGreen,0,0,-1.77);
   for(let x=2.82;x<4.4;x+=.49)box(scene,x,.064,.01,.475,.11,1.77,plank);
   hedge(-3.7,-2.45,1.7,.61);plant(3.23,-1.5);
@@ -138,8 +138,13 @@ const stage=(()=>{
   plant(-2,-1.42);
  }else{
   for(let i=0;i<7;i++){const x=-.05+i*.61;surface(x,.53,.574,.66,i%2?0xc8bda5:0xdccbac,.037);}
-  for(const z of [-.67,1.28]){box(scene,.36,.53,z,.10,1.06,.12,wood);orb(scene,.36,1.08,z,.089,.085,.089,cream);}
-  for(const z of [-1.65,2.05])for(const h of [.25,.58])box(scene,.36,h,z,.075,.09,1.47,plank);
+  for(const [start,end] of [[-2.39,-.67],[1.28,2.82]]){
+   for(const z of [start,end]){
+    box(scene,.36,.52,z,.12,1.07,.13,wood);
+    orb(scene,.36,1.07,z,.091,.083,.092,cream);
+   }
+   for(const h of [.25,.58])box(scene,.36,h,(start+end)/2,.078,.096,end-start,plank);
+  }
   hedge(-1.52,-1.89,2.71,.56);for(const x of [2.15,2.62,3.15])plant(x,-1.65);
  }
  sign(indoor?backWall:scene,-.3,indoor?3.15:1.93,indoor?-2.75:-2.82,ctx.name,'#31685d',3.42);

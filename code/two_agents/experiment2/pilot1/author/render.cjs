@@ -3,10 +3,14 @@
 const {chromium}=require('playwright'),fs=require('node:fs/promises'),path=require('node:path'),{pathToFileURL}=require('node:url'),{once}=require('node:events'),{spawn}=require('node:child_process');
 const story=require('../story.js'),root=path.resolve(__dirname,'..'),ff=process.env.FFMPEG_PATH||'ffmpeg';
 const args=process.argv.slice(2),ids=args.filter(a=>Object.hasOwn(story.contexts,a)),samples=args.includes('--samples');
-const layouts={landscape:[960,720],portrait:[720,960]};
+// The 960-pixel middle is the original tablet composition. Open the camera
+// laterally for wide screens and vertically for portrait, at the same scale.
+const master={width:1280,height:args.includes('--wide-only')?720:1280,core:960};
+const layouts={landscape:[960,720],portrait:[720,960],wide:[1280,720]};
+const selected=args.includes('--wide-only')?['wide']:Object.keys(layouts);
 const output=process.env.SAMPLE_DIR||require('node:os').tmpdir()+'/two-agents-study2-frames';
 async function renderClip(page,id,mode,c,name,length){
- const folders=Object.keys(layouts).map(l=>path.join(root,'media/visits',l));
+ const folders=selected.map(l=>path.join(root,'media/visits',l));
  const files=folders.map(d=>path.join(d,name+'.mp4'));
  if(!args.includes('--rebuild')&&await Promise.all(files.map(f=>fs.stat(f).then(s=>s.size>1024).catch(()=>false))).then(ok=>ok.every(Boolean)))return;
  const masters=path.join(folders[0],name+'.working.mp4');
@@ -19,9 +23,11 @@ async function renderClip(page,id,mode,c,name,length){
    for(const f of frames)if(!enc.stdin.write(Buffer.from(f,'base64')))await once(enc.stdin,'drain');
   }
   enc.stdin.end();if((await done)[0])throw Error('Encoding failed for '+name);
-  for(const [layout,[w,h]] of Object.entries(layouts)){
+  for(const layout of selected){
+   const [w,h]=layouts[layout];
    const dir=path.join(root,'media/visits',layout),out=path.join(dir,name+'.mp4'),part=out+'.partial.mp4';
-   await encode(['-i',masters,'-vf','crop=iw:trunc(iw*'+h+'/'+w+'/2)*2,scale='+w+':'+h+',setsar=1','-threads','2','-c:v','libx264','-preset','veryfast','-crf','20','-movflags','+faststart',part]);
+   const cropWidth=layout==='wide'?master.width:master.core;
+   await encode(['-i',masters,'-vf','crop='+cropWidth+':'+(cropWidth*h/w)+',scale='+w+':'+h+',setsar=1','-threads','2','-c:v','libx264','-preset','veryfast','-crf','20','-movflags','+faststart',part]);
    await encode(['-i',part,'-frames:v','1','-q:v','3',path.join(dir,name+'.jpg')]);
    await fs.rename(part,out);
   }
@@ -38,7 +44,7 @@ async function main(){
   if(samples)await fs.mkdir(output,{recursive:true});
   await fs.mkdir(path.join(root,'media/reminders'),{recursive:true});
   for(const id of (ids.length?ids:Object.keys(story.contexts))){
-   const page=await browser.newPage({viewport:samples?{width:800,height:570}:{width:960,height:1280}});
+   const page=await browser.newPage({viewport:samples?{width:800,height:570}:{width:master.width,height:master.height}});
    page.on('pageerror',e=>console.error(id,e));page.on('console',m=>{if(m.type()==='error')console.error(m.text());});
    await page.goto(pathToFileURL(path.join(__dirname,'studio.html')).href+'?context='+id);
    await page.evaluate(()=>sceneReady);
@@ -48,13 +54,16 @@ async function main(){
     }
     console.log('Inspected',id);await page.close();continue;
    }
+   await page.evaluate(({width,height,core})=>setStudioSize(width,height,core),master);
    const only=process.env.TAKES?.split(',')||story.conditions;
    for(const c of only){await renderClip(page,id,'story',c,story.storyFile(id,c),story.duration);console.log(id,c,'story');}
    for(const [i,name] of story.contexts[id].cast.entries())await renderClip(page,id,'hello'+i,story.conditions[0],id+'-hello-'+i,3.125);
-   for(const [layout,[w,h]] of Object.entries(layouts)){
-    const vista=await page.evaluate(([w,h,c])=>{setStudioSize(w,h);return drawStudy('vista',0,c).toDataURL('image/jpeg',.94).split(',')[1];},[w,h,story.conditions[0]]);
+   for(const layout of selected){
+    const [w,h]=layouts[layout];
+    const vista=await page.evaluate(([w,h,c])=>{setStudioSize(w,h,w>960?960:w);return drawStudy('vista',0,c).toDataURL('image/jpeg',.94).split(',')[1];},[w,h,story.conditions[0]]);
     await fs.writeFile(path.join(root,'media/visits',layout,id+'-vista.jpg'),Buffer.from(vista,'base64'));
    }
+   if(args.includes('--wide-only')){await page.close();continue;}
    await page.setViewportSize({width:1000,height:460});await page.evaluate(()=>setStudioSize(1000,460));
    for(const c of only){const data=await page.evaluate(c=>drawStudy('memory',20.80,c).toDataURL('image/jpeg',.92).split(',')[1],c);await fs.writeFile(path.join(root,'media/reminders',id+'-'+c+'.jpg'),Buffer.from(data,'base64'));}
    await page.close();console.log('Finished',id);

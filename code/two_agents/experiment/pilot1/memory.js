@@ -35,8 +35,8 @@ const PlaygroundMemory=(()=>{
     }
     function play(){
       if(open||disposed)return;open=true;onOpen();index=0;
-      const aspect=innerWidth/innerHeight,layout=aspect<.97?'portrait':aspect<1.55?'tablet':'wide';
-      const src='media/visits/'+(layout==='portrait'?'portrait':'landscape')+'/'+OrchardStory.storyFile(context,condition)+'.mp4';
+      const layout=OrchardStory.filmLayout(innerWidth/innerHeight);
+      const src='media/visits/'+layout+'/'+OrchardStory.storyFile(context,condition)+'.mp4';
       spansForFilm=context==='cart'?[[.7,2.1],[5.57,8.32],[11.18,14.05],[17.03,20.60]]:
         context==='wagon'?[[.70,2.05],[5.90,9.90],condition==='A'?[10.10,12.40]:[12.92,14.88],condition==='A'?[13.32,14.42]:[17.70,20.58]]:
         context==='bridge'?[[.82,2.13],[6.17,9.37],condition==='A'?[9.55,11.20]:[10.15,12.45],condition==='A'?[12.28,13.42]:[17.60,20.55]]:

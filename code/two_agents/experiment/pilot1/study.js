@@ -65,12 +65,11 @@
   for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,syncDisplay);
   syncDisplay();
   function layout(){
-    const ratio=innerWidth/innerHeight;
-    if(ratio<.97)return 'portrait';
-    return ratio<1.55?'tablet':'wide';
+    const format=OrchardStory.filmLayout(innerWidth/innerHeight);
+    return format==='landscape'?'tablet':format;
   }
   function updateFit(ensemble){
-    const ratio=innerWidth/innerHeight, native=ensemble?(layout()==='portrait'?3/4:4/3):{wide:16/9,tablet:4/3,portrait:3/4}[layout()];
+    const ratio=innerWidth/innerHeight,native={wide:16/9,tablet:4/3,portrait:3/4}[layout()];
     $('#landscape').classList.toggle('fit',ensemble?Math.abs(ratio/native-1)>.02:ratio/native>1.22||ratio/native<.76);
   }
   function stop(){
@@ -109,11 +108,11 @@
       video.play().catch(e=>{if(ticket===epoch&&!disposed&&e.name!=='AbortError')error(play);});
     }
     function source(force=false){
-      const next=layout();updateFit(!!step.context);
+      const next=step.context?OrchardStory.filmLayout(innerWidth/innerHeight):layout();updateFit(!!step.context);
       if(!force&&selected===next)return;
       if(canPlay&&Number.isFinite(video.currentTime))resumeAt=video.currentTime;
       const ticket=++epoch;selected=next;canPlay=false;video.pause();releaseURL();
-      const stem=(step.context?'media/visits/'+(next==='portrait'?'portrait':'landscape')+'/':'../../../intervening_causes/experiment1/pilot1/media/visits/'+next+'/')+(step.file||step.id);
+      const stem=(step.context?'media/visits/'+next+'/':'../../../intervening_causes/experiment1/pilot1/media/visits/'+next+'/')+(step.file||step.id);
       activeMedia=stem+(step.movie?'.mp4':'.jpg');
       land.style.setProperty('--backdrop','url("'+mapleAssetURL(stem+'.jpg')+'")');
       img.hidden=false;video.hidden=true;

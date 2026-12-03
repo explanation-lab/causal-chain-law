@@ -32,18 +32,31 @@ const OrchardStory=(()=>{
       direct:'The can tips toward the stepping stone.',first:'One can tips the next can.',second:'That can tips the third can.',
       original:['Water spills onto the stone as Milo steps on it.','His shoe slides on the wet stone. He falls.'],different:['Water splashes across the next stone. Milo steps onto the dry grass beside it.','His foot goes into a little hole in the grass. He falls.'],end:'Milo holds his sore knee.'}
   };
+  // Times follow the actual front and rear bumpers, wheel contact with the
+  // deck, and Ben's shin. The renderer and the captions use the same clock.
+  const orchardTrack={starts:[-3.36,-1.48,.35],gap:.825,ramp:.32,deck:1.135,shin:1.478,loaded:1.89};
+  function orchardTiming(long,different){
+    const {starts:[a,b,c],gap,ramp,deck,shin,loaded}=orchardTrack;
+    const release=7.65,firstSpeed=long?.61:.74,secondSpeed=.50,lastSpeed=long?.43:firstSpeed;
+    const first=release+ramp/2+(b-gap-a)/firstSpeed,second=first+(c-gap-b)/secondSpeed;
+    const reaches=x=>long?second+(x-c)/lastSpeed:release+ramp/2+(x-a)/firstSpeed;
+    const terminal=reaches(different?deck:.83);
+    const fall=different?terminal+2*(loaded-deck)/(lastSpeed+.21):reaches(shin);
+    return {release,first,second,terminal,fall,firstSpeed,lastSpeed};
+  }
   function timing(id,condition){
     const {chain_length,realized_danger}=factors(condition);
     const long=chain_length==='long',different=realized_danger==='different';
     // The film holds the setup and aftermath. Its moving pieces have their own,
     // much shorter, clock shared by the renderer and reviewer.
-    if(id==='wagon'||id==='blocks'){
-      const target=id==='wagon'?(different?2.01:1.478):(different?1.55:1.394);
-      const arrive=different?14.65:15.65, speed=id==='wagon'?.78:.85;
+    if(id==='wagon')return orchardTiming(long,different);
+    if(id==='blocks'){
+      const target=different?1.55:1.394;
+      const arrive=different?14.65:15.65, speed=.85;
       const firstRun=.685,secondRun=.555;
       const second=arrive-(target-.73)/speed,first=second-secondRun/speed;
       const release=long?first-firstRun/speed-.16:arrive-(target+2.16)/speed-.16;
-      return {release,first,second,terminal:different?arrive:arrive-1,fall:different?(id==='wagon'?arrive+.04:16.35):arrive};
+      return {release,first,second,terminal:different?arrive:arrive-1,fall:different?16.35:arrive};
     }
     if(id==='marbles'){
       const terminal=14.05,fall=different?15.82:14.68;
@@ -58,6 +71,15 @@ const OrchardStory=(()=>{
   }
   function captions(id,condition){
     const s=contexts[id],f=factors(condition),k=timing(id,condition);
+    if(id==='wagon'){
+      const cues=[[0,s.intro],[2.4,s.setup],[k.release-.16,'Maya pushes the loaded wagon.']];
+      if(f.added_transfers)cues.push([k.first-.06,'It bumps the next wagon.'],[k.second-.06,'That wagon bumps the last one.']);
+      else cues.push([k.release+1.60,s.direct]);
+      if(f.original_risk_realized)cues.push([k.fall-.04,'The wagon bumps Ben’s leg. He falls.']);
+      else cues.push([k.terminal-.07,'The wagon rolls onto Ben’s board.'],[k.fall-.04,'The cracked board breaks. Ben falls.']);
+      cues.push([k.fall+1.95,s.end]);
+      return cues.map(([at,text],i)=>({id:'beat-'+i,at,text}));
+    }
     // Lead into quick contacts with the script, then let the reader finish the
     // outcome over the held landing. Each transfer keeps its own reviewer stop.
     const cues=[[0,s.intro],[id==='marbles'?2.0:2.8,s.setup],[k.release-3.65,s.act]];
@@ -89,6 +111,8 @@ const OrchardStory=(()=>{
     const labels=shuffle([...conditions,...extra]);
     return shuffle(sampled.map((context,i)=>({context,condition:labels[i]})));
   }
+  // Use the same desktop and tablet breakpoints as the Maplewood town films.
+  const filmLayout=aspect=>aspect<.97?'portrait':aspect<1.55?'landscape':'wide';
   const storyFile=(id,c)=>id+'-'+c;
   function visit(id,condition,position=1){
     const {name,cast}=contexts[id],cues=captions(id,condition);
@@ -108,6 +132,6 @@ const OrchardStory=(()=>{
       {id:'explore',key:'explore',file:'square-explore',movie:true,text:'Thanks! Let’s go meet some more kids.',autoAdvance:true},
       ...plan.flatMap((p,i)=>visit(p.context,p.condition,i+1).map(s=>({...s,lastVisit:i===plan.length-1}))),{id:'end',key:'end'}];
   }
-  return {duration,timing,factors,recap,contexts,conditions,conditionLabels,captions,makePlan,storyFile,visit,itinerary,filmTime:(id,c,t)=>t};
+  return {orchardTrack,filmLayout,duration,timing,factors,recap,contexts,conditions,conditionLabels,captions,makePlan,storyFile,visit,itinerary,filmTime:(id,c,t)=>t};
 })();
 if(typeof module!=='undefined')module.exports=OrchardStory;

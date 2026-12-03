@@ -34,6 +34,9 @@ async function browserCheck(index){
     const cue=S.captions(id,condition)[3];
     await r.locator('#film').evaluate((v,at)=>new Promise((ok,fail)=>{const limit=performance.now()+6500;function check(){
      if(v.readyState>=2&&v.currentTime>=at-.04&&v.currentTime<at+1.60){ok();return;}if(performance.now()>limit){fail(Error('Reviewer failed to seek '+v.currentSrc));return;}setTimeout(check,20);}check();}),cue.at);
+    const layout=S.filmLayout(width/height),dimensions={wide:[1280,720],landscape:[960,720],portrait:[720,960]};
+    const rendered=await r.locator('#film').evaluate(v=>[v.videoWidth,v.videoHeight,v.currentSrc]);
+    assert.deepEqual(rendered.slice(0,2),dimensions[layout]);assert(rendered[2].includes('/visits/'+layout+'/'));
     const text=await r.locator('.caption h1').innerText();assert.equal(text,S.captions(id,condition)[3].text);
    }
   }
@@ -50,6 +53,7 @@ async function browserCheck(index){
   }
   const times=await r.locator('#study').evaluate(()=>window.outcomeTimings);assert.equal(times.length,2);for(const t of times)assert(Math.abs(t-3000)<200,'Tap to ready '+t);
   await r.locator('.replay-sign').tap();await r.locator('dialog video').evaluate(v=>new Promise((ok,fail)=>{if(v.readyState>=2)ok();else{v.addEventListener('loadeddata',ok,{once:true});v.addEventListener('error',fail,{once:true});}}));
+  assert((await r.locator('dialog video').evaluate(v=>v.currentSrc)).includes('/visits/'+S.filmLayout(width/height)+'/'));
   await r.locator('dialog button').tap();
   assert.equal(await r.locator('[data-person=Leo] .spent').count(),2);assert.equal(await r.locator('[data-person=Sam] .spent').count(),1);
   await r.locator('.town-sign').tap();await r.locator('[data-action=back]:enabled').tap();await r.locator('.town-sign').tap();await r.locator('[data-action=finish]:enabled').tap();

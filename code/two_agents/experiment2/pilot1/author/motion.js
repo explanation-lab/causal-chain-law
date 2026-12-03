@@ -38,7 +38,7 @@ window.sceneReady=(async()=>{
   for(let j=0;j<2;j++)w.arms[j][0].rotation.x+=(j?1:-1)*.49*stride*weight;
   w.root.updateMatrixWorld(true);
  }
- let clock=0;
+ let clock=0,referenceWidth=renderer.domElement.width;
  function stream(i,from,to,strength,r=.027){
   const o=p.streams[i];o.visible=strength>.005;if(!o.visible)return;
   const lip=from.clone().lerp(to,.53);lip.y=from.y-.07*(from.y-to.y);
@@ -60,15 +60,15 @@ window.sceneReady=(async()=>{
  const slope=x=>.12+Math.max(0,1.4-x)*.30/5.4;
  function roll(t,k,long,different){
   const wagon=id==='wagon',z=wagon?(different?-.48:.23):(different?-.24:.67);
-  const xs=[-2.16,-.65,.73];
+  const track=OrchardStory.orchardTrack,xs=wagon?track.starts:[-2.16,-.65,.73];
 
-  const arrive=different?(wagon?k.fall-.04:k.terminal):k.fall;
-  const finish=wagon?(different?2.01:1.478):(different?1.55:1.394);
-  const gapSize=.825, speed=wagon?.78:.85;
+  const arrive=different?k.terminal:k.fall;
+  const finish=wagon?(different?track.deck:track.shin):(different?1.55:1.394);
+  const gapSize=wagon?track.gap:.825, speed=wagon?k.firstSpeed:.85;
   // A push accelerates the first cart. At each bumper contact the next cart
   // inherits rolling speed immediately; the cart behind it comes to rest.
   function leading(start,from,to){
-   const dt=Math.max(0,t-start),ramp=.32;
+   const dt=Math.max(0,t-start),ramp=wagon?track.ramp:.32;
    const distance=(dt<ramp?dt*dt/(2*ramp):dt-ramp/2)*speed;
    return Math.min(to,from+distance);
   }
@@ -77,6 +77,11 @@ window.sceneReady=(async()=>{
    mix(xs[1],xs[2]-gapSize,raw(t,k.first,k.second)),
    mix(xs[2],finish,raw(t,k.second,arrive))]:
    [leading(k.release,xs[0],finish),xs[1],xs[2]];
+  if(wagon&&different&&t>k.terminal){
+   // The load rolls onto the level board before the board gives way.
+   const dt=Math.min(t,k.fall)-k.terminal,span=k.fall-k.terminal;
+   travel[long?2:0]=track.deck+k.lastSpeed*dt+(.21-k.lastSpeed)*dt*dt/(2*span);
+  }
   const breakAmt=wagon&&different?e(t,k.fall,k.fall+.28):0;
   if(wagon)p.planks.forEach((board,i)=>{board.rotation.x=(i===0?.30:-.26)*breakAmt;});
   p.row.forEach((o,i)=>{
@@ -94,7 +99,8 @@ window.sceneReady=(async()=>{
    o.userData.wheels.forEach(w=>w.rotation.z=-(x-xs[i])/(wagon?.185:.135));
   });
   const clearSide=wagon?Math.min(.23,z+.28):z-.64;
-  const ownerLocation=path(t,[[0,-2.97,z+.05],[2.1,-2.97,z+.05],[4.50,-2.75,z+.045],[k.release-.3,-2.75,z+.045],[k.release+.38,-2.63,z+.045],[k.release+.66,-2.63,z+.045],[k.release+2.35,-3.37,clearSide],[25,-3.37,clearSide]],[[0,1.49],[k.release+.45,1.49],[k.release+1.0,-1.30],[k.release+2.36,-1.30],[k.release+2.92,.99]]);
+  const x0=xs[0];
+  const ownerLocation=path(t,[[0,x0-.81,z+.05],[2.1,x0-.81,z+.05],[4.50,x0-.59,z+.045],[k.release-.3,x0-.59,z+.045],[k.release+.38,x0-.47,z+.045],[k.release+.66,x0-.47,z+.045],[k.release+2.35,x0-1.21,clearSide],[25,x0-1.21,clearSide]],[[0,1.49],[k.release+.45,1.49],[k.release+1.0,-1.30],[k.release+2.36,-1.30],[k.release+2.92,.99]]);
   aim(a,ownerLocation,{yaw:mix(1.50,.66,e(t,k.release+2,k.release+4)),lean:.16*(1-e(t,k.release+.2,k.release+.7)),crouch:.52*e(t,2.55,4.9)*(1-e(t,k.release+.2,k.release+.8)),surface:wagon?slope(ownerLocation.x):.003,headTurn:.09});
   const grip=e(t,2.55,4.9)*(1-e(t,k.release+.17,k.release+.66));
   for(let j=0;j<2;j++)held(a,j,p.row[0],-.38,wagon?.655:.51,(j?-.12:.12),grip);
@@ -235,18 +241,22 @@ window.sceneReady=(async()=>{
  }
  const marbleContacts=new Map();
  function marbles(t,k,long,different){
-  const clear=e(t,1.68,2.48),park=e(t,2.48,3.82);
-  const pullX=1.235+.48*clear-.22*park,pullZ=.035-1.10*park;
-  p.catch.position.set(pullX,.042,pullZ);
+  // Pull from the handle side and park near the front. Walk around the
+  // outside of the parked basket, then around the head of the slide.
+  const points=[[0,1.86,.06],[1.68,1.86,.06],[2.48,2.26,.06],[3.82,2.11,1.00],
+   [4.19,2.11,1.00],[4.94,2.17,1.79],[5.38,1.79,1.97],[7.84,-1.68,1.92],
+   [8.48,-1.95,1.40],[9.49,-1.97,.08],[9.98,-1.64,-.35],
+   [k.release+.36,-1.64,-.35],[k.release+1.24,-1.93,-.49],[24,-1.93,-.49]];
+  const handler=VisitRig.path(Math.min(t,3.82),points);
+  p.catch.position.set(handler.x-.625,.042,handler.z-.025);
   p.gate.position.set(-1.11,1.170+.205*e(t,k.release-.30,k.release-.05),0);
-  const points=[[0,1.73,.06],[1.68,1.73,.06],[2.48,2.21,.06],[3.82,1.98,-1.04],
-   [4.35,1.82,-1.12],[6.9,-.43,-.76],[8.71,-1.64,-.35],[k.release+.36,-1.64,-.35],[k.release+1.24,-1.93,-.49],[24,-1.93,-.49]];
-  const yaw=[[0,-1.57],[3.82,-1.57],[4.44,-1.80],[6.9,-1.48],[8.66,.89],[k.release+.40,.89],[k.release+1.21,1.16]];
+  const yaw=[[0,-1.57],[3.82,-1.57],[4.45,.02],[4.98,-.38],[5.43,-1.57],
+   [7.71,-1.57],[8.52,-2.96],[9.42,-3.16],[9.97,-4.98],[k.release+.40,-5.39],[k.release+1.21,-5.12]];
   const bend=e(t,.56,1.49)*(1-e(t,3.82,4.21));
   aim(a,path(t,points,yaw),{look:.12,crouch:.53*bend});
   const grip=e(t,.61,1.58)*(1-e(t,3.82,4.10));
   for(let j=0;j<2;j++)held(a,j,p.catch,.212,.67,j?-.108:.108,grip);
-  held(a,0,p.gate,0,.085,-.26,e(t,8.75,9.55)*(1-e(t,k.release+.12,k.release+.29)));
+  held(a,0,p.gate,0,.085,-.26,e(t,9.77,10.22)*(1-e(t,k.release+.12,k.release+.29)));
   const press=e(t,k.release-.51,k.release-.10)*(1-e(t,k.release+.13,k.release+.34));
   const nudge=V(-1.29+.095*raw(t,k.release-.08,k.release+.16),1.19,.018);
   support(a,1,nudge,press,true);
@@ -376,10 +386,13 @@ window.sceneReady=(async()=>{
    focus.y=mix(focus.y,.54,near);
    if(id==='marbles'){
     const opener=1-e(t,3.45,5.85);
-    dir.set(mix(-1.65,-2.55,opener),1.77+.52*near,3.40);
+    dir.set(mix(-1.65,-2.55,opener),2.32+.35*near,3.40);
     focus.x=mix(mix(focus.x,different?1.65:1.29,near*.77),1.04,opener);
     width=mix(width,mix(6.0,4.60,e(t,.65,1.83)),opener);
-    const releaseView=e(t,6.9,8.6)*(1-e(t,k.release+.34,k.release+1.0));
+    const exitView=e(t,3.65,4.18)*(1-e(t,8.22,9.83));
+    width=mix(width,6.44,exitView);focus.x=mix(focus.x,.10,exitView);
+    focus.z=mix(focus.z,.72,exitView);dir.y+=.38*exitView;
+    const releaseView=e(t,8.35,9.87)*(1-e(t,k.release+.34,k.release+1.0));
     focus.x=mix(focus.x,.54,releaseView);width=mix(width,different?5.30:6.52,releaseView);
     dir.x=mix(dir.x,-.60,releaseView);dir.y+=.24*releaseView;
    }
@@ -392,6 +405,12 @@ window.sceneReady=(async()=>{
    if(id==='lunch'&&t>5.7&&t<k.terminal){const closer=e(t,5.7,7.4)*(1-e(t,k.terminal-1.2,k.terminal));width=mix(width,3.57,closer);focus.y=mix(focus.y,.91,closer);}
    if(id==='lunch'&&different){dir.x+=.64*near;dir.y+=.66*near;}
    focus.x=mix(focus.x,b.root.position.x-.28,.45*reaction);
+  }
+  if(id==='wagon'&&!greet&&!vista&&!memory){
+   const follow=e(t,k.release+.40,k.terminal+.58),close=e(t,k.release+1,k.fall+.05);
+   focus.set(mix(-1.03,1.71,follow),mix(.94,.58,close),mix(-.10,b.root.position.z*.54,follow));
+   dir.set(different?-1.05:.30,different?1.50+.74*close:1.17,3.45);
+   width=mix(8.66,different?4.23:4.12,close);
   }
   if(greet){
    const who=mode==='hello0'?a:b,loc=who.root.position.clone(),wave=e(time,.08,.72)*(1-e(time,2.08,2.94));
@@ -413,14 +432,15 @@ window.sceneReady=(async()=>{
   }
   if(vista){a.root.visible=b.root.visible=false;width=7.7;}
   const canvas=renderer.domElement,aspect=canvas.width/canvas.height;
+  width*=canvas.width/referenceWidth;
   shot.left=-width/2;shot.right=width/2;shot.top=width/aspect/2;shot.bottom=-shot.top;
   // Central action remains above the captions on both landscape and portrait.
   focus.y-=greet?.04:memory?0:.11;
   stage.backWall.visible=dir.z>0;
   shot.position.copy(focus).addScaledVector(dir.normalize(),15);shot.lookAt(focus);shot.updateProjectionMatrix();shot.updateMatrixWorld();
   renderer.render(scene,shot);
-  if(greet){const who=mode==='hello0'?a:b;return plate(shot,[who],who);}
+  if(greet){const who=mode==='hello0'?a:b;return plate(shot,[who],who,referenceWidth);}
   return memory?plate(shot,[a,b]):canvas;
  }
- window.drawStudy=draw;window.setStudioSize=(w,h)=>renderer.setSize(w,h);
+ window.drawStudy=draw;window.setStudioSize=(w,h,core=w)=>{renderer.setSize(w,h);referenceWidth=core;};
 })();

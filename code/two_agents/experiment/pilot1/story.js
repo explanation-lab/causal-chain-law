@@ -43,6 +43,8 @@ const OrchardStory=(()=>{
     const labels=shuffle(conditions.flatMap(c=>[c,c]));
     return shuffle(sample.map((context,i)=>({context,condition:labels[i]})));
   }
+  // Use the same desktop and tablet breakpoints as the Maplewood town films.
+  const filmLayout=aspect=>aspect<.97?'portrait':aspect<1.55?'landscape':'wide';
   const storyFile=(id,c)=>id+'-'+c;
   function visit(id,condition,position=1){
     const {name,cast}=contexts[id],cues=captions(id,condition);
@@ -62,6 +64,6 @@ const OrchardStory=(()=>{
       {id:'explore',key:'explore',file:'square-explore',movie:true,text:'Thanks! Let’s go meet some more kids.',autoAdvance:true},
       ...plan.flatMap((p,i)=>visit(p.context,p.condition,i+1).map(s=>({...s,lastVisit:i===plan.length-1}))),{id:'end',key:'end'}];
   }
-  return {contexts,conditions,conditionLabels,captions,makePlan,storyFile,visit,itinerary,filmTime:(id,c,t)=>t};
+  return {filmLayout,contexts,conditions,conditionLabels,captions,makePlan,storyFile,visit,itinerary,filmTime:(id,c,t)=>t};
 })();
 if(typeof module!=='undefined')module.exports=OrchardStory;

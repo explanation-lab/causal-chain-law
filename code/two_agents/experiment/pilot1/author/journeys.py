@@ -11,7 +11,8 @@ routes = {'marbles':('to-puddle',2.48),'bridge':('to-hill',1.45),
           'lunch':('to-picnic',1.14),'cart':('to-steps',1.04)}
 def encode(*args):
     subprocess.run([encoder,'-hide_banner','-loglevel','error','-y',*map(str,args)],check=True)
-for layout,old,size in [('landscape','tablet','960:720'),('portrait','portrait','720:960')]:
+for layout,old,size in [('landscape','tablet','960:720'),('portrait','portrait','720:960'),('wide','wide','1280:720')]:
+    if os.environ.get('LAYOUTS') and layout not in os.environ['LAYOUTS'].split(','): continue
     directory=here/'media/visits'/layout
     for id,(journey,cut) in routes.items():
         if os.environ.get('CONTEXTS') and id not in os.environ['CONTEXTS'].split(','): continue

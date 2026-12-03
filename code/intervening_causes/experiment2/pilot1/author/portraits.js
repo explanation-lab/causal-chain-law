@@ -39,10 +39,10 @@ function portraitPlate(renderer,scene){
       ctx.drawImage(ink,x,y);
     }
 
- return function(camera,people,outlined){
+ return function(camera,people,outlined,referenceWidth=renderer.domElement.width){
   const image=renderer.domElement,w=image.width,h=image.height;plate.width=w;plate.height=h;
   ctx.drawImage(image,0,0);if(outlined)silhouette(outlined.root,camera,w,h);
-  const font=Math.round(w*(outlined?.038:.045));ctx.font='bold '+font+'px system-ui';
+  const font=Math.round(referenceWidth*(outlined?.038:.045));ctx.font='bold '+font+'px system-ui';
   const labels=people.map(person=>{
    const at=person.head.localToWorld(new T.Vector3(0,.45,0)).project(camera);
    const width=ctx.measureText(person.name).width+font*.74;

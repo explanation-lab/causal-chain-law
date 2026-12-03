@@ -655,7 +655,7 @@ window.sceneReady=(async()=>{
    if(own&&id==='marbles'){dir=V(-.75,.35,.55).normalize();width=3.48;}
 
   }else{width=8.1;}
-  const ar=W/H,wide=ar>1,dist=width/(2*Math.tan(pi/12)*ar);
+  const ar=W/H,wide=ar>1,dist=width/(2*Math.tan(pi/12)*Math.min(ar,4/3));
   // The lower region is reserved for the participant's caption. On tall
   // tablets retain the feet and crossroads above that caption.
   aim.y-=wide?.21:.47;
