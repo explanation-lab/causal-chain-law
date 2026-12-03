@@ -13,7 +13,7 @@ window.sceneReady=(async()=>{
  const loader=new SchoolGLTFLoader(),glb=await loader.loadAsync('../../../experiment1/pilot2/author/'+(id==='wagon'?'orchard':id)+'.glb');
  scene.add(glb.scene);const node=n=>glb.scene.getObjectByName(T.PropertyBinding.sanitizeNodeName(n));
  glb.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material.roughness=.66;}});
- const namesToHide=['Loose stone','Orchard terrier','Distant storm','Yellow diamond kite','Turning pinwheel','Striped playground ball','Garden bumblebee',"Maya's phone",'Eli’s iPad','Open blue book','Zoe’s picture book',"Sam's scraped knee",...Array.from({length:6},(_,i)=>'Gust leaf '+i)];
+ const namesToHide=['Loose stone','Orchard terrier','Distant storm','Yellow diamond kite','Turning pinwheel','Striped playground ball','Garden bumblebee',"Maya's phone",'Eli’s iPad','Open blue book',"Sam's scraped knee",...Array.from({length:6},(_,i)=>'Gust leaf '+i)];
  namesToHide.forEach(n=>{const g=node(n);if(g)g.visible=false;});
  const cast=ctx.cast.map(n=>VisitRig.character(n,node(n)));
  // Evaluate the authored pose absolutely. Interactive chapter jumps and reverse
@@ -66,9 +66,9 @@ window.sceneReady=(async()=>{
  function grasp(w,item,points,weight=1){item.updateWorldMatrix(true,false);points.forEach((pt,j)=>hand(w,j,item.localToWorld(V(...pt)),weight));}
  function keypos(o,x,y,z){o.position.set(x,y,z);o.updateWorldMatrix(true,false);}
  function stream(o,src,dst,f){o.visible=f>.01;if(!o.visible)return;const delta=dst.clone().sub(src);o.position.copy(src).lerp(dst,.5);o.scale.set(f,delta.length(),f);o.quaternion.setFromUnitVectors(V(0,1,0),delta.normalize());}
- const tools={T,id,ctx,cast,props,node,V,ease,mix,rad,floor,walk,local,hand,grasp,keypos,stream};
+ const tools={T,id,ctx,cast,props,node,V,ease,mix,rad,floor,trajectory,walk,local,hand,grasp,keypos,stream};
  const stage=makeVisit(tools);
- const dir=V(...({wagon:[.24,.40,1],blocks:[.65,.39,1],shelf:[.05,.48,1],picnic:[.31,.48,1],puddle:[.10,.44,1],steps:[-.40,.55,1]}[id])).normalize();
+ const dir=V(...({wagon:[.24,.40,1],blocks:[.65,.39,1],shelf:[.05,.48,1],picnic:[.70,.47,1],puddle:[.10,.44,1],steps:[-.40,.55,1]}[id])).normalize();
  const camera=new T.OrthographicCamera(-1,1,1,-1,.05,220),portrait=portraitPlate(renderer,scene);
  const faceLight=new T.PointLight(0xffedc8,0,2);scene.add(faceLight);
  function frame(points,minimum=3.2,aspect=16/9){
@@ -90,6 +90,11 @@ window.sceneReady=(async()=>{
  }
  function shot(mode,t,c){
   const posed=mode.startsWith('hello')?0:t;
+  if(id==='steps'){
+   const sweep=(c==='B'||c==='C')&&mode==='story'?ease(t,8.60,12.25):0;
+   dir.set(-.40,.55,1).lerp(V(-1.44,.85,.67),sweep).normalize();
+  }
+  if(id==='picnic')dir.set(1.63,.88,.76).normalize();
   // Reuse the original maker's meticulously keyed grips and releases. Stop
   // before the old intervention; the new second and third roles have separate tracks.
   const original=id==='blocks'||id==='shelf'?16:24;
@@ -102,11 +107,17 @@ window.sceneReady=(async()=>{
    const close=frame([...cast.slice(1).flatMap(body),...result],3.7);
    const k=ease(t,7.6,10.6);box={center:wide.center.clone().lerp(close.center,k),width:mix(wide.width,close.width,k)};
    if(id==='wagon'){
-    // Keep the crest, Leo, the entire downhill run and the paving in one shot.
+    // Establish the entire hill. In B, stay with the wagon as it reaches the
+    // paving so the water coming over the rim can be read during Maya's run.
     box=frame([V(-5.95,3.62,-1.55),V(-5.55,5.36,-1.55),V(6.52,.21,1.33),V(6.30,1.91,.60),V(3.52,.28,2)],13.6);
+    if(c==='B'){
+     const bottom=frame([...cast.slice(1).flatMap(body),V(2.5,.24,-1.6),V(6.55,.22,1.42)],5.85);
+     const follow=ease(t,11.35,14.65);
+     box={center:box.center.clone().lerp(bottom.center,follow),width:mix(box.width,bottom.width,follow)};
+    }
    }
   }else if(mode.startsWith('hello')){
-   const i=Number(mode.slice(-1)),w=cast[i],busy=i===0||['Ben','Maya','Eli','Finn','Ivy','Tess'].includes(w.name);
+   const i=Number(mode.slice(-1)),w=cast[i],busy=i===0||['Ben','Maya','Eli','Finn','Ivy','Tess','Zoe'].includes(w.name);
    const wave=ease(t,.08,.58)*(1-ease(t,2.3,3.14));w.head.rotateY(.39*wave);w.head.rotateX(.12*Math.sin(t*4)*wave);
    if(!busy){const [sh,el]=w.arms[1];sh.rotation.z+=1.90*wave;el.rotation.z+=(.67+.31*Math.sin(t*8))*wave;}
    w.root.updateMatrixWorld(true);

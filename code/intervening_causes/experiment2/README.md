@@ -27,10 +27,10 @@ The quoted lines are the read-aloud text. Use the common opening, one ending, an
 | Take | What the child hears |
 | --- | --- |
 | A | “Maya walks up the hill with her bucket. Her bucket bumps the wagon handle. The wagon rolls down toward Sam. It bumps him. He falls on one knee.” |
-| B | “Maya is at the bottom. The wagon starts rolling toward her. She sees it coming and runs out of the way. Water splashes out of her bucket, all over the tiles. The wagon stops in the grass. Sam walks onto the wet tiles and slips onto one knee.” |
+| B | “The wagon starts rolling toward Maya. Maya sees it. She runs out of the way. Water splashes out of her bucket as she runs. The wagon stops in the grass. Sam walks onto the wet tiles and slips onto one knee.” |
 | C | “The wagon rolls into the grass and stops. Maya walks over to water the flowers. She tips her bucket. Some water spills onto the tiles. Sam walks onto the wet tiles and slips onto one knee.” |
 
-**Last line.** “Sam’s knee hurts.” Keep the entire hill in view while Leo pulls the wagon. In B, Maya waits at the bottom until the wagon comes toward her. Water spills during her run. Sam waits for the wheels to stop before crossing the wet tiles. In C, Maya deliberately waters the flowers after the wagon stops.
+**Last line.** “Sam’s knee hurts.” Keep the entire hill in view while Leo pulls the wagon. In B, Maya waits at the bottom until the wagon comes toward her. The pail hangs by its handle as she runs. Short splashes leave the full pail on her footfalls. Sam waits for the wheels to stop before crossing the wet tiles. In C, Maya deliberately waters the flowers after the wagon stops.
 
 ### 2. Maplewood School · Nora, Eli, June
 
@@ -51,22 +51,22 @@ The quoted lines are the read-aloud text. Use the common opening, one ending, an
 | Take | What the child hears |
 | --- | --- |
 | A | “Tess pushes the book cart alongside the shelf. The cart bumps the shelf. The box tips off and lands on Ben’s foot.” |
-| B | “Tess pushes the cart toward the end of the shelf. The box starts to tip, right in front of her cart. She turns the cart out of the way. The box falls into the bin. A wheel rolls over the end of Ben’s shoe.” |
-| C | “The box falls into the bin. It stays there. Tess puts the last book away. She turns the empty cart toward its parking spot. A wheel rolls over the end of Ben’s shoe.” |
+| B | “Tess pushes the cart toward the end of the shelf. The box tips toward Tess’s head. She ducks and pulls her cart back. The box falls into the bin. A wheel rolls over the end of Ben’s shoe.” |
+| C | “The box falls into the bin. It stays there. Tess puts the last book away. She pulls the empty cart toward its parking spot. A wheel rolls over the end of Ben’s shoe.” |
 
-**Last line.** “Ben’s foot hurts.” Ben sits reading, with his toe at the edge of the rug. In A the cart bumps the upright, the shelf jolts once, and the box falls. In B the cart is approaching the box when Tess steers clear. In C she steers to park after shelving her last book. The same front caster passes over Ben’s toe in B and C.
+**Last line.** “Ben pulls his foot back. His foot hurts.” Ben sits reading, with his toe at the edge of the rug. In A the cart bumps the upright, the shelf jolts once, and the box falls. In B the box tips as Tess passes the projecting end. She ducks and pulls the cart away. In C she backs the empty cart toward its parking spot after shelving her last book. The same caster passes over Ben’s toe in B and C. He draws his leg up and reaches for it.
 
 ### 4. Picnic Green · Ava, Finn, Zoe
 
-**Opening.** “Ava leaves the picnic basket at the edge of the table. Part of it sticks out. Finn brings a pitcher of juice. Zoe walks toward the end of the table.”
+**Opening.** “Ava puts the picnic basket at the end of the table. Part of it sticks out over the edge. Zoe sits on the ground, reading. Finn brings some juice.”
 
 | Take | What the child hears |
 | --- | --- |
-| A | “Zoe is right beside the basket. Finn sets down the juice. His hand bumps the table. The basket tips off. It bumps Zoe’s leg. She lands on her bottom.” |
-| B | “Zoe is right beside the basket. It tips toward her leg. Finn catches it with one hand. His pitcher tilts in his other hand. Juice spills on the tiles. He sets the basket on the bench. Zoe steps on the juice and slips onto her bottom.” |
-| C | “The basket tips onto the empty bench. It stays there. Zoe reaches the end of the table. Finn tips the pitcher to fill a cup. Some juice spills on the tiles. Zoe steps on the juice and slips onto her bottom.” |
+| A | “Finn walks up with his pitcher. His free hand bumps the basket. It falls off and bumps Zoe’s knee. Zoe puts her hand on her knee.” |
+| B | “Finn comes over with his pitcher. The basket tips toward Zoe. Finn catches it. Juice spills from his other hand. Zoe stands up with her book. She steps on the juice and slips onto one knee.” |
+| C | “The basket falls beside Zoe. She keeps reading. Finn pours a drink. Some juice spills on the tiles. Zoe stands up with her book. She steps on the juice and slips onto one knee.” |
 
-**Last line.** “Zoe’s bottom hurts.” Show the overhang with Zoe beside the end of the table before the basket tips in A and B. In B, Finn supports the falling basket with one hand and lowers it onto the bench. Juice spills from his other hand. In C the basket is already resting on the empty bench when Zoe arrives.
+**Last line.** “Zoe’s knee hurts.” Zoe is seated beside the same table in all three films. In B, Finn braces the tilting basket against the edge with his free hand while the pitcher in his other hand tips. In C, the basket comes to rest beside Zoe before Finn pours juice into a cup. She stands and steps onto the same wet spot in B and C.
 
 ### 5. Maplewood School Hallway · Omar, Ivy, Max
 
@@ -74,11 +74,11 @@ The quoted lines are the read-aloud text. Use the common opening, one ending, an
 
 | Take | What the child hears |
 | --- | --- |
-| A | “Ivy pushes her mop through the puddle. The mop spreads water onto the tile in front of Max. Max walks across the hall. His shoe slips on the wet tile. He lands on one knee.” |
-| B | “Ivy sees the puddle. She goes to get a towel to dry it. She pulls a towel from the pile. Another towel slips off. It lands on the dry floor behind her. As Ivy dries the spill, Max walks past. His shoe catches on the towel. He falls on one knee.” |
+| A | “Ivy pushes her mop through the puddle. The mop soaks up water and leaves a wet streak. Max walks across the hall. His shoe slips on the wet tile. He lands on one knee.” |
+| B | “Ivy sees the puddle. She goes to get a towel to dry it. She pulls a towel from the pile. Another towel slips off. It lands on the dry floor behind her. Ivy lays her towel on the spill. Max trips on the other towel and falls on one knee.” |
 | C | “Ivy mops up the spill. The tiles are dry. The bell rings. It’s time for gym. Ivy takes a towel for gym. Another towel slips off. It lands on the dry floor behind her. Max catches his shoe on the towel. He falls on one knee.” |
 
-**Last line.** “Max’s knee hurts.” Omar leaves along the dry back wall. In A the cotton mop head pushes water toward Max. In B Ivy takes a towel to dry the spill. In C the hall is dry and Ivy takes a towel for gym. The same second towel slips off the open shelf onto dry tile before Max gets there.
+**Last line.** “Max’s knee hurts.” Omar leaves along the dry back wall. In A the puddle shrinks with each pass of the mop. A thin sheen remains on the tiles along Max’s route. In B Ivy takes a towel to dry the spill. In C the hall is dry and Ivy takes a towel for gym. The same second towel slips off the open shelf onto dry tile before Max gets there.
 
 ### 6. Garden Steps · Lina, Theo, Milo
 
@@ -87,14 +87,14 @@ The quoted lines are the read-aloud text. Use the common opening, one ending, an
 | Take | What the child hears |
 | --- | --- |
 | A | “Theo walks past the edge of the marbles. His shoe bumps just one marble. It rolls out across the clear path. Milo steps on that marble and slips onto one knee.” |
-| B | “Theo sees the marbles. He wants the dustpan to pick them up. He moves the broom to reach the dustpan. He lets go. The broom tips over and lies across the path. Theo takes the dustpan. Milo walks past. Milo trips on the broom handle and falls on one knee.” |
-| C | “The marbles roll off the path and stop in the grass. It’s playtime. Theo wants his soccer ball. He moves the broom to reach his ball. He lets go. The broom tips over and lies across the path. Theo picks up his ball. Milo walks past. Milo trips on the broom handle and falls on one knee.” |
+| B | “Theo sees the marbles. He goes to get the toy box to put them in. He lifts the toy box. Its edge bumps the broom. The broom slips off the bench and lands across the path. Theo carries the box over to the marbles. Milo walks past. Milo trips on the broom handle and falls on one knee.” |
+| C | “The marbles roll off the path and stop in the grass. It’s playtime. Theo wants his soccer ball. He pushes the broom aside to reach his ball. The broom slips off the bench and lands across the path. Theo picks up his ball. Milo walks past. Milo trips on the broom handle and falls on one knee.” |
 
-**Last line.** “Milo’s knee hurts.” Keep the cluster outside both walking lines. In A, Theo’s toe nudges the outlying blue marble. Milo steps on it while he is still clear of the others. In B and C, Theo moves the broom to reach the dustpan or his soccer ball. The shaft is lying across the otherwise clear path before Milo walks up.
+**Last line.** “Milo’s knee hurts.” Spread the small marbles across the paving. Keep the larger blue marble at the outer edge. In A, Theo’s toe nudges the outlying blue marble. Milo steps on it while he is still clear of the others. In B he pulls out the toy box to collect the marbles, and the box knocks the broom off. In C he pushes the broom aside to reach his ball. The shaft is lying across the otherwise clear path before Milo walks up.
 
 ## What to check in a storyboard review
 
-Start with the hallway and garden. In the garden, ask “What made Milo fall?” and “What was Theo getting from the bench?” The dustpan in B and the ball in C give different reasons for moving the same broom.
+Start with the hallway and garden. In the garden, ask “What made Milo fall?” and “What was Theo getting from the bench?” The toy box for the spilled marbles in B and the soccer ball for playtime in C give different reasons for dislodging the same broom.
 
 - **Can viewers reconstruct B and C?** For the hallway, ask “What made Max fall?” and “Why did Ivy take a towel?” Then ask whether Ivy would still have taken a towel if the floor had been dry all along. Accept pointing or retelling. Use the same check with the other five pairs. The two-slide participant task stays as in Pilot 2.
 - **Could a difference come from how the later child behaves?** B may make Finn or Eli look especially helpful, or Maya or Tess especially reckless. Keep ordinary goals, pace, gaze, and expressions as similar as the actions allow. Ask separate viewers what the later child was trying to do and whether they could see the hurt child. If a B ending chiefly reads as a rescue or deliberate choice to endanger someone, revise it before animation.

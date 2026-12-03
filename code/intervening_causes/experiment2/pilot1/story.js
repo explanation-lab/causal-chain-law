@@ -18,10 +18,10 @@ const OrchardStory = (() => {
           [19.3, "It bumps him. He falls on one knee."]
         ],
         B: [
-          [9.6, "Maya is at the bottom. The wagon starts rolling toward her."],
-          [13.6, "She sees it coming and runs out of the way."],
-          [15.05, "Water splashes out of her bucket, all over the tiles."],
-          [17.2, "The wagon stops in the grass."],
+          [9.6, "The wagon starts rolling toward Maya."],
+          [12.82, "Maya sees it. She runs out of the way."],
+          [14.95, "Water splashes out of her bucket as she runs."],
+          [17.55, "The wagon stops in the grass."],
           [18.9, "Sam walks onto the wet tiles and slips onto one knee."]
         ],
         C: [
@@ -78,49 +78,50 @@ const OrchardStory = (() => {
         ],
         B: [
           [10.9, "Tess pushes the cart toward the end of the shelf."],
-          [13, "The box starts to tip, right in front of her cart."],
-          [14.3, "She turns the cart out of the way."],
+          [13.41, "The box tips toward Tess’s head."],
+          [14.48, "She ducks and pulls her cart back."],
           [15.65, "The box falls into the bin."],
           [17.85, "A wheel rolls over the end of Ben’s shoe."]
         ],
         C: [
           [10.5, "The box falls into the bin. It stays there."],
           [13.8, "Tess puts the last book away."],
-          [16.2, "She turns the empty cart toward its parking spot."],
+          [16.2, "She pulls the empty cart toward its parking spot."],
           [17.85, "A wheel rolls over the end of Ben’s shoe."]
         ]
       },
-      last: "Ben’s foot hurts."
+      last: "Ben pulls his foot back. His foot hurts."
     },
     picnic: {
       name: "Picnic Green", cast: ["Ava","Finn","Zoe"],
       lines: {
         opening: [
-          [0, "Ava leaves the picnic basket at the edge of the table."],
-          [4.5, "Part of it sticks out."],
-          [7, "Finn brings a pitcher of juice. Zoe walks toward the end of the table."]
+          [0, "Ava puts the picnic basket at the end of the table."],
+          [4.8, "Part of it sticks out over the edge."],
+          [7.45, "Zoe sits on the ground, reading. Finn brings some juice."]
         ],
         A: [
-          [12.8, "Zoe is right beside the basket."],
-          [14.6, "Finn sets down the juice."],
-          [17.08, "His hand bumps the table. The basket tips off."],
-          [18.57, "It bumps Zoe’s leg. She lands on her bottom."]
+          [12.55, "Finn walks up with his pitcher."],
+          [14.67, "His free hand bumps the basket."],
+          [16.15, "It falls off and bumps Zoe’s knee."],
+          [18.8, "Zoe puts her hand on her knee."]
         ],
         B: [
-          [12.8, "Zoe is right beside the basket."],
-          [14.5, "It tips toward her leg. Finn catches it with one hand."],
-          [16.05, "His pitcher tilts in his other hand. Juice spills on the tiles."],
-          [18, "He sets the basket on the bench."],
-          [19.85, "Zoe steps on the juice and slips onto her bottom."]
+          [12.7, "Finn comes over with his pitcher."],
+          [14.25, "The basket tips toward Zoe."],
+          [15.48, "Finn catches it. Juice spills from his other hand."],
+          [18.23, "Zoe stands up with her book."],
+          [20.27, "She steps on the juice and slips onto one knee."]
         ],
         C: [
-          [10.45, "The basket tips onto the empty bench. It stays there."],
-          [13.5, "Zoe reaches the end of the table."],
-          [15, "Finn tips the pitcher to fill a cup. Some juice spills on the tiles."],
-          [19.85, "Zoe steps on the juice and slips onto her bottom."]
+          [10.25, "The basket falls beside Zoe."],
+          [12.29, "She keeps reading."],
+          [14.30, "Finn pours a drink. Some juice spills on the tiles."],
+          [18.23, "Zoe stands up with her book."],
+          [20.27, "She steps on the juice and slips onto one knee."]
         ]
       },
-      last: "Zoe’s bottom hurts."
+      last: "Zoe’s knee hurts."
     },
     puddle: {
       name: "Maplewood School Hallway", cast: ["Omar","Ivy","Max"],
@@ -132,7 +133,7 @@ const OrchardStory = (() => {
         ],
         A: [
           [10, "Ivy pushes her mop through the puddle."],
-          [13.7, "The mop spreads water onto the tile in front of Max."],
+          [13.37, "The mop soaks up water and leaves a wet streak."],
           [17.4, "Max walks across the hall."],
           [20.1, "His shoe slips on the wet tile. He lands on one knee."]
         ],
@@ -140,8 +141,8 @@ const OrchardStory = (() => {
           [9.4, "Ivy sees the puddle. She goes to get a towel to dry it."],
           [14.5, "She pulls a towel from the pile. Another towel slips off."],
           [16.6, "It lands on the dry floor behind her."],
-          [18.65, "As Ivy dries the spill, Max walks past."],
-          [20, "His shoe catches on the towel. He falls on one knee."]
+          [18.13, "Ivy lays her towel on the spill."],
+          [20.09, "Max trips on the other towel and falls on one knee."]
         ],
         C: [
           [9.15, "Ivy mops up the spill. The tiles are dry."],
@@ -168,19 +169,19 @@ const OrchardStory = (() => {
           [19.8, "Milo steps on that marble and slips onto one knee."]
         ],
         B: [
-          [10.6, "Theo sees the marbles. He wants the dustpan to pick them up."],
-          [13.15, "He moves the broom to reach the dustpan."],
-          [15.78, "He lets go. The broom tips over and lies across the path."],
-          [18.25, "Theo takes the dustpan. Milo walks past."],
-          [20, "Milo trips on the broom handle and falls on one knee."]
+          [9.52, "Theo sees the marbles. He goes to get the toy box to put them in."],
+          [14.10, "He lifts the toy box. Its edge bumps the broom."],
+          [15.66, "The broom slips off the bench and lands across the path."],
+          [17.36, "Theo carries the box over to the marbles. Milo walks past."],
+          [19.80, "Milo trips on the broom handle and falls on one knee."]
         ],
         C: [
           [9.6, "The marbles roll off the path and stop in the grass."],
           [12.5, "It’s playtime. Theo wants his soccer ball."],
-          [14.05, "He moves the broom to reach his ball."],
-          [16.12, "He lets go. The broom tips over and lies across the path."],
-          [18.3, "Theo picks up his ball. Milo walks past."],
-          [20, "Milo trips on the broom handle and falls on one knee."]
+          [14.08, "He pushes the broom aside to reach his ball."],
+          [15.66, "The broom slips off the bench and lands across the path."],
+          [17.36, "Theo picks up his ball. Milo walks past."],
+          [19.80, "Milo trips on the broom handle and falls on one knee."]
         ]
       },
       last: "Milo’s knee hurts."
@@ -197,10 +198,10 @@ const OrchardStory = (() => {
   const replayWindows={
     wagon:{"A":[[12.8,15.4],[16.8,21.4]],"B":[[10.8,12.8],[13.55,17.65],[18.6,22.1]],"C":[[10.35,13.1],[15.3,18.1],[19.35,22]]},
     blocks:{"A":[[12.5,14.15],[16.5,19.7]],"B":[[11.9,15.05],[17.2,20.95]],"C":[[10.7,12.9],[16,20.95]]},
-    shelf:{"A":[[15.3,19.6]],"B":[[12.6,16.1],[17.4,20.35]],"C":[[10.63,12.68],[14.4,16.2],[17.4,20.35]]},
-    picnic:{"A":[[14.75,16.47],[17.15,20.28]],"B":[[13.55,18.22],[19.16,21.25]],"C":[[10.75,12.2],[15.2,17.8],[19.16,21.25]]},
+    shelf:{"A":[[15.3,19.6]],"B":[[13.12,16.25],[17.8,20.49]],"C":[[10.63,12.68],[14.4,16.2],[17.4,20.35]]},
+    picnic:{"A":[[14.45,17.84]],"B":[[14.35,17.77],[18.70,21.77]],"C":[[10.6,12.45],[15.42,17.78],[18.70,21.77]]},
     puddle:{"A":[[10.6,15.15],[18.8,21.53]],"B":[[11.05,12.84],[14.75,17.5],[18.82,21.54]],"C":[[10.35,13.64],[16.46,18.49],[19.1,21.54]]},
-    steps:{"A":[[14.65,17.1],[18.24,21.3]],"B":[[11.25,12.93],[13.77,17.43],[18.48,21.31]],"C":[[10.8,13],[14.25,17.4],[18.48,21.31]]}
+    steps:{"A":[[14.65,17.1],[18.24,21.3]],"B":[[10.4,12.25],[14.35,16.78],[17.6,18.93],[19.35,21.31]],"C":[[10.85,12.9],[14.35,16.78],[17.6,18.93],[19.35,21.31]]}
   };
   function recap(id,c){return [[2.4,4.6],...replayWindows[id][c]];}
   function makePlan(ids,shuffle){
