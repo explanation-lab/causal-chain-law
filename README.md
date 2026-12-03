@@ -2,6 +2,8 @@
 
 The first two Maplewood pilots are in [Intervening Causes, Experiment 1](code/intervening_causes/experiment1/). [Two Agents, Study 1](code/two_agents/experiment/pilot1/index.html) uses the same Maplewood playground with one slide. Its reviewer includes six contexts with A, B, and C versions. The [recording script](code/two_agents/experiment/pilot1/script.html) follows the participant captions.
 
+[Two Agents, Experiment 2, Pilot 1](code/two_agents/experiment2/pilot1/index.html) crosses chain length (short or long) with the danger that causes the injury (original or different). Each participant visits six places and sees three short chains, three long chains, three original dangers, and three different dangers. Open **Show reviewer** to compare the four versions at any location. The [recording script](code/two_agents/experiment2/pilot1/script.html) includes all 24 stories.
+
 [Intervening Causes, Experiment 2 Pilot 1](code/intervening_causes/experiment2/pilot1/index.html) uses the same two-slide task. Open **Show reviewer** to compare the three endings at each of the six places. The [Experiment 2 recording script](code/intervening_causes/experiment2/pilot1/script.html) gives the lines and chapter times.
 
 [Open Pilot 2](code/intervening_causes/experiment1/pilot2/index.html) · [Pilot 2 recording script](code/intervening_causes/experiment1/pilot2/script.html)
