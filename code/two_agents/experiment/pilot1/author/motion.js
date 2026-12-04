@@ -210,7 +210,7 @@ window.sceneReady=(async()=>{
     // backwards to its front edge; only the seated hips go above the wood.
     const back=part(t,16.96,17.60),sit=part(t,17.61,18.42);
     const breakSeat=part(t,19.24,19.93);
-    loc={x:h,z:z+1.04-.182*back-.308*sit+.045*breakSeat};
+    loc={x:h,z:z+1.04-.182*back-.204*sit+.153*breakSeat};
     yaw=mix(pi/2,0,part(t,16.32,16.94));
    }
   }else{
@@ -227,8 +227,10 @@ window.sceneReady=(async()=>{
   const fall=part(t,contact+.07,contact+.80),slip=part(t,contact,contact+.18)*(1-.88*part(t,contact+.3,contact+1.1));
   let sitting=0,lift=0;
   if(picnic){
-   if(A){sitting=part(t,contact+.05,contact+.72);lift=-.642*sitting;}
-   else{const sit=part(t,17.61,18.42),collapse=part(t,19.24,19.93);sitting=sit;lift=-.224*sit-.41*collapse;}
+   // The bottom of Zoe’s trousers is .54 m above her rig origin.
+   // Support that surface on the bench (.452 m), then on the path.
+   if(A){sitting=part(t,contact+.05,contact+.72);lift=-.493*sitting;}
+   else{const sit=part(t,17.61,18.42),collapse=part(t,19.24,19.93);sitting=sit;lift=-.062*sit-.446*collapse;}
   }
   const bench=picnic&&!A;
   return {loc,contact,opt:{yaw,slip:bench?0:slip,fall:picnic?0:fall,sitting,lift,
@@ -246,7 +248,7 @@ window.sceneReady=(async()=>{
    const skid=part(t,16.06,16.58),down=part(t,16.45,16.99),weight=part(t,15.90,16.09);
    for(let j=0;j<2;j++){
     const side=j?1:-1;
-    const sole=V(g-.36+(j?.39:.045)*skid+.065*down,.106+.023*Math.sin(pi*down),m-side*.112+.082*down);
+    const sole=V(g-.36+(j?.40:.22)*skid+.14*down,.015+b.soles[j].offset+.024*Math.sin(pi*down),m-side*.125+.084*down);
     placeShoe(b,j,sole,yaw,weight);
    }
    b.root.updateMatrixWorld(true);
@@ -255,8 +257,9 @@ window.sceneReady=(async()=>{
    const turn=part(t,16.32,16.94),stance=part(t,16.32,16.56);
    for(let j=0;j<2;j++){
     const side=j?1:-1,k=part(t,j?17.19:16.94,j?17.61:17.32);
-    const foot=V(h+side*.112*turn,.085+.065*Math.sin(pi*k)+.04*Math.sin(pi*turn),
-     z+1.04-side*.112*(1-turn)-.142*k+.035*part(t,19.28,19.95));
+    const fall=part(t,19.24,19.93);
+    const foot=V(h+side*(.112+.035*fall)*turn,.004+b.soles[j].offset+.065*Math.sin(pi*k)+.04*Math.sin(pi*turn)+.042*Math.sin(pi*fall),
+     z+1.04-side*.112*(1-turn)-.142*k-.079*part(t,17.62,18.40)+(.362+.035*j)*fall);
     placeShoe(b,j,foot,yaw,stance);
    }b.root.updateMatrixWorld(true);
   }
@@ -414,12 +417,12 @@ window.sceneReady=(async()=>{
    supportFeet(b,feet,0);return;
   }
   if(t<18.00)return;
-  // Ben loads the cracked board with his toe. He pulls that foot back as
-  // the board tips and lands on the intact course behind the opening.
-  const reach=part(t,18.00,18.48),retract=part(t,18.55,19.12),kneel=part(t,18.70,19.28);
+  // The near knee lands on intact wood as the other foot drops between
+  // the broken ends. The backing below the opening catches the shoe.
+  const reach=part(t,18.00,18.52),drop=part(t,18.58,18.94),hit=part(t,18.62,19.02);
   const deck=.2725,yaw=pi/2;
-  const feet=[{x:mix(.62,.855,reach)-.31*retract,y:deck+b.soles[0].offset+.084*Math.sin(pi*reach)+.115*Math.sin(pi*retract),z:z+.118,yaw},
-   {x:.38-.22*kneel,y:deck+b.soles[1].offset,z:z-.124,yaw}];
+  const feet=[{x:.35,y:deck+b.soles[0].offset,z:z+.118,yaw},
+   {x:mix(.61,.961,reach),y:deck+b.soles[1].offset+.084*Math.sin(pi*reach)-.1875*drop,z:z-.124,yaw}];
   if(t<18.22){
    const blend=part(t,18,18.22);
    feet.forEach((f,j)=>{
@@ -428,10 +431,16 @@ window.sceneReady=(async()=>{
     f.y=Math.max(deck+b.soles[j].offset,mix(sole.y,f.y,blend));
    });
   }
-  if(t>18.22)b.root.position.x=mix(loc.x,.60+.15*reach-.18*retract,part(t,18.22,18.51));
-  b.root.position.y=mix(b.root.position.y,deck-.255,kneel);b.root.updateMatrixWorld(true);
+  b.root.position.x=mix(loc.x,.72+.070*drop,part(t,18.22,18.51));
+  b.root.position.z=mix(loc.z,z,part(t,18.22,18.51));
+  b.root.rotation.y=yaw;
+  b.root.position.y=mix(b.root.position.y,deck-.361,hit);
+  b.body.rotation.x=.36*hit+.14*Math.sin(pi*hit);
+  b.head.rotation.x=.10+.40*hit;
+  b.root.updateMatrixWorld(true);
   supportFeet(b,feet,yaw,1,true);
-  support(b,0,b.legs[0][1].localToWorld(V(-.066,.032,.090)),kneel);
+  support(b,0,b.legs[0][1].localToWorld(V(-.050,.045,.080)),part(t,18.98,19.58));
+
  }
  function owner(t){
   const {loc,opt}=ownerRoute(t);
@@ -470,7 +479,7 @@ window.sceneReady=(async()=>{
   }else if(id==='wagon'){
    const travel=wagonTravel(t);p.wagon.position.set(-2.38,.003,wagonStart+travel);
    for(const wheel of p.wagonWheels)wheel.rotation.x=travel/.174;
-   const drop=!A?part(t,18.53,18.82):0;p.board.forEach((o,i)=>{o.rotation.z=(i?1:-1)*.99*drop;});
+   const drop=!A?part(t,18.52,18.78):0;p.board.forEach((o,i)=>{o.rotation.z=(i?1:-1)*1.50*drop;});
   }else if(id==='blocks'){
    const [base,middle,top]=p.blocks;
    const one=part(t,2.23,3.91),two=part(t,6.25,8.17);
@@ -611,8 +620,8 @@ window.sceneReady=(async()=>{
    }
    if(id==='wagon'&&c!=='A'&&t>=15.7){
     const closer=part(t,15.7,17.27);
-    dir.lerp(V(.74,.50,.91).normalize(),closer).normalize();
-    aim.lerp(V(b.root.position.x+.08,.90,z),closer);width=mix(width,3.58,closer);
+    dir.lerp(V(.32,.43,1).normalize(),closer).normalize();
+    aim.lerp(V(b.root.position.x+.10,1.04,z),closer);width=mix(width,3.35,closer);
    }
    if(id==='bridge'&&(t<10.46||c==='A')){
     dir=V(-.67,1.06,.66).normalize();aim.set(g-.30,1.02,m-.52);width=4.78;

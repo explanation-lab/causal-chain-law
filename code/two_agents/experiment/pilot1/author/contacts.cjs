@@ -5,7 +5,7 @@ const base=process.env.STUDIO_URL||'http://127.0.0.1:8361/code/two_agents/experi
 
 async function inspect(page,id){
  await page.goto(base+'?context='+id);await page.evaluate(()=>sceneReady);
- return page.evaluate(id=>{
+ return page.evaluate(async id=>{
   const {T,V,props,blindWalls,blindTurn,failX,altZ}=stage;
   const {visitor,owner,palm,poseStory}=storyRig,metrics={};
   const sample=(t,c)=>{poseStory(t,c);stage.scene.updateMatrixWorld(true);};
@@ -81,11 +81,18 @@ async function inspect(page,id){
      sample(t,c);if(visitor.legs.some(leg=>leg[2].getWorldPosition(V()).z<edge+.11))
       throw Error('Zoe walks through the bench');
     }
-    const hip=visitor.legs[0][0].getWorldPosition(V());
-    if(!(hip.y>=.44&&hip.y<.50&&hip.z<edge&&hip.z>altZ+.16&&Math.abs(props.seatHalves[0].rotation.z)<.001))
-     throw Error('Zoe must sit on the intact bench before it breaks');
-    sample(20,c);if(visitor.legs[0][0].getWorldPosition(V()).y>.12||Math.abs(props.seatHalves[0].rotation.z)<.55)
-     throw Error('Bench must split under Zoe');
+    const seat=visitor.root.getObjectByName('Seat_of_trousers002');
+    const bottom=()=>new T.Box3().setFromObject(seat,true).min.y;
+    if(Math.abs(bottom()-.452)>.006||Math.abs(props.seatHalves[0].rotation.z)>.001)
+     throw Error('Zoe’s trousers must rest on the intact bench');
+    for(let f=390;f<510;f++){
+     sample(f/24,c);
+     for(const leg of visitor.legs)if(new T.Box3().setFromObject(leg[0],true).min.y<-.001)
+      throw Error('A leg goes below the ground at '+f/24);
+    }
+    if(Math.abs(bottom()-.004)>.008||Math.abs(props.seatHalves[0].rotation.z)<.55)
+     throw Error('Zoe must land on her bottom after the seat splits');
+
    }
   }
   if(id==='cart'){
@@ -113,8 +120,10 @@ async function inspect(page,id){
    sample(0,'B');
    const intact=new T.Box3().setFromObject(props.board[0]).union(new T.Box3().setFromObject(props.board[1]));
    let intrusion=0;
+   const inside=V(),wood=props.board.map(hinge=>hinge.children[0]);
    for(const c of ['B','C'])for(let frame=c==='B'?240:420;frame<540;frame++){
     sample(frame/24,c);
+    const local=wood.map(half=>half.matrixWorld.clone().invert());
     for(const {mesh,points} of vertices)for(const point of points){
      const v=point.clone().applyMatrix4(mesh.matrixWorld);
      let surface=.002;
@@ -122,9 +131,14 @@ async function inspect(page,id){
      if(v.z>=intact.min.z&&v.z<=intact.max.z){
       surface=intact.max.y;
       if(v.x>=intact.min.x&&v.x<=intact.max.x){
-       const angle=Math.abs(props.board[0].rotation.z);
-       const edge=Math.min(v.x-intact.min.x,intact.max.x-v.x);
-       surface=Math.max(.085,.22+.0525/Math.cos(angle)-edge*Math.tan(angle));
+       // Transform into each actual finite plank. A tilted upper plane
+       // extended across the opening would reject a shoe in clear air.
+       surface=Math.abs(v.x-1)<.10?.085:.004;
+       for(let i=0;i<wood.length;i++){
+        inside.copy(v).applyMatrix4(local[i]);
+        const depth=Math.min(...['x','y','z'].map(k=>(.5-Math.abs(inside[k]))*wood[i].scale[k]));
+        intrusion=Math.max(intrusion,depth);
+       }
       }
      }
      intrusion=Math.max(intrusion,surface-v.y);
@@ -132,6 +146,17 @@ async function inspect(page,id){
    }
    metrics.boardwalkPenetration=intrusion;
    if(intrusion>.006)throw Error('Shoe crosses a board by '+intrusion+' metres');
+   for(const condition of ['B','C']){
+    sample(18.52,condition);const before=visitor.legs[1][2].getWorldPosition(V()).y;
+    sample(19.46,condition);const after=visitor.legs[1][2].getWorldPosition(V());
+    if(before-after.y<.17||Math.abs(after.x-1)>.12)throw Error('Ben’s foot must drop into the opening');
+    let gap=Infinity;
+    for(const {mesh,points} of vertices)for(const point of points){
+     const v=point.clone().applyMatrix4(mesh.matrixWorld);
+     if(v.x>.594&&v.x<.75&&v.z>altZ+.01&&v.z<altZ+.22)gap=Math.min(gap,v.y-intact.max.y);
+    }
+    if(gap<-.003||gap>.008)throw Error('The near knee misses the intact board by '+gap);
+   }
    // Compare the moving shoe mesh and wagon back at the instant of the kick.
    sample(6.96,'A');
    const shoe=owner.legs[1][2],rear=new T.Box3(V(-.325,.295,-.708),V(.325,.549,-.640));
@@ -158,11 +183,25 @@ async function inspect(page,id){
    metrics.shinToWagon=distances;
    if(!(distances.A<.075&&distances.B>.17))throw Error('Bump and dodge '+JSON.stringify(distances));
   }
+  if(['wagon','bridge','cart'].includes(id)){
+   const draw=await createVisitCamera();
+   for(const [i,child] of [owner,visitor].entries()){
+    draw('hello'+i,1.75,'A',4.125);
+    const shoes=child.legs.map(leg=>new T.Box3().setFromObject(leg[2],true));
+    for(const shoe of shoes){
+     if(id==='wagon'){
+      if(shoe.min.y<.2725||shoe.min.y>.295||shoe.min.z<altZ-.90||shoe.max.z>altZ+.90)
+       throw Error(child.name+' must be standing on the boardwalk');
+     }else if(shoe.min.z<2.64+.13||shoe.min.y<-.031||shoe.min.y>-.005)
+      throw Error(child.name+' must be on the grass clear of the stone border');
+    }
+   }
+  }
   return metrics;
  },id);
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--use-angle=metal']});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--allow-file-access-from-files','--enable-unsafe-swiftshader','--use-angle=metal']});
  try{for(const id of ['marbles','bridge','wagon','blocks','lunch','cart']){
   const p=await browser.newPage({viewport:{width:384,height:288}});const m=await inspect(p,id);
   if(m.B){for(const c of ['B','C'])assert(m[c].visibleAtContact&&m[c].secondsFromReveal<1.05,id+' '+c+' corner '+JSON.stringify(m[c]));}

@@ -29,7 +29,7 @@ const OrchardStory=(()=>{
     const s=source[id],lines=[s[c==='C'?4:3],s[5],s[6],s[{A:7,B:8,C:9}[c]],c==='A'?s[10]:s[11],c==='A'?null:s[12],s[13]];
     const at=times.slice();
     if(c!=='A'&&['marbles','bridge','blocks','cart'].includes(id)){at[4]=id==='cart'?16.24:15.18;at[5]=id==='cart'?18.72:17.92;at[6]=id==='cart'?20.84:20.18;}
-    if(id==='wagon'){at[1]=2.38;at[2]=6.55;at[3]=c==='A'?4.52:9.16;if(c==='A'){at[4]=8.14;at[6]=10.36;}}
+    if(id==='wagon'){at[1]=2.38;at[2]=6.55;at[3]=c==='A'?4.52:9.16;if(c==='A'){at[4]=8.14;at[6]=10.36;}else{at[5]=18.34;at[6]=19.85;lines[5]='The board breaks!';lines[6]='Ben hits his knee on the next board. Ouch!';}}
     if(id==='bridge'){at[1]=2.54;at[2]=6.60;at[3]=c==='A'?4.80:9.56;if(c==='A'){at[4]=7.78;at[6]=10.25;}}
     if(id==='blocks'){at[1]=2.25;at[2]=6.15;}
     if(id==='lunch'&&c==='B')at[3]=8.85;

@@ -238,11 +238,13 @@ const stage=(()=>{
   bar(wagon,V(0,.27,.68),V(0,.78,.79),.024,0x43525b);
   tube(wagon,[[-.10,.81,.80],[-.09,.88,.81],[.09,.88,.81],[.10,.81,.80],[0,.78,.79],[-.10,.81,.80]],.021,0x43525b);
   props.board=[];
-  box(scene,.0,.04,altZ,12,.09,1.77,0x725d50);
+  // Leave the broken plank room to fold down on each side of a stringer.
+  for(const [left,right] of [[-6,.78],[1.22,6]])box(scene,(left+right)/2,.04,altZ,right-left,.09,1.77,0x725d50);
+  box(scene,1,.04,altZ,.20,.09,1.77,0x8b684d);
   for(const zz of [-.78,.78])box(scene,.05,.11,altZ+zz,12,.19,.1,0x795c46);
   for(let i=-15;i<=11;i++){const x=1+i*.45;if(i){box(scene,x,.22,altZ,.437,.105,1.80,i%2?0xc69160:0xd7a570);continue;}
-   for(const side of [-1,1]){const hinge=group();hinge.position.set(x+side*.217,.22,altZ);
-    box(hinge,-side*.11,0,0,.217,.105,1.8,0xd2a06f);props.board.push(hinge);}}
+   for(const side of [-1,1]){const hinge=group();hinge.position.set(x+side*.217,.2725,altZ);
+    box(hinge,-side*.11,-.0525,0,.217,.105,1.8,0xd2a06f);props.board.push(hinge);}}
  }else if(id==='blocks'){
   // Low cabinets form a real opening just wider than the base.
   for(const [zz,length] of [[-2.43,.93],[-.35,.93]]){
@@ -270,8 +272,8 @@ const stage=(()=>{
   props.seatHalves=[-1,1].map(side=>{
    const pivot=group(props.second.group);pivot.position.set(side*.91,.40,.41);
    const outline=new T.Shape();outline.moveTo(0,-.257);outline.lineTo(-side*.87,-.257);
-   for(let k=0;k<=6;k++)outline.lineTo(-side*(.91+(k%2?.047:-.039)),-.257+k*.0857);
-   outline.lineTo(0,.257);outline.closePath();
+   for(let k=0;k<=6;k++)outline.lineTo(-side*(.91+(k%2?.047:-.039)),-.257+k*.083);
+   outline.lineTo(0,.241);outline.closePath();
    const seat=mesh(pivot,new T.ExtrudeGeometry(outline,{depth:.102,bevelEnabled:false}),plank,0,.052,0);
    seat.rotation.x=Math.PI/2;return pivot;
   });props.wet=group();props.wet.position.set(gateX,.021,mainZ);

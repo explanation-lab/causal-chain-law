@@ -175,6 +175,7 @@ window.sceneReady=(async()=>{
   const angles=tipping.angles(t,k,long,rest,k.terminal);
   angles[0]-=.38*(1-e(t,2.70,4.70));
   p.row.forEach((o,i)=>{
+   o.visible=true;
    const active=long||i===0,angle=angles[i],offset=tipping.offset(angle);
    o.position.set((active?base+spacing*i:-1.75+i*.43)+offset[0],ground+offset[1],active?lane:-1.21);
    o.rotation.set(0,0,-angle);
@@ -445,6 +446,7 @@ window.sceneReady=(async()=>{
  }
  window.visitCast=[a,b];
  window.welcomePose=(marks,turns,t)=>{
+  if(id==='bridge')for(const scooter of p.row)scooter.visible=false;
   for(const [i,w] of [a,b].entries()){
    const [x,z,surface=0]=marks[i],r=turns[i];
    if(id==='bridge'&&i===1){

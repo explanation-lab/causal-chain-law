@@ -20,6 +20,7 @@ async function renderVisits(root,args=[]){
     ...S.conditions.map((c,i)=>['return',c,id+'-out'+(i?'-'+c:''),8])];
   for(const [mode,c,name,duration] of clips){
    if(args.includes('--returns-only')&&mode!=='return')continue;
+   if(args.includes('--welcome-only')&&mode==='return')continue;
    if(args.includes('--greetings-only')&&!mode.startsWith('hello'))continue;
    const tasks=layouts.map(l=>({layout:l,dir:path.join(root,'media/visits',l)}));
    for(const task of tasks)await fs.mkdir(task.dir,{recursive:true});
