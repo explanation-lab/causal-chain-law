@@ -57,7 +57,6 @@ async function main(){
    await page.evaluate(({width,height,core})=>setStudioSize(width,height,core),master);
    const only=process.env.TAKES?.split(',')||story.conditions;
    for(const c of only){await renderClip(page,id,'story',c,story.storyFile(id,c),story.duration);console.log(id,c,'story');}
-   for(const [i,name] of story.contexts[id].cast.entries())await renderClip(page,id,'hello'+i,story.conditions[0],id+'-hello-'+i,3.125);
    for(const layout of selected){
     const [w,h]=layouts[layout];
     const vista=await page.evaluate(([w,h,c])=>{setStudioSize(w,h,w>960?960:w);return drawStudy('vista',0,c).toDataURL('image/jpeg',.94).split(',')[1];},[w,h,story.conditions[0]]);
@@ -70,4 +69,7 @@ async function main(){
   }
  }finally{await browser.close();}
 }
-main().catch(e=>{console.error(e);process.exitCode=1;});
+const renderVisits=require('../../../experiment/pilot1/author/render_visits.cjs');
+main().then(()=>{
+ if(!samples)return renderVisits(root,process.argv.slice(2).flatMap(arg=>arg==='--greetings'?['--greetings-only','--rebuild']:[arg]));
+}).catch(e=>{console.error(e);process.exitCode=1;});

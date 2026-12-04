@@ -92,6 +92,7 @@ const SlideYard=(()=>{
       const d=Math.min(devicePixelRatio||1,1.65);
       if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
       ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+      const memory=host.classList.contains('with-memory');
       const base=Math.min(w/(solo?6.75:10.30),h/(portrait?6.40:5.90)),anim=state.animation;
       const look=state.selected||(anim&&!anim.both?anim.name:null),focused=lanes.find(l=>l.name===look);
       const want=focused?focused.x*.18:0,wantZoom=focused?1:0,now=performance.now(),dt=Math.min(80,now-cameraTime);
@@ -104,9 +105,18 @@ const SlideYard=(()=>{
       const cut=L.approach,returning=transfer?Math.max(0,Math.min(1,(anim.time-2.73)/.25)):0;
       const close=transfer&&anim.time>=cut?1-returning*returning*(3-2*returning):0;
       const wideK=base*(1+.045*zoom),closeK=Math.min(w/4.92,h/(portrait?6.85:5.85));
-      const k=wideK+(closeK-wideK)*close;
+      // In test trials the reminder and its caption have their own space.
+      // Reserve room above the landing for the overhead badge, including the
+      // slight rise when the rider steps back. Keep the exit inside the stage.
+      const safeTop=memory?Math.min(59,h*.12):0;
+      const badgeHeight=memory?Math.max(58,labels.get(donors[0]).querySelector('.yard-badge').offsetHeight):0;
+      const headroom=info.height+Math.max(-info.entry[1],-info.bay[1])+.16;
+      const runout=1.60;
+      const scale=wideK+(closeK-wideK)*close;
+      const k=memory?Math.min(scale,(h-safeTop-badgeHeight-12)/(headroom+runout)):scale;
       const center=view+((focused?.x??0)-view)*close;
-      const floor=h*((host.classList.contains('with-memory')?(portrait?.475:.52):portrait?.548:.59)+.020*close);
+      const floor=memory?(safeTop+badgeHeight+headroom*k+h-12-runout*k)/2:
+        h*((portrait?.548:.59)+.020*close);
       const project=(l,u,v)=>[w/2+(l.x+l.side*u-center)*k,floor+v*k];
       ground.style.transformOrigin='50% '+floor+'px';
       ground.style.transform='translateX('+(-center*k*.19)+'px) scale('+(1+.034*zoom+.22*close)+')';
@@ -210,7 +220,12 @@ const SlideYard=(()=>{
       actor(guest,anim?.outcome==='other'?guestLane:homeLane,guestPose,true,1-reset,reset<.5);
       if(reset)actor(guest,homeLane,pose('ground'),true,reset,reset>=.5);
     }
-    const observer=new ResizeObserver(draw);observer.observe(host);
+    const footer=host.querySelector('.ride-footer');
+    const observer=new ResizeObserver(()=>{
+      if(host.classList.contains('with-memory'))host.style.setProperty('--footer-height',footer.offsetHeight+'px');
+      draw();
+    });
+    observer.observe(host);observer.observe(footer);
     return {update(next){state=next;draw();},
       stop(){running=false;cancelAnimationFrame(cameraFrame);observer.disconnect();}};
   }

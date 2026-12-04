@@ -2,6 +2,7 @@
 // to also exercise the real desktop reviewer, replay, timing and touch targets.
 const assert=require('node:assert/strict'),fs=require('node:fs'),{pathToFileURL}=require('node:url'),path=require('node:path');
 const S=require('../story.js'),R=require('../../../experiment/pilot1/recess.js');
+const {visitFilms,slideFraming}=require('../../../experiment/pilot1/author/visit_checks.cjs');
 const ids=Object.keys(S.contexts),mix=a=>{for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
 for(let i=0;i<1000;i++){
  const plan=S.makePlan(i%2?ids:[...ids,'extra-a','extra-b'],mix);
@@ -49,11 +50,13 @@ async function browserCheck(index){
     const rendered=await r.locator('#film').evaluate(v=>[v.videoWidth,v.videoHeight,v.currentSrc]);
     assert.deepEqual(rendered.slice(0,2),dimensions[layout]);assert(rendered[2].includes('/visits/'+layout+'/'));
     const text=await r.locator('.caption h1').innerText();assert.equal(text,S.captions(id,condition)[3].text);
+    await visitFilms(r,S,id,condition,condition===S.conditions[0]);
    }
   }
   await r.locator('#venue').selectOption('marbles');await r.locator('#return-visit').selectOption('2');await r.locator('#step').selectOption('decision');
   await r.locator('[data-person="Leo"]:enabled').waitFor();assert.equal(await r.locator('.yard-person').count(),2);assert.equal(await r.locator('.wait-hit').count(),1);
   await r.locator('#show-review').click();await r.locator('.story-memory').evaluate(im=>im.decode());
+  await slideFraming(r);
   await r.locator('#study').evaluate(host=>{
    window.outcomeTimings=[];let start;
    host.addEventListener('click',e=>{if(e.target.closest('[data-person="Sam"],[data-spot]'))start=performance.now();},true);

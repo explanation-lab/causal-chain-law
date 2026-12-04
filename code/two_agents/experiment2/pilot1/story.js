@@ -118,9 +118,9 @@ const OrchardStory=(()=>{
     const {name,cast}=contexts[id],cues=captions(id,condition);
     const seq=[
       {id:'travel',file:id+'-in',text:'Let’s visit '+name+'.',button:'Meet '+cast[0]},
-      ...cast.map((n,i)=>({id:'meet-'+n.toLowerCase(),file:id+'-hello-'+i,text:'“Hi, I’m '+n+'!” Say hi to '+n+'!',button:i?'Watch the story':'Meet '+cast[1]})),
+      ...cast.map((n,i)=>({id:'meet-'+n.toLowerCase(),file:id+'-hello-'+i,text:'Here’s '+n+'. Say hi to '+n+'!',cues:[{at:0,text:'Here’s '+n+'. Say hi to '+n+'!'},{at:2.1,text:n+' says, “Hi!”'}],button:i?'Watch the story':'Meet '+cast[1]})),
       {id:'story',file:storyFile(id,condition),cues,text:cues[0].text,button:'Back to the square'},
-      {id:'return',file:id+'-out',text:'Let’s go back to the playground.',button:'Visit the slide',autoAdvance:position>1}
+      {id:'return',file:id+'-out'+(condition===conditions[0]?'':'-'+condition),text:'Let’s go back to the playground.',button:'Visit the slide',autoAdvance:position>1}
     ].map(s=>({...s,movie:true}));
     if(position===1)seq.push({id:'bars'});
     seq.push({id:'decision'});

@@ -40,7 +40,7 @@ for(const step of S.itinerary([]).slice(1,-1)){
 for(const [id,ctx] of Object.entries(S.contexts)){
  const section=add(main,'section');add(section,'h2',ctx.name);const visit=S.visit(id,'A');
  add(section,'p',visit[0].text);const intros=add(section,'ol');
- for(const step of visit.filter(s=>s.id.startsWith('meet-')))add(intros,'li',step.text);
+ for(const step of visit.filter(s=>s.id.startsWith('meet-')))for(const cue of step.cues)add(intros,'li',cue.text);
  for(const c of S.conditions){
   add(section,'h3',S.conditionLabels[c]);const table=add(section,'table'),tr=add(add(table,'thead'),'tr');
   for(const label of ['Time in film','Story caption'])add(tr,'th',label);

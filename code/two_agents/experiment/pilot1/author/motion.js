@@ -659,6 +659,7 @@ window.sceneReady=(async()=>{
   // The lower region is reserved for the participant's caption. On tall
   // tablets retain the feet and crossroads above that caption.
   aim.y-=wide?.21:.47;
+  if(mode==='story')window.departureView={aim:aim.clone(),dir:dir.clone(),width};
   camera.fov=30;camera.aspect=ar;camera.position.copy(aim).addScaledVector(dir,dist);camera.lookAt(aim);camera.updateProjectionMatrix();camera.updateMatrixWorld();
   let displayCamera=camera;
   if(mode==='memory'){
@@ -683,6 +684,20 @@ window.sceneReady=(async()=>{
   if(mode==='memory'){badge(a);badge(b);}if(mode.startsWith('hello')){const child=mode==='hello0'?a:b;silhouette(child.root,camera,W,H);badge(child);}
   return plate;
  }
+ window.visitCast=[a,b];
+ window.welcomePose=(marks,turns,t)=>{
+  for(const [i,w] of [a,b].entries()){
+   const [x,z,surface=0]=marks[i],r=turns[i];
+   pose(w,{x,z},t,{yaw:r.yaw,headTurn:r.head,look:r.look});
+   w.root.position.y+=surface;w.root.updateMatrixWorld(true);
+  }
+  objects(0,'B',true);
+  // During the welcome Zoe has set her lunch tray on the first table.
+  if(id==='lunch'){
+   p.tray.rotation.set(0,0,0);p.tray.position.set(.86,.940,m-.58);
+   const [x,z]=marks[1],r=turns[1];pose(b,{x,z},t,{yaw:r.yaw,headTurn:r.head,look:r.look});
+  }
+ };
  window.drawStudy=render;
  // Authoring landmarks used to check contact and child-eye sight lines.
  window.storyRig={owner:a,visitor:b,palm,poseStory};

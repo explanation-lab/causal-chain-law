@@ -432,6 +432,7 @@ window.sceneReady=(async()=>{
   }
   if(vista){a.root.visible=b.root.visible=false;width=7.7;}
   const canvas=renderer.domElement,aspect=canvas.width/canvas.height;
+  if(mode==='story')window.departureView={aim:focus.clone().add(V(0,-.11,0)),dir:dir.clone().normalize(),width};
   width*=canvas.width/referenceWidth;
   shot.left=-width/2;shot.right=width/2;shot.top=width/aspect/2;shot.bottom=-shot.top;
   // Central action remains above the captions on both landscape and portrait.
@@ -442,5 +443,15 @@ window.sceneReady=(async()=>{
   if(greet){const who=mode==='hello0'?a:b;return plate(shot,[who],who,referenceWidth);}
   return memory?plate(shot,[a,b]):canvas;
  }
+ window.visitCast=[a,b];
+ window.welcomePose=(marks,turns,t)=>{
+  for(const [i,w] of [a,b].entries()){
+   const [x,z,surface=0]=marks[i],r=turns[i];
+   if(id==='bridge'&&i===1){
+    seatedJohn(x,z,0,0);w.body.rotation.y=r.yaw*.35;w.head.rotation.y=r.yaw*.65+r.head;w.head.rotation.x=r.look;
+   }else pose(w,at(x,z),t,{yaw:r.yaw,headTurn:r.head,look:r.look,surface});
+   w.root.updateMatrixWorld(true);
+  }
+ };
  window.drawStudy=draw;window.setStudioSize=(w,h,core=w)=>{renderer.setSize(w,h);referenceWidth=core;};
 })();
