@@ -1,0 +1,67 @@
+{
+  "version": "maplewood-ic2-adult-1.0.0",
+  "contexts": [
+    "wagon",
+    "blocks",
+    "shelf",
+    "picnic",
+    "puddle",
+    "steps"
+  ],
+  "target_per_list": 10,
+  "lists": {
+    "list_01": [
+      "A",
+      "B",
+      "C",
+      "A",
+      "C",
+      "B"
+    ],
+    "list_02": [
+      "B",
+      "C",
+      "A",
+      "B",
+      "A",
+      "C"
+    ],
+    "list_03": [
+      "C",
+      "A",
+      "B",
+      "C",
+      "B",
+      "A"
+    ],
+    "list_04": [
+      "A",
+      "B",
+      "A",
+      "C",
+      "B",
+      "C"
+    ],
+    "list_05": [
+      "B",
+      "C",
+      "B",
+      "A",
+      "C",
+      "A"
+    ],
+    "list_06": [
+      "C",
+      "A",
+      "C",
+      "B",
+      "A",
+      "B"
+    ]
+  },
+  "assets": {
+    "shared": "75d5d32af4fce0e4b2c3f423fc5818af0654f9d4aa9ec9ba3df8b0c74fc0183d",
+    "media": "c0aec0f86fdc95a1097c1aac0adfe959002b20dbc654651c3a9478d23c4df057",
+    "reminders": "30ad40f29fc8fc5fbd731353d9f9035a98e07fa20ed3fa0b679cff9afe950e45"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "version": "maplewood-ta2-adult-1.0.0",
+  "contexts": [
+    "wagon",
+    "marbles",
+    "bridge",
+    "blocks",
+    "lunch",
+    "cart"
+  ],
+  "target_per_list": 10,
+  "lists": {
+    "list_01": [
+      "short-original",
+      "short-different",
+      "long-original",
+      "long-different",
+      "short-original",
+      "long-different"
+    ],
+    "list_02": [
+      "short-different",
+      "short-original",
+      "long-different",
+      "long-original",
+      "short-different",
+      "long-original"
+    ],
+    "list_03": [
+      "long-original",
+      "long-different",
+      "short-original",
+      "short-different",
+      "long-original",
+      "short-different"
+    ],
+    "list_04": [
+      "long-different",
+      "long-original",
+      "short-different",
+      "short-original",
+      "long-different",
+      "short-original"
+    ],
+    "list_05": [
+      "short-different",
+      "long-original",
+      "short-original",
+      "short-different",
+      "long-different",
+      "long-original"
+    ],
+    "list_06": [
+      "short-original",
+      "long-different",
+      "short-different",
+      "short-original",
+      "long-original",
+      "long-different"
+    ],
+    "list_07": [
+      "long-different",
+      "short-original",
+      "long-original",
+      "long-different",
+      "short-different",
+      "short-original"
+    ],
+    "list_08": [
+      "long-original",
+      "short-different",
+      "long-different",
+      "long-original",
+      "short-original",
+      "short-different"
+    ]
+  },
+  "assets": {
+    "shared": "75d5d32af4fce0e4b2c3f423fc5818af0654f9d4aa9ec9ba3df8b0c74fc0183d",
+    "media": "fc2936296aab061c08d55896771d41432b2d537062b97f5d3a7696edce552ce0",
+    "reminders": "603b6706b4cfeea6d56689aab942490e940551ee08809b9695f5194959fb2a2d"
+  }
+}

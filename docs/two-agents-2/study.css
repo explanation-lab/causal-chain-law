@@ -1,0 +1,162 @@
+@font-face{font-family:Nunito;src:url("../shared/nunito.woff2") format("woff2");font-weight:200 1000;font-display:swap}
+:root{color-scheme:light;--navy:#123f55;--edge:#b4c5ca;--pad:clamp(14px,3vw,52px)}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:white;color:#193f50;font:650 18px/1.42 Nunito,ui-rounded,system-ui,sans-serif}body{height:100dvh;overflow:hidden}
+button,select,textarea{font:inherit;color:var(--navy)}button{appearance:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid #2375a2;outline-offset:4px}button:disabled{cursor:default}[hidden]{display:none!important}
+#study,.jspsych-content-wrapper,.jspsych-content,.screen{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;max-width:none;outline:0}
+#landscape{position:fixed;inset:0;overflow:hidden;background:#daece5 center/cover no-repeat}#landscape :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#landscape.fit{background-image:var(--backdrop)}#landscape.fit::before{content:"";position:absolute;inset:-30px;background:inherit;filter:blur(24px)}#landscape.fit :is(img,video){object-fit:contain}
+h1,p{margin:0}h1:focus{outline:0}
+.caption{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:clamp(10px,2vw,36px);padding:clamp(10px,1.8vh,22px) max(var(--pad),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));min-height:76px}
+.caption h1{border-radius:17px;padding:9px 17px;box-shadow:0 2px 8px #102c401a;background:#fff;font-size:clamp(19px,2.05vw,31px);line-height:1.24;font-weight:760;letter-spacing:-.026em;text-wrap:pretty;max-width:1090px}
+.pill{flex:none;border:3px solid #164b66;border-radius:999px;background:#fff;box-shadow:0 3px 0 #123f55;padding:8px clamp(17px,2vw,29px);min-height:48px;color:var(--navy);font-size:clamp(17px,1.7vw,25px);font-weight:850;line-height:1.22}
+.pill:active:enabled{translate:0 2px;box-shadow:0 1px 0 #123f55}.caption .next:disabled{visibility:hidden}.actions button:disabled{opacity:.42}
+@media(hover:hover){.pill:hover:enabled{border-color:#628fa3;background:#f0f7fa}}
+#display-mode{position:fixed;z-index:4;top:max(12px,env(safe-area-inset-top))}#display-mode{right:max(14px,env(safe-area-inset-right));text-align:right}
+#display-mode button{background:white;border:1px solid #b4c5ca;border-radius:10px;padding:7px 14px;font-size:16px;font-weight:760;box-shadow:0 2px 8px #102c401a}
+#display-mode p,.problem{background:#fff;border-radius:12px;padding:12px;margin-top:5px;box-shadow:0 3px 14px #193c5126}#display-mode p{font-size:15px;max-width:300px}
+.toolbar,.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.problem{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);text-align:center}.problem p{margin-bottom:8px}
+.square-screen{display:flex;align-items:flex-end;justify-content:center;padding:0 max(12px,3vw) max(12px,env(safe-area-inset-bottom))}
+.square-panel{width:min(1080px,100%);max-height:calc(100dvh - 66px);overflow:auto;background:white;border-radius:24px;box-shadow:0 4px 24px #123f5524;padding:clamp(16px,2.6vh,34px) clamp(13px,2.5vw,38px);text-align:center}
+.square-panel h1{font-size:clamp(21px,2.5vw,36px);line-height:1.2;letter-spacing:-.025em;margin:0 auto 20px;max-width:900px}.quiet{font-size:17px;border-color:#8aa1aa;box-shadow:0 2px 0 #8aa1aa}.instruction{font-weight:620;font-size:clamp(15px,1.35vw,20px);margin:12px 0}.actions{margin-top:16px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:680px){.caption{flex-wrap:wrap;justify-content:center;gap:9px}.caption h1{flex-basis:100%;text-align:center;font-size:19px}.square-panel{border-radius:18px}.square-panel h1{margin-bottom:10px}.actions{gap:8px}.quiet{font-size:16px}.square-panel .pill{font-size:17px;padding:7px 12px}}
+@media(max-height:490px) and (orientation:landscape){.caption{flex-wrap:nowrap;min-height:52px;padding:6px 15px}.caption h1{text-align:left;font-size:17px}.pill{min-height:38px;font-size:16px;padding:5px 14px}.square-panel{max-height:calc(100dvh - 49px);padding:10px}.square-panel h1,.actions{margin:6px auto}.square-panel h1{font-size:20px}}
+
+.ride-yard{isolation:isolate;overflow:clip;overflow-anchor:none;user-select:none;background:#bedda7}
+.ride-ground,.yard-art,.ride-names{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ride-ground{object-fit:cover;z-index:-2;filter:blur(2px) saturate(.76) brightness(1.04)}.yard-art{z-index:-1}.ride-names{z-index:0}
+.yard-person{position:absolute;transform:translateX(-50%);pointer-events:auto;background:transparent;border:0;padding:0;outline:none!important;touch-action:manipulation}
+div.yard-person,.yard-person:disabled{pointer-events:none}
+.yard-badge{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:4px;padding:4px 7px 6px;background:#fffcf5;border:2.5px solid #343635;border-radius:13px;color:#000;font-size:clamp(17px,1.55vw,24px);line-height:1.1;white-space:nowrap}
+.emphasis .yard-badge,.yard-person:focus-visible .yard-badge,.yard-person.demo-touch .yard-badge{outline:2px solid white;box-shadow:0 0 0 5px #7623d4}
+.ride-marks{display:grid;grid-template-columns:repeat(4,auto);gap:5px;pointer-events:none}
+.ride-marks i{width:clamp(17px,1.9vw,24px);height:clamp(17px,1.9vw,24px);border-radius:50%;background:#008455}
+.ride-marks i.spent{background:transparent;border:2px solid #525853}
+.ride-marks i.changed-dot{animation:dot-change .48s ease-in-out}
+@keyframes dot-change{50%{transform:scale(1.16)}}
+@media(prefers-reduced-motion:reduce){.ride-marks i.changed-dot{animation:none}}
+.yard-person.performing .yard-badge{opacity:0}
+.ride-footer{position:absolute;left:50%;bottom:max(13px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:95%;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1vh,14px);z-index:1}
+.ride-footer h1{padding:8px 16px;border-radius:14px;background:#fff;color:#152f3b;text-align:center;font-weight:790;font-size:clamp(18px,1.8vw,27px);line-height:1.22;box-shadow:0 2px 9px #20383426;text-wrap:balance}
+.ride-actions{display:flex;align-items:center;justify-content:center;gap:12px}
+.ride-actions:empty{display:none}
+.wait-hit{position:absolute;transform:translate(-50%,-50%);padding:0;background:transparent;border:0;border-radius:40%;pointer-events:auto;touch-action:manipulation;outline:none!important}
+.wait-hit:disabled{pointer-events:none}
+@media(orientation:portrait){.ride-footer{bottom:max(3.5vh,env(safe-area-inset-bottom));width:94%;gap:12px}.yard-badge strong{font-size:20px}}
+.lesson-hand{position:absolute;z-index:4;pointer-events:none;width:clamp(80px,8vw,110px);height:auto;transform-origin:22% 7%;filter:drop-shadow(1px 3px 3px #14334975)}
+.lesson-tools,.turn-navigation{position:absolute;z-index:2;bottom:max(14px,env(safe-area-inset-bottom))}
+.lesson-tools{left:16px}.turn-navigation{right:16px}
+.lesson-tools .pill,.turn-navigation .pill{font-size:17px;min-height:44px}
+.ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:calc(100% - 300px)}
+.town-sign{position:absolute;left:2.8%;bottom:18%;width:clamp(112px,12vw,167px);padding:0;background:transparent;border:0;z-index:1;touch-action:manipulation}
+.town-sign img{width:100%;display:block;filter:drop-shadow(1px 3px 2px #22423770)}
+.town-sign::before{content:"";position:absolute;bottom:4%;left:9%;width:81%;height:8%;border-radius:50%;background:#36503050;filter:blur(3px)}
+.town-sign:is(:hover:enabled,:focus-visible,.demo-target,.demo-touch) img{filter:drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 3px #7623d4)}
+.sign-choices{display:flex;gap:clamp(18px,4vw,48px);justify-content:center}
+.ride-yard .sign-choices button{--thumb-size:clamp(88px,min(14vw,12.5vh),118px);width:var(--thumb-size);height:var(--thumb-size);display:flex;align-items:center;justify-content:center;padding:4px;border-radius:19px;background:#fffcf5;border:3px solid #343635;box-shadow:0 3px 0 #343635}
+.sign-choices canvas{width:100%;height:100%;min-width:0;min-height:0;display:block;pointer-events:none}
+.sign-choices button:is(.demo-touch,:hover:enabled,:focus-visible){outline:3px solid white;box-shadow:0 0 0 6px #7623d4}
+.thumb-caption{margin:0;padding:6px 12px;border-radius:11px;background:#fffcf5;color:#152f3b;font-weight:750;font-size:clamp(17px,1.7vw,24px);line-height:1.2;text-align:center}
+.ride-footer h1:empty{display:none}
+.ride-yard[data-phase=sign-confirm] .ride-footer,.ride-yard[data-phase=sign-demo-confirm] .ride-footer{bottom:4.5%}
+@media(orientation:portrait){.town-sign{bottom:23%;width:clamp(108px,16vw,145px)}}
+@media(orientation:portrait){.ride-yard .ride-footer,.ride-yard:has(.lesson-tools button) .ride-footer,.ride-yard:has(.turn-navigation button) .ride-footer{max-width:92%;bottom:max(7.5vh,env(safe-area-inset-bottom))}}
+.replay-sign{position:absolute;right:2.8%;bottom:17%;width:clamp(90px,10vw,144px);border:0;background:transparent;padding:0;z-index:1}
+.replay-sign svg{display:block;width:100%;filter:drop-shadow(0 3px 2px #29473455)}
+.memory-frame.guide-target{outline:4px solid #702dc6;outline-offset:2px}
+.replay-sign.guide-target svg,.town-sign.guide-target img{filter:drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 0 4px #702dc6)}
+.recap-player{border:0;border-radius:14px;background:#102b33;color:white;max-width:94vw;padding:8px;text-align:center}
+.recap-player::backdrop{background:#173b40aa}.recap-player video{display:block;max-width:89vw;max-height:76vh;margin:auto}
+.recap-player button{border:0;border-radius:20px;background:white;color:#193f50;padding:8px 18px;margin:7px auto 0}
+.ride-yard[data-outcome=other] .yard-person.performing .yard-badge{opacity:1}
+@media(orientation:portrait){.replay-sign{bottom:23%;width:clamp(90px,15vw,138px)}}
+
+/* The slide equipment and its hit targets share one stage. The photograph,
+   narration and signs stay anchored to the viewport as the camera moves. */
+.screen.ride-yard.with-memory {
+  --picture-width: min(48vw, 54dvh, 660px);
+  --picture-height: calc(var(--picture-width) / 2.15);
+  --picture-margin: max(clamp(9px, 1.5dvh, 18px), env(safe-area-inset-bottom));
+  --caption-room: clamp(42px, 6dvh, 62px);
+  --play-space: calc(100dvh - var(--picture-height) - 2 * var(--picture-margin) - var(--caption-room));
+  --stage-width: min(100vw, 2 * var(--play-space));
+  --lawn: var(--lawn-tablet);
+  width: var(--stage-width);
+  height: calc(.75 * var(--stage-width));
+  inset: auto;
+  top: calc((var(--play-space) - .52 * var(--stage-width)) / 2 - .027 * var(--stage-width));
+  left: calc((100vw - var(--stage-width)) / 2);
+  overflow: visible;
+  background: transparent;
+}
+.with-memory::before, .with-memory::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: #bedda7 var(--lawn) center / cover no-repeat;
+  pointer-events: none;
+}
+.with-memory::after {
+  z-index: -2;
+  transform: translateY(calc(-.46 * var(--picture-height)));
+  mask-image: linear-gradient(black 82%, transparent);
+  filter: blur(2px) saturate(.76) brightness(1.04);
+}
+.with-memory .ride-ground { display: none; }
+.with-memory :is(.town-sign, .replay-sign) {
+  position: fixed;
+  bottom: calc(var(--picture-margin) + var(--picture-height) / 2);
+  transform: translateY(50%);
+}
+.screen.ride-yard.with-memory .ride-footer {
+  position: fixed;
+  bottom: calc(var(--picture-margin) + var(--picture-height) + 6px);
+  width: max-content;
+  max-width: min(94vw, 980px);
+  gap: 6px;
+}
+.with-memory .ride-footer h1 {
+  padding: 5px 14px;
+  font-size: clamp(16px, 1.55vw, 21px);
+}
+.memory-frame {
+  position: fixed;
+  left: 50%;
+  bottom: var(--picture-margin);
+  transform: translateX(-50%);
+  width: var(--picture-width);
+  height: var(--picture-height);
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border: 3px solid #fffaf0;
+  border-radius: 13px;
+  box-shadow: 0 2px 9px #243a3b70;
+  background: #fffaf0;
+}
+.story-memory {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+/* The library plate includes extra wall and floor around the three readers. */
+.memory-frame[data-context=shelf] .story-memory {
+  position: absolute;
+  width: 116.6%;
+  height: auto;
+  top: -3.9%;
+  left: -8.4%;
+}
+@media(min-aspect-ratio: 31/20) {
+  .screen.ride-yard.with-memory { --lawn: var(--lawn-wide); }
+}
+@media(orientation: portrait) {
+  .screen.ride-yard.with-memory {
+    --picture-width: min(57vw, 54dvh);
+    --stage-width: min(108vw, 2 * var(--play-space));
+    --lawn: var(--lawn-portrait);
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "format": "explanation-lab-study-config",
+  "manifestVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
+  "convertedAt": "2026-12-12T13:26:59.648Z",
+  "sourceZip": "intervening-causes-2.zip",
+  "jsPsychVersion": "8.2.1",
+  "experimentVersion": "maplewood-ic2-adult-1.0.0",
+  "clientVersion": "1.5.1",
+  "assignmentType": "counterbalanced_within_participant",
+  "launchAssignmentParameter": "order",
+  "launchConditions": [
+    "list_01",
+    "list_02",
+    "list_03",
+    "list_04",
+    "list_05",
+    "list_06"
+  ],
+  "conditions": [
+    "list_01",
+    "list_02",
+    "list_03",
+    "list_04",
+    "list_05",
+    "list_06"
+  ],
+  "internalFactors": [
+    "context",
+    "story_condition"
+  ],
+  "internalConditionCells": [
+    "A",
+    "B",
+    "C"
+  ],
+  "demographicsConfirmed": true,
+  "demographicFields": [
+    "age",
+    "gender",
+    "gender_other",
+    "race",
+    "race_other",
+    "ethnicity",
+    "state"
+  ],
+  "conversionOutcome": "ready",
+  "packageFingerprint": "02457a9a33340d4e51d12588ac940fc6b70160db7d2acdee221278752af74038",
+  "originalBackupPaths": []
+}

@@ -1,0 +1,7 @@
+/* Fit the live slide between the top of the viewport and the reminder caption. */
+.screen.ride-yard.with-memory {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100dvh - var(--picture-height) - var(--picture-margin) - max(var(--caption-room), var(--footer-height, 0px)) - 12px);
+}

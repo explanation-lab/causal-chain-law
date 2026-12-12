@@ -1,0 +1,67 @@
+{
+  "version": "maplewood-ic1-adult-1.0.0",
+  "contexts": [
+    "wagon",
+    "blocks",
+    "shelf",
+    "picnic",
+    "puddle",
+    "steps"
+  ],
+  "target_per_list": 10,
+  "lists": {
+    "list_01": [
+      "careless",
+      "accidental",
+      "intentional",
+      "careless",
+      "intentional",
+      "accidental"
+    ],
+    "list_02": [
+      "accidental",
+      "intentional",
+      "careless",
+      "accidental",
+      "careless",
+      "intentional"
+    ],
+    "list_03": [
+      "intentional",
+      "careless",
+      "accidental",
+      "intentional",
+      "accidental",
+      "careless"
+    ],
+    "list_04": [
+      "careless",
+      "accidental",
+      "careless",
+      "intentional",
+      "accidental",
+      "intentional"
+    ],
+    "list_05": [
+      "accidental",
+      "intentional",
+      "accidental",
+      "careless",
+      "intentional",
+      "careless"
+    ],
+    "list_06": [
+      "intentional",
+      "careless",
+      "intentional",
+      "accidental",
+      "careless",
+      "accidental"
+    ]
+  },
+  "assets": {
+    "shared": "75d5d32af4fce0e4b2c3f423fc5818af0654f9d4aa9ec9ba3df8b0c74fc0183d",
+    "media": "6d8aa87970e2aac677c77bcaccfef04e697a327da528e9f39bd0abe17e824917",
+    "reminders": "2bb9da093ca0c7c6fd3d859aa4861455e89d7a849fe88421364dbe885aaf4722"
+  }
+}
