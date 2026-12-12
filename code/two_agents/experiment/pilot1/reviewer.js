@@ -36,7 +36,7 @@ const MapleReview=(()=>{
     }
     return list;
   }
-  function open({show,getTransport,enterFullScreen}){
+  function open({show,getTransport,enterFullScreen,extendEntries=items=>items}){
     const $=id=>document.getElementById(id),panel=$('review-panel'),tools=$('review-tools'),toggle=$('show-review');
     const venue=$('venue'),version=$('condition'),returnVisit=$('return-visit'),screen=$('step'),video=$('film');
     const position=$('review-time'),play=$('review-play'),clock=$('review-clock');
@@ -80,7 +80,7 @@ const MapleReview=(()=>{
       condition=conditions.includes(p.get('condition'))?p.get('condition'):conditions[0];
       context=ids.includes(p.get('context'))?p.get('context'):ids[0];
       returnVisit.value=['1','2'].includes(p.get('return'))?p.get('return'):'order';
-      list=entries(condition,returnVisit.value);
+      list=extendEntries(entries(condition,returnVisit.value));
       let key=p.get('step')||(p.has('context')?'meet-'+contexts[context].cast[0].toLowerCase():'town');
       if(contexts[context].beats.some(b=>b.id===key))key=list.some(e=>e.area===context&&e.key==='story.'+key)?'story.'+key:'story';
       const index=list.findIndex(e=>e.key===key&&(e.area===context||e.area==='start'||e.area==='end'));
@@ -97,7 +97,7 @@ const MapleReview=(()=>{
     venue.onchange=()=>{let i=list.findIndex(e=>e.area===venue.value&&e.key.startsWith('meet-'));
       if(i<0)i=list.findIndex(e=>e.area===venue.value);go(i,'pushState');};
     version.onchange=returnVisit.onchange=()=>{
-      const old=list[current];condition=version.value;list=entries(condition,returnVisit.value);
+      const old=list[current];condition=version.value;list=extendEntries(entries(condition,returnVisit.value));
       const match=list.findIndex(e=>e.area===old.area&&e.key===old.key);
       const fallback=old.key==='bars'?'decision':'story';
       go(match>=0?match:list.findIndex(e=>e.area===old.area&&e.key===fallback),'pushState');

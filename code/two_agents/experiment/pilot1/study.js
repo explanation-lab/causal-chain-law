@@ -3,10 +3,11 @@
   const params=new URLSearchParams(location.search);
   const review=params.get('review')==='1';
   const engine=initJsPsych({display_element:$('#study')});
-  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version='maplewood-two-agents-exp1-pilot1-v5', key=version+'.active';
+  const adult=globalThis.MapleAdult;
+  const {conditions,contexts,itinerary,makePlan}=OrchardStory, version=adult?.version||'maplewood-two-agents-exp1-pilot1-v5', key=version+'.active';
   const ids=Object.keys(contexts);
   function read(){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}}
-  function save(){if(!review)try{sessionStorage.setItem(key,JSON.stringify(run));}catch{/* Export remains available in this tab. */}}
+  function save(){if(!review&&(!adult||run.consented))try{sessionStorage.setItem(key,JSON.stringify(run));}catch{/* Export remains available in this tab. */}}
   function shuffled(list){return engine.randomization.shuffle(list);}
   function slideOrders(plan){
     return Object.fromEntries(plan.map(({context})=>[context,{donors:[contexts[context].cast[0]]}]));
@@ -21,7 +22,9 @@
   run.story_responses||=Object.fromEntries(run.plan.map(({context,condition},i)=>[context,{
     event_id:context,context,condition,factual_contribution:condition!=='C',original_risk_realized:condition==='A',visit_position:i+1,status:'not_started',confirmed:false
   }]));
-  const steps=itinerary(run.plan);
+  adult?.init(run,shuffled);
+  const visits=itinerary(run.plan);
+  const steps=adult?adult.arrange(visits,run.question_order):visits;
   let cleanup=()=>{},activeMedia=null,reviewTransport=null,reviewHome=()=>{};
   let reviewerOpen=false,pauseAt=0,reviewTime=0,suspendScreen=()=>{};
   const studyTime=()=>(reviewerOpen?pauseAt:performance.now())-reviewTime;
@@ -30,7 +33,7 @@
   toggle.hidden=nested;
   if(review&&!nested){
     toggle.textContent='Hide reviewer';toggle.setAttribute('aria-expanded','true');
-    toggle.onclick=()=>location.assign('index.html');
+    toggle.onclick=()=>location.assign(new URL('index.html',location.href));
   }else if(!review){
     toggle.onclick=()=>{
       reviewerOpen=!reviewerOpen;
@@ -42,7 +45,7 @@
         // The reviewer runs its own jsPsych instance and in-memory answers.
         // Keeping the participant mounted also preserves their exact film frame.
         const frame=document.createElement('iframe');frame.title='Maplewood study reviewer';
-        frame.src='index.html?review=1';space.replaceChildren(frame);space.hidden=false;
+        frame.src=new URL('index.html?review=1'+(adult?'&step=consent':''),location.href).href;space.replaceChildren(frame);space.hidden=false;
       }else{
         reviewTime+=performance.now()-pauseAt;space.hidden=true;space.replaceChildren();suspendScreen(false);toggle.focus();
       }
@@ -183,7 +186,7 @@
   function download(session=run){
     const blob=new Blob([JSON.stringify(session,null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download='maplewood-two-agents-'+session.session_id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    a.href=url;a.download=(adult?adult.version+'-':'maplewood-two-agents-')+session.session_id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
   function render(display,step,finish){
     stop();
@@ -200,6 +203,11 @@
       stop();finish(row);
     }
     function ready(){if(available===null)available=studyTime();}
+    if(adult?.own(step.id)){
+      ready();
+      const session=adult.open(display,step,run,save,complete);
+      cleanup=()=>session.stop();suspendScreen=value=>session.suspend(value);return;
+    }
     if(step.text){
       display.innerHTML='<section class="screen"><footer class="caption"><h1 tabindex="-1"></h1><button class="pill next" disabled></button></footer></section>';
       const b=display.querySelector('.next'),h=display.querySelector('h1');
@@ -235,8 +243,9 @@
       $('.review-links a[href="index.html"]').remove();
       $('.review-links a[href="script.html"]').target='_blank';
     }
+    if(adult&&!nested)$('.review-links a[href="index.html"]').href=new URL('index.html',location.href).href;
     try{
-      const saved=Object.keys(sessionStorage).filter(k=>/^maplewood-two-agents-exp1-pilot1-v[0-9]+\.active$/.test(k));
+      const saved=Object.keys(sessionStorage).filter(k=>adult?k===key:/^maplewood-two-agents-exp1-pilot1-v[0-9]+\.active$/.test(k));
       for(const oldKey of saved){
         const old=JSON.parse(sessionStorage.getItem(oldKey));
         if(!old?.session_id||(!old.rows?.length&&!old.draft))continue;
@@ -245,7 +254,8 @@
       }
     }catch{/* Historical downloads remain available independently of tab storage. */}
     reviewHome=MapleReview.open({
-      show(step,done){run.draft=null;render($('#study'),step,done);},
+      extendEntries:adult?list=>adult.reviewer(list,run.question_order):undefined,
+      show(step,done){run.draft=null;if(adult)run.adult_draft=null;render($('#study'),step,done);},
       getTransport:()=>reviewTransport,enterFullScreen:enter
     });
     return;

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Maplewood · Adult pilot preview</title>
+  <!-- The shared playground resolves its cast, films and artwork relative to Pilot 2. -->
+  <base href="../../pilot2/">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="review.css">
+  <link rel="stylesheet" href="../adult/pilot1/questions.css">
+  <script defer src="story.js"></script>
+  <script defer src="playground.js"></script>
+  <script defer src="lesson-hand.js"></script>
+  <script defer src="memory.js"></script>
+  <script defer src="recess.js"></script>
+  <script defer src="../adult/pilot1/preview.js"></script>
+</head>
+<body>
+  <main id="study" aria-label="Maplewood adult pilot preview"></main>
+  <button type="button" id="review-toggle" aria-controls="review-space" aria-expanded="false">Show reviewer</button>
+  <div id="review-space" hidden></div>
+  <aside id="review-panel" aria-label="Preview navigation" hidden>
+    <header><strong>Orchard Hill reviewer</strong><button type="button" id="hide-tools" aria-controls="review-tools" aria-expanded="true">Hide controls</button></header>
+    <div id="review-tools">
+      <label>Version <select id="condition"><option value="careless">Careless</option><option value="accidental">Accidental</option><option value="intentional">Intentional</option></select></label>
+      <label>Screen <select id="screen-select">
+        <option value="playground">Playground decision</option>
+        <option value="factual">Factual causation</option>
+        <option value="scope">Scope of the original risk</option>
+        <option value="responsibility">Proximate responsibility</option>
+      </select></label>
+      <button type="button" id="jump">Go to screen</button>
+    </div>
+  </aside>
+  <template id="question-template">
+    <section class="question-page">
+      <div class="recall"></div>
+      <footer class="question-footer">
+        <div class="question-copy">
+          <p class="context" id="question-context"></p>
+          <h1 id="prompt" tabindex="-1"></h1>
+        </div>
+        <div class="scale">
+          <div class="rating-rail">
+            <input type="range" id="rating" min="0" max="100" step="1" value="50" aria-labelledby="prompt" aria-describedby="question-context anchors">
+          </div>
+          <div id="anchors"><span></span><span></span></div>
+        </div>
+        <button type="button" class="pill advance" disabled>Continue</button>
+      </footer>
+    </section>
+  </template>
+  <noscript>Enable JavaScript to visit Maplewood.</noscript>
+</body>
+</html>
