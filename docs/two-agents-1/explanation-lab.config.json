@@ -2,7 +2,7 @@
   "format": "explanation-lab-study-config",
   "manifestVersion": "1.2.0",
   "schemaVersion": "2.0.0",
-  "convertedAt": "2026-12-12T13:26:59.833Z",
+  "convertedAt": "2026-12-12T13:35:31.808Z",
   "sourceZip": "two-agents-1.zip",
   "jsPsychVersion": "8.2.1",
   "experimentVersion": "maplewood-ta1-adult-1.0.0",
@@ -45,6 +45,6 @@
     "state"
   ],
   "conversionOutcome": "ready",
-  "packageFingerprint": "40099a1379464b65407394c0be4218778a5b147f1d3a8115a72dea8dd830f90b",
+  "packageFingerprint": "2a9836df5190edd101de2fac238c5d55fbe7e2a47504ee596205ab7fe2499a07",
   "originalBackupPaths": []
 }

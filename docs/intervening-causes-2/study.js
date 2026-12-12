@@ -91,6 +91,7 @@ const ASSIGNMENTS = {
     const {contexts,itinerary}=OrchardStory;
     const ids=Object.keys(contexts);
     const planForList=()=>shuffled(list.map((condition,i)=>({context:ids[i],condition})));
+    screen.replaceChildren();
       const review=false;
   const $=selector=>document.querySelector(selector);
   const engine=initJsPsych({display_element:$('#study')});

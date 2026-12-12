@@ -32,6 +32,7 @@
     const {contexts,itinerary}=OrchardStory;
     const ids=Object.keys(contexts);
     const planForList=()=>shuffled(list.map((condition,i)=>({context:ids[i],condition})));
+    screen.replaceChildren();
     // PARTICIPANT_ENGINE
     function encodeTrial(row,position){
       const {condition,demographics,...fields}=row;
