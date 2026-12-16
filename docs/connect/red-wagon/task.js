@@ -2877,8 +2877,44 @@ host.reservation=a.assigned(age,a.orderForAge(age).indexOf(id)+1);
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=ChildVisit.id+'-children-'+session.session_id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
+function showStoryProgress(step,run){
+  const root=document.getElementById('maple-task');
+  if(!root)return;
+  const total=run.plan.length;
+  const done=MapleProgress.count(run);
+  const current=step.position||0;
+  const finished=done===total;
+  const label=finished?'All '+total+' done!':current?'Story '+current+' of '+total:'Practice';
+  const key=label+'-'+done;
+  let badge=root.querySelector('#mw-story-progress');
+  if(badge?.dataset.stage===key)return;
+  if(!badge){
+    badge=document.createElement('div');
+    badge.id='mw-story-progress';
+    badge.setAttribute('role','status');
+    badge.setAttribute('aria-atomic','true');
+    badge.style.cssText='position:absolute;z-index:45;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.64em;box-sizing:border-box;padding:.32em .75em;border:1.5px solid #20435a;border-radius:2em;box-shadow:0 2px 0 #16334932;background:#fff;color:#193a50;font:900 clamp(12px,1.65vmin,17px)/1.15 Nunito,system-ui,sans-serif;white-space:nowrap;pointer-events:none;user-select:none';
+    root.appendChild(badge);
+  }
+  badge.dataset.stage=key;
+  badge.dataset.completed=String(done);
+  badge.dataset.position=String(current);
+  const track=document.createElement('span');
+  track.setAttribute('aria-hidden','true');
+  track.style.cssText='display:flex;align-items:center;gap:.19em';
+  for(let i=1;i<=total;i++){
+    const part=document.createElement('span');
+    const filled=i<=done,active=!filled&&current===i;
+    part.style.cssText='box-sizing:border-box;width:clamp(8px,2.2vw,1.1em);border-radius:.22em;height:'+(active?'.86em':'.6em')+';border:1px solid '+(filled?'#17616b':active?'#9d6306':'#a7bac6')+';background:'+(filled?'#197982':active?'#ffcc46':'#e4edf1');
+    track.appendChild(part);
+  }
+  const text=document.createElement('span');
+  text.textContent=label;
+  badge.replaceChildren(text,track);
+}
   function render(display,step,finish){
     stop();
+    if(!review)showStoryProgress(step,run);
     if(step.id==='end')VisitMedia.release();
     else if(!review)VisitMedia.schedule(step,steps,run.index,layout());
     if(step.context&&!review&&run.story_responses[step.context].status==='not_started'){
@@ -2978,6 +3014,7 @@ host.reservation=a.assigned(age,a.orderForAge(age).indexOf(id)+1);
     const first=()=>screen.trial($('#study'),{position:run.index});
     host.next=(initial)=>{
       if(run.completed){
+        showStoryProgress({id:"end"},run);
         $('#study').innerHTML='<div class="screen square-screen"><section class="square-panel finish"><h1>'+ChildVisit.thanks+'</h1></section></div>';
         const end=()=>{stop();VisitMedia.release();detach();host.finish(run);};
         if(initial)Narrator.begin(()=>Narrator.say(ChildVisit.thanks,end));else Narrator.say(ChildVisit.thanks,end);
